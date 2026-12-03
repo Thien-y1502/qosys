@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qosys.local/interfaces/qosys.exec.noise.v1.schema.json",
+  "title": "QOSys named noisy-vQPU execution request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "request_id", "backend", "qubits", "shots", "noise_seed", "measurement_seed", "noise_model_sha256", "program"],
+  "properties": {
+    "contract_version": {"const": "qosys.exec.noise.v1"},
+    "request_id": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\s\\u0000-\\u001F\\u007F](?:[^\\u0000-\\u001F\\u007F]*[^\\s\\u0000-\\u001F\\u007F])?$"},
+    "backend": {"const": "vqpu.noise.local"},
+    "qubits": {"type": "integer", "minimum": 1, "maximum": 12},
+    "shots": {"type": "integer", "minimum": 1, "maximum": 100000},
+    "noise_seed": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "measurement_seed": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "noise_model_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "program": {"type": "array", "minItems": 1, "maxItems": 10000, "items": {"oneOf": [
+      {"type": "object", "additionalProperties": false, "required": ["gate", "targets"], "properties": {"gate": {"enum": ["H", "X"]}, "targets": {"type": "array", "prefixItems": [{"type": "integer", "minimum": 0}], "minItems": 1, "maxItems": 1}}},
+      {"type": "object", "additionalProperties": false, "required": ["gate", "targets"], "properties": {"gate": {"const": "CX"}, "targets": {"type": "array", "prefixItems": [{"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}], "minItems": 2, "maxItems": 2}}},
+      {"type": "object", "additionalProperties": false, "required": ["gate", "targets"], "properties": {"gate": {"const": "MEASURE_ALL"}, "targets": {"type": "array", "maxItems": 0}}}
+    ]}}
+  },
+  "$comment": "Versioned noise-specific request. It does not modify qosys.exec.v0. Runtime validation additionally checks terminal-measurement grammar, target bounds, distinct CX indices, and the bounded trajectory work budget."
+}

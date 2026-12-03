@@ -1,0 +1,49 @@
+{
+  "interface": "qosys.qhal.v0",
+  "status": "G4_FROZEN_SPEC_NOT_IMPLEMENTED",
+  "transport": "versioned bounded IPC messages with request_id, attempt_id, endpoint_generation, method and payload; messages are copied by the kernel and never contain kernel pointers",
+  "method_order": ["manifest", "submit", "poll", "cancel", "release"],
+  "methods": {
+    "manifest": {
+      "request": {"abi": "qosys.qhal.v0", "method": "manifest"},
+      "response_fields": ["backend_id", "backend_version", "claimed_evidence_class", "manifest_generation", "max_qubits", "operations", "mid_circuit_measurement", "noise_model", "claimed_physical_qpu", "clock_domain", "calibration_id", "calibration_valid_until"],
+      "staleness": "manifest_generation is monotonically increasing per backend endpoint; any cached binding with a mismatched generation is rejected before submit"
+    },
+    "submit": {
+      "request_fields": ["abi", "method", "request_id", "attempt_id", "manifest_generation", "request_sha256", "program", "authority_token"],
+      "response": "BackendHandle or typed Error",
+      "idempotency": "A new attempt_id denotes a new attempt. Transport retries with the same attempt_id must be deduplicated when backend supports it; otherwise return error code OUTCOME_UNKNOWN and never silently resubmit. This is an error code, not a new G3 lifecycle phase."
+    },
+    "poll": {
+      "request_fields": ["abi", "method", "attempt_id", "backend_handle"],
+      "response": "PENDING | RESULT | ERROR",
+      "rule": "PENDING has no partial-result implication; RESULT is immutable and has one terminal attempt status."
+    },
+    "cancel": {
+      "request_fields": ["abi", "method", "attempt_id", "backend_handle", "deadline_ns"],
+      "response": "CANCELLED | ALREADY_TERMINAL | UNSUPPORTED | ERROR",
+      "rule": "Cancellation never claims to reverse an executed quantum operation; a non-cancellable backend preserves its terminal result."
+    },
+    "release": {
+      "request_fields": ["abi", "method", "attempt_id", "backend_handle"],
+      "response": "RELEASED | ALREADY_RELEASED | ERROR",
+      "rule": "Release frees backend bookkeeping only; it does not rewrite the immutable result or its provenance."
+    }
+  },
+  "capability_manifest": {
+      "required_fields": ["backend_id", "backend_version", "claimed_evidence_class", "manifest_generation", "max_qubits", "operations", "mid_circuit_measurement", "noise_model", "claimed_physical_qpu", "clock_domain", "calibration_id", "calibration_valid_until"],
+    "evidence_class_enum": ["IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING", "NOISE_MODEL_SIMULATION", "CONTROLLER_HIL", "PHYSICAL_QPU"],
+    "clock_domain_enum": ["NONE", "HOST_MONOTONIC", "CONTROLLER_MONOTONIC", "PROVIDER_REPORTED"],
+    "calibration": "calibration_id and validity metadata are mandatory for hardware backends; virtual backends set them to null or an explicit named simulation profile",
+    "truth_rule": "All QDriver manifest fields are claims, not evidence. qexecd compares claimed_evidence_class and claimed_physical_qpu against a kernel-provisioned trust policy, verified endpoint identity, manifest digest, and evidence records; a driver cannot promote its own claim to final evidence_class."
+  },
+  "result": {
+    "required_fields": ["abi", "request_id", "attempt_id", "status", "request_sha256", "backend_id", "backend_version", "manifest_generation", "reported_evidence_class", "reported_physical_qpu", "shots", "counts", "seed_policy", "started_at_utc", "finished_at_utc", "service_duration_ns", "service_clock_domain", "device_timestamps", "transformations", "calibration_id"],
+    "status_enum": ["COMPLETED", "REJECTED", "FAILED", "CANCELLED", "TIMED_OUT"],
+    "immutability": "Once terminal, status and raw backend outcome are immutable; correction is a new attempt linked to the previous attempt_id.",
+    "timing": "started_at_utc/finished_at_utc are audit wall-clock labels; service_duration_ns uses the declared service_clock_domain; device_timestamps are retained as separate values with explicit units, source, and clock domain. Wall-clock differences are not controller latency.",
+    "trust_boundary": "QHAL output is a backend report and is not yet a trusted application-visible claim. qexecd emits qosys.exec.result.v0 after trust-policy and evidence-record validation."
+  },
+  "errors": ["INVALID_REQUEST", "UNSUPPORTED_CAPABILITY", "STALE_MANIFEST", "STALE_RESOURCE", "NO_AUTHORITY", "QUEUE_FULL", "BACKEND_FAULT", "TIMEOUT", "CANCELLED", "OUTCOME_UNKNOWN", "RESOURCE_EXHAUSTED"],
+  "fail_closed_rules": ["Reject unknown ABI major versions and unknown required fields.", "Never satisfy physical_qpu=true with a simulator or emulator.", "Never substitute gates, shots, noise, timing or calibration semantics silently.", "Reject stale manifest/resource generations before dispatch.", "Preserve failure/retry and raw outcome provenance."]
+}

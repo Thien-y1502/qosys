@@ -1,0 +1,11 @@
+[package]
+name = "qosys-qhal-wire"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+qosys-exec-parser = { path = "../qosys_exec_parser" }
+
+[lib]
+path = "src/lib.rs"

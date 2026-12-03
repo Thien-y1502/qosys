@@ -1,0 +1,162 @@
+{
+  "architecture": "qosys.arch.v0",
+  "status": "G7_NATIVE_VIRTUAL_QPU_END_TO_END_PASS; G7_5_AND_DOWNSTREAM_TIER1_PENDING; G8B_G9B_USER_EXECUTION_REQUIRED",
+  "requirements": [
+    {
+      "id": "ARCH-BOOT-001",
+      "requirement": "Validate the boot handoff and enter the native kernel without a host OS runtime",
+      "formal_object": "G3 execution environment refinement obligation",
+      "component_api": "UEFI -> pinned Limine -> QOSys kernel entry",
+      "evidence": [
+        "scripts/build_kernel.ps1",
+        "scripts/run_qemu_smoke.ps1",
+        "evidence/g6/BOOT_SMOKE_REVIEW_2026-11-09.md",
+        "research/experiments/G6_NATIVE_QEXEC_CURRENT_SOURCE_REVALIDATION_2026-12-02.md"
+      ],
+      "state": "G6_BOUNDED_NATIVE_BOOT_PASS"
+    },
+    {
+      "id": "ARCH-ABI-001",
+      "requirement": "Version every syscall and reject unknown ABI versions",
+      "formal_object": "G3 request validation and fail-closed property",
+      "component_api": "interfaces/qosys.sys.v0.json: SYS_ABI_INFO, SYS_CLOCK_READ",
+      "evidence": [
+        "tests/test_g4_architecture_contracts.py",
+        "userland/qosys_cpl3_rt/src/lib.rs",
+        "research/experiments/G7_VIRTUAL_QPU_END_TO_END_ACCEPTANCE_2026-12-02.md"
+      ],
+      "state": "G7_PASS"
+    },
+    {
+      "id": "ARCH-IPC-001",
+      "requirement": "Use process-scoped handles and bounded copy IPC; never expose kernel pointers",
+      "formal_object": "Own(process, resource, rights), generation and handoff",
+      "component_api": "interfaces/qosys.sys.v0.json: SYS_IPC_SEND/SYS_IPC_RECV/SYS_HANDLE_TRANSFER",
+      "evidence": [
+        "tests/test_g4_architecture_contracts.py",
+        "kernel/src/scheduler.rs",
+        "research/experiments/G7_VIRTUAL_QPU_END_TO_END_ACCEPTANCE_2026-12-02.md"
+      ],
+      "state": "G7_PASS_8_GRAPH_CHANNELS_7_PROCESSES"
+    },
+    {
+      "id": "ARCH-EXEC-001",
+      "requirement": "Validate a request and preserve the G3 execution lifecycle",
+      "formal_object": "CREATED -> VALIDATED -> BOUND -> RUNNING -> terminal",
+      "component_api": "qosys.exec.v0 over IPC to qosys.qexecd.v0",
+      "evidence": [
+        "tests/test_g4_architecture_contracts.py",
+        "tests/test_formal_lifecycle.py",
+        "userland/qexecd/src/main.rs",
+        "research/experiments/G7_VIRTUAL_QPU_END_TO_END_ACCEPTANCE_2026-12-02.md"
+      ],
+      "state": "G7_PASS"
+    },
+    {
+      "id": "ARCH-BIND-001",
+      "requirement": "Reject unsupported requirements and stale backend generations before dispatch",
+      "formal_object": "G3 fail-closed binding and NoStaleBinding",
+      "component_api": "QExec capability binding against qosys.qhal.v0 manifest",
+      "evidence": [
+        "tests/test_vqpu.py",
+        "tests/test_formal_lifecycle.py",
+        "userland/qexecd/src/main.rs",
+        "evidence/g7/g7_substitution_pair_2026-12-02.json"
+      ],
+      "state": "G7_PASS"
+    },
+    {
+      "id": "ARCH-QHAL-001",
+      "requirement": "Use a versioned hardware-neutral quantum backend boundary",
+      "formal_object": "Backend capability set and execution attempt identity",
+      "component_api": "interfaces/qosys.qhal.v0.json",
+      "evidence": [
+        "tests/test_g4_architecture_contracts.py",
+        "userland/qosys_qhal_wire/src/lib.rs",
+        "evidence/g7/g7_substitution_pair_2026-12-02.json",
+        "research/experiments/G7_VIRTUAL_QPU_END_TO_END_ACCEPTANCE_2026-12-02.md"
+      ],
+      "state": "G7_PASS"
+    },
+    {
+      "id": "ARCH-DRIVER-001",
+      "requirement": "Separate software timestamps from controller/device clock evidence",
+      "formal_object": "G3 provenance and evidence-class boundary",
+      "component_api": "interfaces/qosys.qdriver.v0.json",
+      "evidence": [
+        "tests/test_g4_architecture_contracts.py",
+        "userland/qdriver_ideal/src/main.rs",
+        "userland/qdriver_alternate/src/main.rs",
+        "evidence/g7/g7_native_qemu_overhead_2026-12-02.json",
+        "G8b controller HIL remains USER_EXECUTION_REQUIRED."
+      ],
+      "state": "G7_VIRTUAL_DRIVERS_PASS_G8B_HIL_USER_EXECUTION_REQUIRED"
+    },
+    {
+      "id": "ARCH-IR-001",
+      "requirement": "Lower accepted programs into one typed, versioned QOSys circuit IR",
+      "formal_object": "G3 operation support and ordered measurement output",
+      "component_api": "qosys.program.v0 subset of qosys.exec.v0; OpenQASM 3 subset front-end",
+      "evidence": [
+        "tests/test_g4_architecture_contracts.py",
+        "userland/qosys_exec_parser/src/lib.rs",
+        "G7 bounded qosys.exec.v0 parser passed in QEMU; OpenQASM 3 subset frontend tracked in G7.5."
+      ],
+      "state": "G7_EXEC_V0_PASS_G7_5_OPENQASM3_PENDING"
+    },
+    {
+      "id": "ARCH-RESULT-001",
+      "requirement": "Preserve immutable result provenance and never infer hardware execution from simulator output",
+      "formal_object": "G3 result provenance and shot conservation",
+      "component_api": "interfaces/qosys.qhal.v0.result.schema.json untrusted report; interfaces/qosys.exec.result.v0.schema.json qexecd application result",
+      "evidence": [
+        "tests/test_g4_architecture_contracts.py",
+        "tests/test_vqpu.py",
+        "evidence/g2/vqpu_bell_result.json",
+        "userland/qexecd/src/main.rs",
+        "research/experiments/G7_VIRTUAL_QPU_END_TO_END_ACCEPTANCE_2026-12-02.md"
+      ],
+      "state": "G7_PASS"
+    },
+    {
+      "id": "ARCH-CANCEL-001",
+      "requirement": "Make timeout/cancel outcomes observable and do not claim undo",
+      "formal_object": "G3 terminal monotonicity",
+      "component_api": "QExec IPC protocol and QHAL cancel method",
+      "evidence": [
+        "tests/test_formal_lifecycle.py",
+        "userland/qexecd/src/main.rs",
+        "userland/qdriver_ideal/src/main.rs",
+        "userland/qdriver_alternate/src/main.rs",
+        "research/experiments/G7_VIRTUAL_QPU_END_TO_END_ACCEPTANCE_2026-12-02.md"
+      ],
+      "state": "G7_PASS"
+    },
+    {
+      "id": "ARCH-FAULT-001",
+      "requirement": "Keep quantum simulation and backend faults outside the kernel TCB",
+      "formal_object": "G3 authority remains kernel-enforced; backend is a separate principal",
+      "component_api": "qosys.qexecd.v0 and qosys.qdriver.v0 user services",
+      "evidence": [
+        "interfaces/qosys.sys.v0.json",
+        "research/experiments/G7_VIRTUAL_QPU_END_TO_END_ACCEPTANCE_2026-12-02.md",
+        "G7 multi-process CPL3 service isolation (7 distinct CR3 roots) passed; broader multi-tenant crosstalk/scheduling attacks tracked in G11."
+      ],
+      "state": "G7_PASS_G11_BROADER_ISOLATION_PENDING"
+    },
+    {
+      "id": "ARCH-SEC-001",
+      "requirement": "Reject malformed lengths, stale handles and unsupported backend semantics",
+      "formal_object": "G3 fail-closed binding, generation and authority properties",
+      "component_api": "kernel copy validation + QExec/QHAL schema validation",
+      "evidence": [
+        "tests/test_vqpu.py",
+        "tests/test_formal_lifecycle.py",
+        "tests/test_g4_architecture_contracts.py",
+        "research/experiments/G7_VIRTUAL_QPU_END_TO_END_ACCEPTANCE_2026-12-02.md"
+      ],
+      "state": "G7_PASS"
+    }
+  ],
+  "evidence_rule": "A spec row is not implementation evidence. Simulation/emulation PASS in QEMU q35/TCG never promotes Tier 2 physical controller HIL (G8b) or physical QPU execution (G9b)."
+}

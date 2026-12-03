@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qosys.local/interfaces/qosys.exec.noise.result.v1.schema.json",
+  "title": "qexecd-validated noisy-vQPU application result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["result_version", "request_id", "attempt_id", "status", "request_sha256", "backend_id", "backend_version", "manifest_generation", "evidence_class", "evidence_source", "physical_qpu_executed", "noise_model_sha256", "shots", "counts", "noise_seed", "measurement_seed", "attestation", "error"],
+  "properties": {
+    "result_version": {"const": "qosys.exec.noise.result.v1"},
+    "request_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "attempt_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "status": {"enum": ["COMPLETED", "REJECTED", "FAILED", "CANCELLED", "TIMED_OUT"]},
+    "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "backend_id": {"const": "vqpu.noise.local"},
+    "backend_version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "manifest_generation": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "evidence_class": {"const": "NOISE_MODEL_SIMULATION"},
+    "evidence_source": {"const": "LOCAL_NOISE_PROFILE_ALLOWLIST"},
+    "physical_qpu_executed": {"const": false},
+    "noise_model_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "shots": {"type": "integer", "minimum": 0, "maximum": 100000},
+    "counts": {"type": "object", "propertyNames": {"pattern": "^[01]{1,12}$"}, "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 100000}},
+    "noise_seed": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "measurement_seed": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "attestation": {"type": "object", "additionalProperties": false, "required": ["authority_id", "manifest_sha256", "report_sha256"], "properties": {"authority_id": {"const": "qexecd.local.noise-allowlist"}, "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "report_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}},
+    "error": {"type": ["object", "null"], "additionalProperties": false, "required": ["code", "message"], "properties": {"code": {"type": "string", "minLength": 1, "maxLength": 64}, "message": {"type": "string", "maxLength": 256}}}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "COMPLETED"}}, "required": ["status"]}, "then": {"properties": {"shots": {"minimum": 1}, "error": {"type": "null"}}}},
+    {"if": {"properties": {"status": {"enum": ["FAILED", "REJECTED"]}}, "required": ["status"]}, "then": {"properties": {"shots": {"const": 0}, "counts": {"maxProperties": 0}, "error": {"type": "object"}}}}
+  ],
+  "$comment": "Attestation fields bind local content hashes; they are not a cryptographic signature or independent proof. physical_qpu_executed is structurally forced false for this simulator-only API."
+}

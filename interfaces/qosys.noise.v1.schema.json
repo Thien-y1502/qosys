@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qosys.local/interfaces/qosys.noise.v1.schema.json",
+  "title": "QOSys bounded stochastic Pauli trajectory profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["model", "single_qubit_probability", "two_qubit_probability", "measurement_noise", "interpretation"],
+  "properties": {
+    "model": {"const": "qosys.depolarizing_pauli_trajectory.v1"},
+    "single_qubit_probability": {"type": "number", "minimum": 0, "maximum": 1},
+    "two_qubit_probability": {"type": "number", "minimum": 0, "maximum": 1},
+    "measurement_noise": {"const": "NOT_MODELED"},
+    "interpretation": {"const": "stochastic Pauli trajectory simulation; not hardware calibration"}
+  },
+  "$comment": "Probabilities describe this software channel only. The schema does not supply device calibration, correlated noise, leakage, crosstalk, or measurement error."
+}

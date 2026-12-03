@@ -1,0 +1,20 @@
+[workspace]
+members = [
+  "qosys_exec_parser",
+  "qosys_qhal_wire",
+  "qosys_vqpu",
+  "qosys_cpl3_rt",
+  "qexecd",
+  "qdriver_ideal",
+  "qdriver_alternate",
+  "qapp_primary",
+  "qapp_secondary",
+]
+resolver = "2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

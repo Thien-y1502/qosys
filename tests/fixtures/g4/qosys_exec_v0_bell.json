@@ -1,0 +1,14 @@
+{
+  "contract_version": "qosys.exec.v0",
+  "request_id": "g4-schema-bell",
+  "backend": "vqpu.local",
+  "qubits": 2,
+  "shots": 256,
+  "seed": 20261109,
+  "requirements": {"physical_qpu": false},
+  "program": [
+    {"gate": "H", "targets": [0]},
+    {"gate": "CX", "targets": [0, 1]},
+    {"gate": "MEASURE_ALL", "targets": []}
+  ]
+}

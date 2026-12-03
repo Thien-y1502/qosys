@@ -1,0 +1,22 @@
+{
+  "policy_version": "qosys.local.backend_allowlist.v1",
+  "manifest_sha256": "2ffbb09480ab7b838c063587f44cc55c01bc79d33229bef462c85342d85b3601",
+  "manifest": {
+    "abi": "qosys.qhal.noise.v1",
+    "backend_id": "vqpu.noise.local",
+    "backend_version": "0.1.0",
+    "manifest_generation": 1,
+    "evidence_class": "NOISE_MODEL_SIMULATION",
+    "physical_qpu": false,
+    "max_qubits": 12,
+    "operations": ["H", "X", "CX", "MEASURE_ALL"],
+    "noise_model": {
+      "model": "qosys.depolarizing_pauli_trajectory.v1",
+      "single_qubit_probability": 0.05,
+      "two_qubit_probability": 0.1,
+      "measurement_noise": "NOT_MODELED",
+      "interpretation": "stochastic Pauli trajectory simulation; not hardware calibration"
+    },
+    "noise_model_sha256": "73b608983d12a4ea02d95fca23e212e178b3df6bcdb7a609316cfd598a3c102f"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "case_id": "g5-noisy-bell-v1",
+  "model": {
+    "model": "qosys.depolarizing_pauli_trajectory.v1",
+    "single_qubit_probability": 0.05,
+    "two_qubit_probability": 0.10,
+    "measurement_noise": "NOT_MODELED",
+    "interpretation": "stochastic Pauli trajectory simulation; not hardware calibration"
+  },
+  "request": {
+    "contract_version": "qosys.exec.noise.v1",
+    "request_id": "g5-noisy-bell-v1",
+    "backend": "vqpu.noise.local",
+    "qubits": 2,
+    "shots": 512,
+    "noise_seed": 222,
+    "measurement_seed": 333,
+    "noise_model_sha256": "73b608983d12a4ea02d95fca23e212e178b3df6bcdb7a609316cfd598a3c102f",
+    "program": [
+      {"gate": "H", "targets": [0]},
+      {"gate": "CX", "targets": [0, 1]},
+      {"gate": "MEASURE_ALL", "targets": []}
+    ]
+  }
+}

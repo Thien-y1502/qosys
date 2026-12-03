@@ -1,0 +1,10 @@
+[package]
+name = "qosys-qdriver-alternate"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+qosys-exec-parser = { path = "../qosys_exec_parser" }
+qosys-qhal-wire = { path = "../qosys_qhal_wire" }
+qosys-cpl3-rt = { path = "../qosys_cpl3_rt" }

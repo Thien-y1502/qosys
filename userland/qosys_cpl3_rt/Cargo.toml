@@ -1,0 +1,5 @@
+[package]
+name = "qosys-cpl3-rt"
+version = "0.1.0"
+edition = "2021"
+publish = false

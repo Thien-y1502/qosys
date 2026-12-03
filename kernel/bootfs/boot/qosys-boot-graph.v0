@@ -1,0 +1,17 @@
+QOSYS-BOOT-GRAPH-V0
+generation=1
+service|application|app.primary|/boot/qosys-live-task.elf|a10c7c5041d11496a1100edfd42ad23f8e3b4a692403c2a687f366259dfe2ce5
+service|application|app.secondary|/boot/qosys-live-secondary.elf|f89d4296c3bb5209cf0b3f03d732ae13bb3ac58a45ef3b70af37fb10812cf7fe
+service|executive|qexecd|/boot/qosys-qexecd.elf|d932051e7fd9a2c7f1208661c61ecf72b336e5765eaf9fbe40562b900d1d69b2
+service|driver|qdriver.ideal|/boot/qosys-qdriver-ideal.elf|38d1366da23850c3ee87b7253b1e12c364c3d723bc1fafa3a4a9b08554c2a4af
+service|driver|qdriver.alternate|/boot/qosys-qdriver-alternate.elf|4864d5d5b6c8695835b5e37ad944ed959a1e84d9803031beab488c562c47cca3
+channel|primary-submit|app.primary|qexecd
+channel|primary-result|qexecd|app.primary
+channel|secondary-submit|app.secondary|qexecd
+channel|secondary-result|qexecd|app.secondary
+channel|ideal-submit|qexecd|qdriver.ideal
+channel|ideal-result|qdriver.ideal|qexecd
+channel|alternate-submit|qexecd|qdriver.alternate
+channel|alternate-result|qdriver.alternate|qexecd
+binding|profile.ideal|vqpu.local|qdriver.ideal
+binding|profile.alternate|vqpu.local|qdriver.alternate

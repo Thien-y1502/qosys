@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qosys.local/interfaces/qosys.qhal.noise.v1.manifest.schema.json",
+  "title": "QDriver-reported named noisy-vQPU manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["abi", "backend_id", "backend_version", "manifest_generation", "evidence_class", "physical_qpu", "max_qubits", "operations", "noise_model", "noise_model_sha256"],
+  "properties": {
+    "abi": {"const": "qosys.qhal.noise.v1"},
+    "backend_id": {"const": "vqpu.noise.local"},
+    "backend_version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "manifest_generation": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "evidence_class": {"const": "NOISE_MODEL_SIMULATION"},
+    "physical_qpu": {"const": false},
+    "max_qubits": {"const": 12},
+    "operations": {"const": ["H", "X", "CX", "MEASURE_ALL"]},
+    "noise_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "single_qubit_probability", "two_qubit_probability", "measurement_noise", "interpretation"],
+      "properties": {
+        "model": {"const": "qosys.depolarizing_pauli_trajectory.v1"},
+        "single_qubit_probability": {"type": "number", "minimum": 0, "maximum": 1},
+        "two_qubit_probability": {"type": "number", "minimum": 0, "maximum": 1},
+        "measurement_noise": {"const": "NOT_MODELED"},
+        "interpretation": {"const": "stochastic Pauli trajectory simulation; not hardware calibration"}
+      }
+    },
+    "noise_model_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$comment": "This manifest is a driver report. qexecd compares it to a locally configured allowlist and recomputes the canonical noise-profile digest before trusting the profile binding."
+}

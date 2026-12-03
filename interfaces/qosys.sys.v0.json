@@ -1,0 +1,258 @@
+{
+  "abi": "qosys.sys.v0",
+  "status": "PARTIALLY_IMPLEMENTED_G6",
+  "architecture": {
+    "isa": "x86_64",
+    "entry_instruction": "SYSCALL",
+    "return_instruction": "SYSRETQ",
+    "syscall_registers": {
+      "number": "RAX",
+      "arguments": [
+        "RDI",
+        "RSI",
+        "RDX",
+        "R10",
+        "R8",
+        "R9"
+      ],
+      "result": "RAX",
+      "clobbered": [
+        "RCX",
+        "R11"
+      ]
+    },
+    "result_convention": "RAX=0 on success; RAX=-errno on failure; all return values are signed 64-bit integers",
+    "structure_layout": "little-endian, fixed-width integer fields, natural alignment stated per structure; no Rust/C compiler-native layout is part of the wire contract",
+    "entry_transition": "Kernel programs STAR/LSTAR/FMASK before entering ring 3, uses a per-thread kernel stack selected through a kernel-controlled GS base, saves user RSP before switching stacks, sanitizes user RFLAGS, and validates user RIP/RSP before SYSRETQ. SYSRETQ is not used with an invalid/noncanonical user return address.",
+    "pointer_rule": "Every pointer argument is a user virtual address. The kernel checks addition overflow, complete range permissions and mappedness, copies input before acting, and copies output only after validation. Kernel pointers are never accepted from user space."
+  },
+  "limits": {
+    "max_ipc_payload_bytes": 1048576,
+    "max_handles_per_ipc_message": 16,
+    "max_log_bytes": 4096,
+    "max_ipc_messages_per_endpoint": 4,
+    "max_queued_payload_bytes_per_endpoint": 4194304,
+    "handle_width_bits": 64,
+    "handle_scope": "per-process table; token is a 32-bit slot plus 32-bit generation lookup key and conveys no authority without a matching kernel table entry and rights; when generation would wrap, retire the slot permanently and fail allocation with ENOSPC rather than reuse an old token",
+    "ipc_timeout_ns": {
+      "0": "poll without blocking",
+      "18446744073709551615": "wait indefinitely",
+      "other": "maximum relative timeout in nanoseconds against QOSys monotonic time"
+    }
+  },
+  "structures": {
+    "qosys_abi_info_v0": {
+      "fields": [
+        [
+          "size_bytes",
+          "u32"
+        ],
+        [
+          "abi_major",
+          "u16"
+        ],
+        [
+          "abi_minor",
+          "u16"
+        ],
+        [
+          "max_ipc_payload_bytes",
+          "u32"
+        ],
+        [
+          "max_ipc_handles",
+          "u32"
+        ],
+        [
+          "feature_bits",
+          "u64"
+        ]
+      ],
+      "size_bytes": 24
+    },
+    "qosys_ipc_transfer_v0": {
+      "fields": [
+        [
+          "handle",
+          "u64"
+        ],
+        [
+          "rights_subset",
+          "u32"
+        ],
+        [
+          "flags",
+          "u32"
+        ]
+      ],
+      "size_bytes": 16,
+      "flags": {
+        "0": "reserved; must be zero"
+      }
+    },
+    "qosys_clock_info_v0": {
+      "fields": [
+        [
+          "clock_id",
+          "u32"
+        ],
+        [
+          "flags",
+          "u32"
+        ],
+        [
+          "ticks",
+          "u64"
+        ],
+        [
+          "frequency_hz",
+          "u64"
+        ]
+      ],
+      "size_bytes": 24,
+      "supported_clock_ids": {
+        "0": "kernel monotonic",
+        "1": "boot-relative monotonic"
+      }
+    }
+  },
+  "errors": {
+    "0": "SUCCESS",
+    "1": "EINVAL",
+    "2": "EFAULT",
+    "3": "ENOSYS",
+    "4": "EABI",
+    "5": "EACCES",
+    "6": "ESTALE",
+    "7": "ENOTSUP",
+    "8": "ENOSPC",
+    "9": "EAGAIN",
+    "10": "EINTR",
+    "11": "ETIMEDOUT",
+    "12": "ECANCELED",
+    "13": "EIO"
+  },
+  "syscalls": [
+    {
+      "number": 1,
+      "name": "SYS_ABI_INFO",
+      "args": [
+        "RDI=user_output_ptr"
+      ],
+      "success": "RAX=0; writes qosys_abi_info_v0 to the checked output pointer in RDI",
+      "stage": "G6"
+    },
+    {
+      "number": 2,
+      "name": "SYS_LOG_WRITE",
+      "args": [
+        "RDI=user_ptr",
+        "RSI=u64_length"
+      ],
+      "constraints": "length <= 4096; data is copied before device output",
+      "stage": "G6"
+    },
+    {
+      "number": 3,
+      "name": "SYS_PROC_EXIT",
+      "args": [
+        "RDI=i32_status"
+      ],
+      "success": "does not return; terminates only the calling process",
+      "stage": "G6"
+    },
+    {
+      "number": 4,
+      "name": "SYS_HANDLE_CLOSE",
+      "args": [
+        "RDI=u64_handle"
+      ],
+      "constraints": "requires CLOSE right; closes only a handle owned by the calling process; stale/unknown token returns ESTALE",
+      "stage": "G6"
+    },
+    {
+      "number": 5,
+      "name": "SYS_IPC_SEND",
+      "args": [
+        "RDI=u64_endpoint",
+        "RSI=user_ptr",
+        "RDX=u64_length",
+        "R10=user_handle_array_ptr",
+        "R8=u32_handle_count"
+      ],
+      "constraints": "requires SEND right; copies a bounded payload; handle transfer and queue publication are atomic: on any failure source handles and queue remain unchanged, on success the specified rights subset moves to the receiver and must include CLOSE; queue-full returns EAGAIN without enqueue",
+      "stage": "G6"
+    },
+    {
+      "number": 6,
+      "name": "SYS_IPC_RECV",
+      "args": [
+        "RDI=u64_endpoint",
+        "RSI=user_buffer_ptr",
+        "RDX=u64_capacity",
+        "R10=user_received_handles_ptr",
+        "R8=u32_handle_capacity",
+        "R9=u64_timeout_ns"
+      ],
+      "secondary_results": "On success RAX=0, RDX=payload bytes copied, R10=handles received. On ENOSPC, RAX=-ENOSPC, RDX=required payload bytes and R10=required handles; message stays queued.",
+      "constraints": "requires RECEIVE right; too-small buffers return required sizes without dequeuing; timeout uses QOSys monotonic time",
+      "stage": "G6"
+    },
+    {
+      "number": 7,
+      "name": "SYS_HANDLE_TRANSFER",
+      "args": [
+        "RDI=u64_handle",
+        "RSI=u64_target_process",
+        "RDX=u32_rights_subset"
+      ],
+      "constraints": "requires TRANSFER right; rights_subset must be a known mask including CLOSE and subset of source rights; atomically revokes the sender's old token/generation and installs a fresh receiver token; failure leaves source authority unchanged; generation wrap permanently retires the source slot",
+      "stage": "G11",
+      "success": "RAX=0; RDX=u64_new_target_handle_token; source handle is invalidated on success"
+    },
+    {
+      "number": 8,
+      "name": "SYS_CLOCK_READ",
+      "args": [
+        "RDI=u32_clock_id",
+        "RSI=user_output_ptr"
+      ],
+      "success": "returns monotonic kernel ticks and the declared frequency; controller timestamps use a separate clock domain",
+      "stage": "G6"
+    }
+  ],
+  "handle_rights": [
+    "SEND",
+    "RECEIVE",
+    "WAIT",
+    "CANCEL",
+    "READ_RESULT",
+    "TRANSFER",
+    "CLOSE"
+  ],
+  "handle_right_bits": {
+    "SEND": 1,
+    "RECEIVE": 2,
+    "WAIT": 4,
+    "CANCEL": 8,
+    "READ_RESULT": 16,
+    "TRANSFER": 32,
+    "CLOSE": 64
+  },
+  "handle_right_encoding": "rights_subset is the bitwise OR of handle_right_bits; unknown bits are rejected with EINVAL; every live handle and every transferred rights subset must include CLOSE so the owning process can release its reference",
+  "service_boundary": {
+    "quantum_executive": "user-mode process qosys.qexecd.v0; accepts qosys.exec.v0 over an IPC endpoint",
+    "qhal_driver": "user-mode service endpoint qosys.qdriver.v0; backend-specific faults are isolated from kernel state",
+    "kernel_quantum_policy": false,
+    "kernel_simulates_quantum_state": false,
+    "authority": "Kernel handle tables enforce endpoint/resource rights; executive validates request semantics and capability/manifest binding; driver only receives an explicit per-attempt authority token. A kernel-provisioned, read-only backend trust policy binds qexecd to approved service identities and manifest digests; a QDriver's evidence/physical-QPU fields are untrusted claims until qexecd verifies the required evidence record."
+  },
+  "compatibility": {
+    "unknown_syscall": "ENOSYS",
+    "unsupported_abi_major": "EABI",
+    "unsupported_feature_or_backend_requirement": "ENOTSUP",
+    "unknown_fields": "reject at the receiving schema boundary",
+    "silent_fallback": false
+  },
+  "execution_truth": "Syscall/API shape does not imply that a kernel, user boundary, QHAL, controller, or physical QPU has been implemented."
+}

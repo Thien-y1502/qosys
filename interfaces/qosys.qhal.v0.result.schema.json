@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qosys.local/interfaces/qosys.qhal.v0.result.schema.json",
+  "title": "QOSys QDriver-reported QHAL v0 backend result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["abi", "request_id", "attempt_id", "status", "request_sha256", "backend_id", "backend_version", "manifest_generation", "reported_evidence_class", "reported_physical_qpu", "shots", "counts", "seed_policy", "started_at_utc", "finished_at_utc", "service_duration_ns", "service_clock_domain", "device_timestamps", "transformations", "calibration_id"],
+  "properties": {
+    "abi": {"const": "qosys.qhal.v0"},
+    "request_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "attempt_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "status": {"enum": ["COMPLETED", "REJECTED", "FAILED", "CANCELLED", "TIMED_OUT"]},
+    "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "backend_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "backend_version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "manifest_generation": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "reported_evidence_class": {"enum": ["IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING", "NOISE_MODEL_SIMULATION", "CONTROLLER_HIL", "PHYSICAL_QPU"]},
+    "reported_physical_qpu": {"type": "boolean"},
+    "shots": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+    "counts": {"type": "object", "propertyNames": {"pattern": "^[01]{1,20}$"}, "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 1000000000}},
+    "seed_policy": {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {"kind": {"enum": ["SEEDED_PRNG", "HARDWARE_RNG", "PROVIDER_DEFINED", "NOT_APPLICABLE"]}, "seed": {"type": ["integer", "null"], "minimum": 0, "maximum": 18446744073709551615}}},
+    "started_at_utc": {"type": ["string", "null"], "format": "date-time"},
+    "finished_at_utc": {"type": ["string", "null"], "format": "date-time"},
+    "service_duration_ns": {"type": ["integer", "null"], "minimum": 0},
+    "service_clock_domain": {"enum": ["HOST_MONOTONIC", "NONE"]},
+    "device_timestamps": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["name", "value", "unit", "clock_domain", "source"], "properties": {"name": {"type": "string", "minLength": 1, "maxLength": 64}, "value": {"type": ["string", "integer"], "maxLength": 256}, "unit": {"enum": ["tick", "ns", "us", "ms", "s", "provider_label"]}, "clock_domain": {"enum": ["CONTROLLER_MONOTONIC", "PROVIDER_REPORTED"]}, "source": {"type": "string", "minLength": 1, "maxLength": 128}}}},
+    "transformations": {"type": "array", "items": {"type": "string", "maxLength": 512}},
+    "calibration_id": {"type": ["string", "null"], "maxLength": 256},
+    "error": {"type": ["object", "null"], "additionalProperties": false, "required": ["code", "message"], "properties": {"code": {"type": "string", "minLength": 1, "maxLength": 64}, "message": {"type": "string", "maxLength": 1024}}}
+  },
+  "allOf": [
+    {"if": {"properties": {"reported_evidence_class": {"const": "PHYSICAL_QPU"}}, "required": ["reported_evidence_class"]}, "then": {"properties": {"reported_physical_qpu": {"const": true}}}},
+    {"if": {"properties": {"reported_evidence_class": {"enum": ["IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING", "NOISE_MODEL_SIMULATION", "CONTROLLER_HIL"]}}, "required": ["reported_evidence_class"]}, "then": {"properties": {"reported_physical_qpu": {"const": false}}}},
+    {"if": {"properties": {"status": {"const": "COMPLETED"}}, "required": ["status"]}, "then": {"properties": {"shots": {"minimum": 1}, "started_at_utc": {"type": "string", "format": "date-time"}, "finished_at_utc": {"type": "string", "format": "date-time"}, "service_duration_ns": {"type": "integer"}}}},
+    {"if": {"properties": {"reported_evidence_class": {"const": "PHYSICAL_QPU"}}, "required": ["reported_evidence_class"]}, "then": {"properties": {"calibration_id": {"type": "string", "minLength": 1}}}},
+    {"if": {"properties": {"service_clock_domain": {"const": "NONE"}}, "required": ["service_clock_domain"]}, "then": {"properties": {"service_duration_ns": {"type": "null"}}}},
+    {"if": {"properties": {"service_clock_domain": {"const": "HOST_MONOTONIC"}}, "required": ["service_clock_domain"]}, "then": {"properties": {"service_duration_ns": {"type": ["integer", "null"]}}}},
+    {"if": {"properties": {"seed_policy": {"properties": {"kind": {"const": "SEEDED_PRNG"}}, "required": ["kind"]}}, "required": ["seed_policy"]}, "then": {"properties": {"seed_policy": {"required": ["seed"], "properties": {"seed": {"type": "integer"}}}}}},
+    {"if": {"properties": {"status": {"enum": ["REJECTED", "FAILED"]}}, "required": ["status"]}, "then": {"required": ["error"]}}
+  ],
+  "$comment": "Every evidence/physical field in this QHAL result is an untrusted driver report. qexecd must validate it against its trust policy and emit a separate qosys.exec.result.v0 object. JSON Schema cannot authenticate provenance, enforce shot conservation, or make storage immutable."
+}

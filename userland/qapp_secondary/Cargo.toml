@@ -1,0 +1,9 @@
+[package]
+name = "qosys-live-secondary"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+qosys-exec-parser = { path = "../qosys_exec_parser" }
+qosys-cpl3-rt = { path = "../qosys_cpl3_rt" }

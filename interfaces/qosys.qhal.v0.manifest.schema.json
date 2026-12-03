@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qosys.local/interfaces/qosys.qhal.v0.manifest.schema.json",
+  "title": "QOSys QDriver-reported QHAL v0 capability manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["abi", "backend_id", "backend_version", "claimed_evidence_class", "manifest_generation", "max_qubits", "operations", "mid_circuit_measurement", "noise_model", "claimed_physical_qpu", "clock_domain", "calibration_id", "calibration_valid_until"],
+  "properties": {
+    "abi": {"const": "qosys.qhal.v0"},
+    "backend_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "backend_version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "claimed_evidence_class": {"enum": ["IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING", "NOISE_MODEL_SIMULATION", "CONTROLLER_HIL", "PHYSICAL_QPU"]},
+    "manifest_generation": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "max_qubits": {"type": "integer", "minimum": 1, "maximum": 1048576},
+    "operations": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,63}$"}, "uniqueItems": true},
+    "mid_circuit_measurement": {"type": "boolean"},
+    "noise_model": {"type": ["string", "null"], "maxLength": 128},
+    "claimed_physical_qpu": {"type": "boolean"},
+    "clock_domain": {"enum": ["NONE", "HOST_MONOTONIC", "CONTROLLER_MONOTONIC", "PROVIDER_REPORTED"]},
+    "calibration_id": {"type": ["string", "null"], "maxLength": 256},
+    "calibration_valid_until": {"type": ["string", "null"], "format": "date-time"}
+  },
+  "allOf": [
+    {"if": {"properties": {"claimed_evidence_class": {"const": "PHYSICAL_QPU"}}, "required": ["claimed_evidence_class"]}, "then": {"properties": {"claimed_physical_qpu": {"const": true}, "calibration_id": {"type": "string", "minLength": 1}, "calibration_valid_until": {"type": "string", "format": "date-time"}}}},
+    {"if": {"properties": {"claimed_evidence_class": {"enum": ["IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING", "NOISE_MODEL_SIMULATION", "CONTROLLER_HIL"]}}, "required": ["claimed_evidence_class"]}, "then": {"properties": {"claimed_physical_qpu": {"const": false}}}},
+    {"if": {"properties": {"claimed_evidence_class": {"const": "IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING"}}, "required": ["claimed_evidence_class"]}, "then": {"properties": {"clock_domain": {"enum": ["NONE", "HOST_MONOTONIC"]}}}}
+  ],
+  "$comment": "All values in this schema are driver claims. qexecd must compare identity, manifest digest, and evidence against its trusted backend policy. A valid schema does not attest physical execution."
+}

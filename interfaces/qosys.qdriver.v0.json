@@ -1,0 +1,33 @@
+{
+  "interface": "qosys.qdriver.v0",
+  "status": "G4_FROZEN_SPEC_NOT_IMPLEMENTED",
+  "placement": "separate user-mode service per backend; no DMA-capable kernel driver in the simulator release",
+  "controller_interface": {
+    "operations": ["capabilities", "configure", "prepare", "arm", "execute", "readout", "abort", "health"],
+    "message_header": ["abi", "request_id", "attempt_id", "sequence", "deadline", "clock_domain", "payload_length", "payload_sha256"],
+    "clock_domains": ["NONE", "HOST_MONOTONIC", "CONTROLLER_MONOTONIC", "PROVIDER_REPORTED"],
+    "time_rule": "Host monotonic timestamps, controller-clock timestamps and provider queue/execution timestamps remain separate fields; no conversion or latency claim without a measured clock mapping.",
+    "control_payload": "Backend-specific, versioned and opaque to the kernel; the driver's declared capability manifest describes exact fields, ranges and resource requirements.",
+    "feedback": "Only declared real-time feedback features may be requested. If feedback deadline or operation is unsupported, reject before arm/execute.",
+    "abort": "Abort request and acknowledgment are observable. Acknowledgment does not imply a quantum operation already applied to hardware was undone."
+  },
+  "virtual_backend_profile": {
+    "backend_id": "vqpu.local",
+    "evidence_class": "IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING",
+    "physical_qpu": false,
+    "clock_domain": "HOST_MONOTONIC",
+    "controller_timing": "NOT_MODELED",
+    "calibration": "named ideal simulation profile; no hardware calibration",
+    "supported_operations": ["H", "X", "CX", "MEASURE_ALL"],
+    "unsupported": ["pulse control", "mid-circuit measurement", "real-time feedback", "device timing", "physical qubits"]
+  },
+  "hardware_acceptance_fields": ["device_id", "controller_firmware_hash", "configuration_hash", "calibration_id", "calibration_valid_until", "controller_clock_frequency", "measured_latency_ns", "measured_jitter_ns", "raw_acquisition_reference", "failure_and_retry_log"],
+  "reliability": {
+    "stale_configuration": "reject before execute",
+    "health_degraded": "reject or explicitly bind a supported degraded manifest; never silently claim the nominal profile",
+    "driver_fault": "FAILED with preserved request/attempt/manifest identity and bounded diagnostic",
+    "timeout": "TIMED_OUT at declared QOSys deadline; preserve whether controller/provider may still be running",
+    "retry": "new attempt_id, linked to prior attempt; no hidden exactly-once assertion"
+  },
+  "evidence_boundary": "A simulator's timestamps are software timestamps, not controller latency. CONTROLLER_HIL requires device-side traces; PHYSICAL_QPU requires independent device/job evidence."
+}

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qosys-core"
+version = "0.1.0"
+description = "QOSys Open Core (v0.1 Seed): Capability-enforced hybrid classical-quantum microkernel, formal execution contract, and deterministic reference vQPU."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = [
+    "jsonschema>=4.20.0",
+    "numpy>=1.26.0",
+]
+
+[project.scripts]
+qosys = "qosys_vqpu.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["qosys_formal*", "qosys_vqpu*"]
