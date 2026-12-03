@@ -1,0 +1,323 @@
+{
+  "schema": "qosys.g9b.physical_analysis.v1",
+  "evidence_class": "PHYSICAL_QPU",
+  "transport_path": "PORTAL_WEB_BRIDGED",
+  "provider": "Open Quantum (https://www.openquantum.com)",
+  "completed_jobs": [
+    {
+      "name": "QOSys-G9b-IonQ-01-PortableGHZ4",
+      "backend": "IonQ Forte Enterprise",
+      "job_id": "e0f81ec3-0a93-46d0-808a-4e8026af1549",
+      "shots": 100,
+      "credits_charged": 5,
+      "disable_qubit_rewiring": false,
+      "submitted_at": "2026-12-02T16:17:56Z",
+      "completed_at": "2026-12-02T16:34:45Z",
+      "counts": {
+        "0000": 44,
+        "0001": 1,
+        "1110": 2,
+        "1111": 53
+      },
+      "counts_sha256": "d5901a4a21c2ad058ebc174e713cc99ade29104ccf6808f36beb925520b97fb2",
+      "ghz4_parity_prob": 0.97,
+      "ghz4_parity_ci95": [
+        0.9154806357094724,
+        0.9897454759759611
+      ],
+      "hellinger_fidelity": 0.9679078587059854,
+      "tvd": 0.06000000000000001
+    },
+    {
+      "name": "QOSys-G9b-Rigetti-01-BestBell",
+      "backend": "Rigetti Cepheus-1-108Q",
+      "job_id": "c8fe52ac-f6ea-4174-9220-5cd5ad3a139a",
+      "shots": 1000,
+      "credits_charged": 1,
+      "disable_qubit_rewiring": true,
+      "submitted_at": "2026-12-02T16:21:41Z",
+      "completed_at": "2026-12-02T16:23:01Z",
+      "counts": {
+        "00": 439,
+        "01": 39,
+        "10": 27,
+        "11": 495
+      },
+      "counts_sha256": "8ec3b7098f2dbe606e469a4f456c4fe39599502c7575a6b808989878ded5c587",
+      "bell_parity_prob": 0.934,
+      "bell_parity_ci95": [
+        0.9168907240940241,
+        0.9477876495405142
+      ],
+      "hellinger_fidelity": 0.9331598438304182,
+      "tvd": 0.066
+    },
+    {
+      "name": "QOSys-G9b-Rigetti-02-DegradedBell",
+      "backend": "Rigetti Cepheus-1-108Q",
+      "job_id": "e2800e14-3b50-43f7-816f-6debaab5b183",
+      "shots": 1000,
+      "credits_charged": 1,
+      "disable_qubit_rewiring": true,
+      "submitted_at": "2026-12-02T16:24:12Z",
+      "completed_at": "2026-12-02T16:26:10Z",
+      "counts": {
+        "00": 529,
+        "01": 316,
+        "10": 36,
+        "11": 119
+      },
+      "counts_sha256": "4e600c5dec00a0bb8987827d702d4e0470622f0f086e4ea8a432c5a201a89bff",
+      "bell_parity_prob": 0.648,
+      "bell_parity_ci95": [
+        0.6178838670299425,
+        0.6769834124583332
+      ],
+      "hellinger_fidelity": 0.5749003786366215,
+      "tvd": 0.381
+    },
+    {
+      "name": "QOSys-G9b-Rigetti-03-MTAdjacent",
+      "backend": "Rigetti Cepheus-1-108Q",
+      "job_id": "2e36eca7-0155-45d8-b65e-875a03736868",
+      "shots": 1000,
+      "credits_charged": 1,
+      "disable_qubit_rewiring": true,
+      "submitted_at": "2026-12-02T16:26:10Z",
+      "completed_at": "2026-12-02T16:27:43Z",
+      "counts": {
+        "0000": 187,
+        "0001": 22,
+        "0010": 20,
+        "0011": 157,
+        "0100": 67,
+        "0101": 6,
+        "0110": 10,
+        "0111": 40,
+        "1000": 22,
+        "1001": 8,
+        "1010": 7,
+        "1011": 26,
+        "1100": 183,
+        "1101": 32,
+        "1110": 21,
+        "1111": 192
+      },
+      "counts_sha256": "c2ec074cb03d8a023eb1867d01537604e8988ee6a08e1651d551c35775ec61be",
+      "joint_parity_prob": 0.719,
+      "joint_parity_ci95": [
+        0.6903436580897934,
+        0.7459802216935335
+      ],
+      "joint_hellinger_fidelity": 0.7179429295779709,
+      "joint_tvd": 0.281,
+      "tenant_a_counts": {
+        "00": 386,
+        "01": 123,
+        "10": 63,
+        "11": 428
+      },
+      "tenant_a_bell_prob": 0.814,
+      "tenant_a_bell_ci95": [
+        0.7886979748203968,
+        0.8368988208506745
+      ],
+      "tenant_a_hellinger": 0.8134578698955157,
+      "tenant_a_tvd": 0.186,
+      "tenant_b_counts": {
+        "00": 459,
+        "01": 68,
+        "10": 58,
+        "11": 415
+      },
+      "tenant_b_bell_prob": 0.874,
+      "tenant_b_bell_ci95": [
+        0.8519904953398139,
+        0.8931470893129909
+      ],
+      "tenant_b_hellinger": 0.8734458729327156,
+      "tenant_b_tvd": 0.126
+    },
+    {
+      "name": "QOSys-G9b-Rigetti-04-MTIsolated",
+      "backend": "Rigetti Cepheus-1-108Q",
+      "job_id": "add43d9d-a2d8-4ea4-a507-05816c76e6b3",
+      "shots": 1000,
+      "credits_charged": 1,
+      "disable_qubit_rewiring": true,
+      "submitted_at": "2026-12-02T16:27:15Z",
+      "completed_at": "2026-12-02T16:29:00Z",
+      "counts": {
+        "0000": 180,
+        "0001": 27,
+        "0010": 17,
+        "0011": 151,
+        "0100": 36,
+        "0101": 1,
+        "0110": 2,
+        "0111": 23,
+        "1000": 17,
+        "1001": 4,
+        "1010": 3,
+        "1011": 22,
+        "1100": 232,
+        "1101": 33,
+        "1110": 28,
+        "1111": 224
+      },
+      "counts_sha256": "f303267a88cdba697566d9da2c48a65e2f863d24ed55712859f8816445b2bc68",
+      "joint_parity_prob": 0.787,
+      "joint_parity_ci95": [
+        0.7605503974702781,
+        0.8112530431590133
+      ],
+      "joint_hellinger_fidelity": 0.781280464313028,
+      "joint_tvd": 0.213,
+      "tenant_a_counts": {
+        "00": 375,
+        "01": 62,
+        "10": 46,
+        "11": 517
+      },
+      "tenant_a_bell_prob": 0.892,
+      "tenant_a_bell_ci95": [
+        0.8712410199098767,
+        0.9097588014374481
+      ],
+      "tenant_a_hellinger": 0.8863123891057347,
+      "tenant_a_tvd": 0.125,
+      "tenant_b_counts": {
+        "00": 465,
+        "01": 65,
+        "10": 50,
+        "11": 420
+      },
+      "tenant_b_bell_prob": 0.885,
+      "tenant_b_bell_ci95": [
+        0.8637368277535603,
+        0.9033165682125622
+      ],
+      "tenant_b_hellinger": 0.8844275958796871,
+      "tenant_b_tvd": 0.11499999999999999
+    },
+    {
+      "name": "QOSys-G9b-Rigetti-05-BestGHZ4",
+      "backend": "Rigetti Cepheus-1-108Q",
+      "job_id": "c5e1e7d5-e1f1-4c56-b2ce-f3a7b1d28587",
+      "shots": 1000,
+      "credits_charged": 1,
+      "disable_qubit_rewiring": true,
+      "submitted_at": "2026-12-02T16:29:18Z",
+      "completed_at": "2026-12-02T16:31:36Z",
+      "counts": {
+        "0000": 408,
+        "0001": 38,
+        "0010": 17,
+        "0011": 13,
+        "0100": 7,
+        "0101": 9,
+        "0110": 6,
+        "0111": 30,
+        "1000": 27,
+        "1001": 2,
+        "1011": 3,
+        "1100": 22,
+        "1101": 13,
+        "1110": 37,
+        "1111": 368
+      },
+      "counts_sha256": "7b620696a105acb2ffb7d1b7b7573d9ddc11d13feb2ddeb64ec4986d6805e8b4",
+      "ghz4_parity_prob": 0.776,
+      "ghz4_parity_ci95": [
+        0.7491310659769607,
+        0.8007565633390129
+      ],
+      "hellinger_fidelity": 0.7754841932259946,
+      "tvd": 0.224
+    }
+  ],
+  "pending_jobs": [
+    {
+      "name": "QOSys-G9b-Emerald-01-BestBell",
+      "backend": "IQM Emerald",
+      "job_id": "ec569769-bead-45d2-a8fd-d03b89ac8c9b",
+      "status": "Queued",
+      "shots": 1000,
+      "credits_charged": 2
+    },
+    {
+      "name": "QOSys-G9b-Emerald-02-DegradedBell",
+      "backend": "IQM Emerald",
+      "job_id": "b1289d18-e767-4f26-affd-75da6c318a0b",
+      "status": "Queued",
+      "shots": 800,
+      "credits_charged": 1
+    },
+    {
+      "name": "QOSys-G9b-Emerald-03-MTAdjacent",
+      "backend": "IQM Emerald",
+      "job_id": "a3702787-3692-4784-ac70-10e672b48f76",
+      "status": "Queued",
+      "shots": 800,
+      "credits_charged": 1
+    },
+    {
+      "name": "QOSys-G9b-Emerald-04-MTIsolated",
+      "backend": "IQM Emerald",
+      "job_id": "736598c0-e54c-4412-bff2-e29ef192e65d",
+      "status": "Queued",
+      "shots": 800,
+      "credits_charged": 1
+    },
+    {
+      "name": "QOSys-G9b-Emerald-05-BestGHZ4",
+      "backend": "IQM Emerald",
+      "job_id": "d2c2aa75-bec2-4a5e-97f0-572e0bed2cb7",
+      "status": "Queued",
+      "shots": 800,
+      "credits_charged": 1
+    }
+  ],
+  "hypothesis_tests": {
+    "rigetti_cal_aware_vs_naive_bell": {
+      "p1": 0.934,
+      "p2": 0.648,
+      "delta": 0.28600000000000003,
+      "rel_error_reduction": 0.8125000000000001,
+      "z_stat": 15.7285848842347,
+      "fisher_exact_p": 1.6067411998675394e-59
+    },
+    "rigetti_mt_isolated_vs_adjacent_tenant_a": {
+      "p1": 0.892,
+      "p2": 0.814,
+      "delta": 0.07800000000000007,
+      "rel_error_reduction": 0.41935483870967766,
+      "z_stat": 4.925455751732508,
+      "fisher_exact_p": 1.0305171022283564e-06
+    },
+    "rigetti_mt_isolated_vs_adjacent_tenant_b": {
+      "p1": 0.885,
+      "p2": 0.874,
+      "delta": 0.01100000000000001,
+      "rel_error_reduction": 0.08730158730158738,
+      "z_stat": 0.7555552749494251,
+      "fisher_exact_p": 0.49222779613700474
+    },
+    "rigetti_mt_isolated_vs_adjacent_joint": {
+      "p1": 0.787,
+      "p2": 0.719,
+      "delta": 0.06800000000000006,
+      "rel_error_reduction": 0.24199288256227777,
+      "z_stat": 3.5257210628184583,
+      "fisher_exact_p": 0.0005057284724168885
+    },
+    "ionq_vs_rigetti_portable_ghz4": {
+      "p1": 0.97,
+      "p2": 0.776,
+      "delta": 0.19399999999999995,
+      "rel_error_reduction": 0.8660714285714285,
+      "z_stat": 4.570650587600247,
+      "fisher_exact_p": 1.9461207368132566e-07
+    }
+  }
+}

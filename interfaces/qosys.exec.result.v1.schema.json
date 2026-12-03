@@ -1,0 +1,822 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qosys.local/interfaces/qosys.exec.result.v1.schema.json",
+  "title": "QOSys trusted execution result v1",
+  "description": "Application-visible result produced for qosys.exec.v1, G8a CONTROLLER_EMULATION, and G9a REMOTE_PROTOCOL_EMULATION after validating backend reports against kernel-provisioned trust policies.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "result_version",
+    "request_id",
+    "attempt_id",
+    "status",
+    "request_sha256",
+    "backend_id",
+    "backend_version",
+    "manifest_generation",
+    "reported_evidence_class",
+    "evidence_class",
+    "evidence_source",
+    "physical_qpu_executed",
+    "shots",
+    "counts",
+    "seed_policy",
+    "started_at_utc",
+    "finished_at_utc",
+    "service_duration_ns",
+    "service_clock_domain",
+    "device_timestamps",
+    "transformations",
+    "calibration_id",
+    "noise_model_id",
+    "evidence_attestation"
+  ],
+  "properties": {
+    "result_version": {
+      "const": "qosys.exec.result.v1"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "attempt_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "status": {
+      "enum": [
+        "COMPLETED",
+        "REJECTED",
+        "FAILED",
+        "CANCELLED",
+        "TIMED_OUT",
+        "OUTCOME_UNKNOWN"
+      ]
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "backend_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "backend_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "manifest_generation": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "reported_evidence_class": {
+      "enum": [
+        "IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING",
+        "NOISE_MODEL_SIMULATION",
+        "CONTROLLER_EMULATION",
+        "CONTROLLER_HIL",
+        "REMOTE_PROTOCOL_EMULATION",
+        "QEMU_TCG_NATIVE_KERNEL",
+        "PHYSICAL_QPU"
+      ]
+    },
+    "evidence_class": {
+      "enum": [
+        "IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING",
+        "NOISE_MODEL_SIMULATION",
+        "CONTROLLER_EMULATION",
+        "CONTROLLER_HIL",
+        "REMOTE_PROTOCOL_EMULATION",
+        "QEMU_TCG_NATIVE_KERNEL",
+        "PHYSICAL_QPU",
+        "UNVERIFIED_BACKEND_REPORT"
+      ]
+    },
+    "evidence_source": {
+      "enum": [
+        "LOCAL_BACKEND_ALLOWLIST",
+        "NOISE_MODEL_CONFIGURATION",
+        "CONTROLLER_EMULATION_TRACE",
+        "CONTROLLER_TRACE_VALIDATION",
+        "REMOTE_EMULATION_ADAPTER",
+        "G7_FROZEN_QEMU_BOOT_GRAPH_AND_EXEC",
+        "PROVIDER_JOB_RECEIPT",
+        "NONE"
+      ]
+    },
+    "physical_qpu_executed": {
+      "type": "boolean"
+    },
+    "provider_job_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "shots": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "counts": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[01]{1,20}$"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000000
+      }
+    },
+    "exact_probabilities": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[01]{1,20}$"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 1.0
+      }
+    },
+    "expectation_values": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[IXYZ]{1,12}$"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": -1.0,
+        "maximum": 1.0
+      }
+    },
+    "observable_counts": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[IXYZ]{1,12}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "pattern": "^[01]{1,20}$"
+        },
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        }
+      }
+    },
+    "exact_expectation_values": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[IXYZ]{1,12}$"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": -1.0,
+        "maximum": 1.0
+      }
+    },
+    "expectation_sem": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[IXYZ]{1,12}$"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 1.0
+      }
+    },
+    "seed_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "SEEDED_PRNG",
+            "HARDWARE_RNG",
+            "PROVIDER_DEFINED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "seed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        }
+      }
+    },
+    "started_at_utc": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "finished_at_utc": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "service_duration_ns": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "service_clock_domain": {
+      "enum": [
+        "HOST_MONOTONIC",
+        "NONE"
+      ]
+    },
+    "controller_clock_domain": {
+      "enum": [
+        "CONTROLLER_MONOTONIC",
+        "NONE",
+        null
+      ]
+    },
+    "provider_clock_domain": {
+      "enum": [
+        "PROVIDER_REPORTED",
+        "NONE",
+        null
+      ]
+    },
+    "device_timestamps": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "value",
+              "unit",
+              "clock_domain",
+              "source"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "maxLength": 256
+              },
+              "unit": {
+                "enum": [
+                  "tick",
+                  "ns",
+                  "us",
+                  "ms",
+                  "s",
+                  "provider_label"
+                ]
+              },
+              "clock_domain": {
+                "enum": [
+                  "CONTROLLER_MONOTONIC",
+                  "PROVIDER_REPORTED"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stage",
+              "tick_ns",
+              "clock_domain"
+            ],
+            "properties": {
+              "stage": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "tick_ns": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "clock_domain": {
+                "enum": [
+                  "CONTROLLER_MONOTONIC",
+                  "PROVIDER_REPORTED"
+                ]
+              },
+              "unit": {
+                "enum": [
+                  "ns",
+                  "tick"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          }
+        ]
+      }
+    },
+    "measured_latency_ns": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "measured_jitter_ns": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "controller_firmware_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "configuration_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "transformations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 512
+      }
+    },
+    "calibration_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "noise_model_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "evidence_attestation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "authority_id",
+        "record_sha256",
+        "verification_method",
+        "verified_at_utc"
+      ],
+      "properties": {
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "job_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "record_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verification_method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "verified_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "error": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1024
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "PHYSICAL_QPU"
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "physical_qpu_executed": {
+            "const": true
+          },
+          "reported_evidence_class": {
+            "const": "PHYSICAL_QPU"
+          },
+          "evidence_source": {
+            "const": "PROVIDER_JOB_RECEIPT"
+          },
+          "provider_job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calibration_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "noise_model_id": {
+            "type": "null"
+          },
+          "evidence_attestation": {
+            "type": "object",
+            "required": [
+              "device_id",
+              "job_id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING"
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reported_evidence_class": {
+            "const": "IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING"
+          },
+          "evidence_source": {
+            "const": "LOCAL_BACKEND_ALLOWLIST"
+          },
+          "physical_qpu_executed": {
+            "const": false
+          },
+          "provider_job_id": {
+            "type": "null"
+          },
+          "noise_model_id": {
+            "type": "null"
+          },
+          "evidence_attestation": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "NOISE_MODEL_SIMULATION"
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reported_evidence_class": {
+            "const": "NOISE_MODEL_SIMULATION"
+          },
+          "evidence_source": {
+            "const": "NOISE_MODEL_CONFIGURATION"
+          },
+          "physical_qpu_executed": {
+            "const": false
+          },
+          "provider_job_id": {
+            "type": "null"
+          },
+          "noise_model_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_attestation": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "CONTROLLER_EMULATION"
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reported_evidence_class": {
+            "const": "CONTROLLER_EMULATION"
+          },
+          "evidence_source": {
+            "const": "CONTROLLER_EMULATION_TRACE"
+          },
+          "physical_qpu_executed": {
+            "const": false
+          },
+          "provider_job_id": {
+            "type": "null"
+          },
+          "noise_model_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "CONTROLLER_HIL"
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reported_evidence_class": {
+            "const": "CONTROLLER_HIL"
+          },
+          "evidence_source": {
+            "const": "CONTROLLER_TRACE_VALIDATION"
+          },
+          "physical_qpu_executed": {
+            "const": false
+          },
+          "provider_job_id": {
+            "type": "null"
+          },
+          "noise_model_id": {
+            "type": "null"
+          },
+          "evidence_attestation": {
+            "type": "object",
+            "required": [
+              "device_id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "REMOTE_PROTOCOL_EMULATION"
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reported_evidence_class": {
+            "const": "REMOTE_PROTOCOL_EMULATION"
+          },
+          "evidence_source": {
+            "const": "REMOTE_EMULATION_ADAPTER"
+          },
+          "physical_qpu_executed": {
+            "const": false
+          },
+          "noise_model_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "physical_qpu_executed": {
+            "const": true
+          }
+        },
+        "required": [
+          "physical_qpu_executed"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence_class": {
+            "const": "PHYSICAL_QPU"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "UNVERIFIED_BACKEND_REPORT"
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence_source": {
+            "const": "NONE"
+          },
+          "physical_qpu_executed": {
+            "const": false
+          },
+          "provider_job_id": {
+            "type": "null"
+          },
+          "noise_model_id": {
+            "type": "null"
+          },
+          "evidence_attestation": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "COMPLETED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "shots": {
+            "minimum": 1
+          },
+          "started_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "service_duration_ns": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "QEMU_TCG_NATIVE_KERNEL"
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reported_evidence_class": {
+            "const": "QEMU_TCG_NATIVE_KERNEL"
+          },
+          "evidence_source": {
+            "const": "G7_FROZEN_QEMU_BOOT_GRAPH_AND_EXEC"
+          },
+          "physical_qpu_executed": {
+            "const": false
+          },
+          "provider_job_id": {
+            "type": "null"
+          },
+          "noise_model_id": {
+            "type": "null"
+          },
+          "evidence_attestation": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "enum": [
+              "IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING",
+              "NOISE_MODEL_SIMULATION",
+              "CONTROLLER_EMULATION",
+              "CONTROLLER_HIL",
+              "REMOTE_PROTOCOL_EMULATION",
+              "QEMU_TCG_NATIVE_KERNEL",
+              "UNVERIFIED_BACKEND_REPORT"
+            ]
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "physical_qpu_executed": {
+            "const": false
+          }
+        }
+      }
+    }
+  ],
+  "$comment": "Schema consistency does not authenticate an attestation. qexecd and cryptographic receipt verifiers must verify signed provider or controller records, bind the verified digest to request, attempt, backend manifest, device and calibration/configuration, and enforce shot conservation."
+}

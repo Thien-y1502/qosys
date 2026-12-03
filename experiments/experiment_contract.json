@@ -1,0 +1,145 @@
+{
+  "contract_version": "qosys.eval.contract.v1",
+  "frozen_on": "2026-12-02",
+  "frozen_at_utc": "2026-12-02T00:35:00Z",
+  "technical_object": "Capability-Enforced, Trust-Verified Execution Contract Architecture",
+  "independent_statistical_unit": "paired_episode_id_per_regime",
+  "unit_definition": "Paired (workload_seed, device_profile, episode_id) evaluated identically across QOSys, all 6 matched-budget baselines, and 3 component ablations.",
+  "n_episodes_frozen": 40,
+  "n_episodes_quick": 30,
+  "seeds": {
+    "master_seed": 20261202,
+    "episode_count_frozen": 40,
+    "episode_count_quick": 30,
+    "bootstrap_resamples_frozen": 2000,
+    "bootstrap_resamples_quick": 500,
+    "episode_seeds": [
+      1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009,
+      1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019,
+      1020, 1021, 1022, 1023, 1024, 1025, 1026, 1027, 1028, 1029,
+      1030, 1031, 1032, 1033, 1034, 1035, 1036, 1037, 1038, 1039
+    ]
+  },
+  "matched_budgets": {
+    "equal_shots_across_methods": true,
+    "equal_tuning_budget_across_methods": true,
+    "equal_qubit_topology_across_methods": true,
+    "equal_calibration_information_budget": true,
+    "shots_per_circuit_frozen": 1024,
+    "shots_per_circuit_quick": 256,
+    "topology_qubits": 12,
+    "topology_kind": "heavy_hex_12q_subset",
+    "calibration_snapshot_cadence_episodes": 5,
+    "amplitude_update_bound": 20000000
+  },
+  "axes": [
+    {
+      "axis_id": "axis_1_g10_noise_drift_calibration",
+      "gate": "G10",
+      "evidence_class": "NOISE_MODEL_SIMULATION",
+      "description": "Noise, Ornstein-Uhlenbeck temporal calibration drift, stale-manifest quarantine, and statistical reliability across R1-R4.",
+      "primary_metrics": ["fidelity", "stale_rejection_rate", "effective_goodput"]
+    },
+    {
+      "axis_id": "axis_2_g11_multitenant_isolation_security",
+      "gate": "G11",
+      "evidence_class": "NOISE_MODEL_SIMULATION",
+      "description": "Multi-tenant spatial/crosstalk placement, Jain fairness, capability isolation, DoS resistance, and 9-vector Zero-Trust QHAL tamper containment.",
+      "primary_metrics": ["effective_goodput", "isolation_score", "tamper_containment", "jain_fairness"]
+    },
+    {
+      "axis_id": "axis_3_g12_qec_cycle_deadlines",
+      "gate": "G12",
+      "evidence_class": "NOISE_MODEL_SIMULATION",
+      "description": "Physical vs logical qubit/error accounting (repetition & surface code d in {3,5,7}, p_phys in {0.002,0.005,0.01,0.025}) and fail-closed decoder cycle deadlines.",
+      "primary_metrics": ["logical_error_rate", "deadline_compliance_rate", "quarantined_count"]
+    },
+    {
+      "axis_id": "axis_4_g13_distributed_entanglement_lemma4",
+      "gate": "G13",
+      "evidence_class": "REMOTE_PROTOCOL_EMULATION",
+      "description": "3-node distributed entanglement heralding, purification, classical coordination costs, low-link partition negative regime, and G3 Lemma 4 support-scoped authority enforcement.",
+      "primary_metrics": ["distributed_fidelity", "bell_pairs_consumed", "local_cptp_success_rate", "cross_node_escalation_blocked_rate"]
+    },
+    {
+      "axis_id": "axis_5_measured_qemu_overhead",
+      "gate": "G7_G11_OVERHEAD",
+      "evidence_class": "QEMU_TCG_NATIVE_KERNEL",
+      "description": "Directly measured native QEMU q35/TCG ACPI HPET (100 MHz SYS_CLOCK_READ) OS/IPC/QHAL/verification latency vs in-process monolithic Python baseline.",
+      "primary_metrics": ["median_ns", "iqr_ns", "ratio_vs_monolithic"]
+    }
+  ],
+  "baselines": [
+    {
+      "id": "B1_trust_driver",
+      "name": "Trust-the-driver middleware",
+      "role": "Admits placement without Zero-Trust QHAL report verification or stale-calibration fail-closed gate.",
+      "forensics_ref": "research/ledgers/g1_closest_work_forensics.json#trust-driver-boundary"
+    },
+    {
+      "id": "B2_coarse_queue",
+      "name": "Coarse whole-QPU job queue",
+      "role": "Exclusive single-tenant QPU locking with zero spatial multiprogramming.",
+      "forensics_ref": "research/ledgers/g1_closest_work_forensics.json#coarse-batch-queue"
+    },
+    {
+      "id": "B3_monolithic_python",
+      "name": "Monolithic in-process Python runtime",
+      "role": "Shared-address-space runtime without kernel CR3/capability isolation or IPC serialization overhead.",
+      "forensics_ref": "research/ledgers/g1_closest_work_forensics.json#monolithic-python-runtime"
+    },
+    {
+      "id": "B4_fifo_greedy_packing",
+      "name": "FIFO greedy space-packing heuristic",
+      "role": "Simple same-budget connected-subgraph packing on lowest-indexed free qubits without drift/crosstalk awareness or Zero-Trust boundary.",
+      "forensics_ref": "research/ledgers/g1_closest_work_forensics.json#greedy-packing-heuristic"
+    },
+    {
+      "id": "B5_qos_style",
+      "name": "QOS-style fidelity-aware multiprogramming",
+      "role": "Faithful mechanism reproduction of QOS (OSDI 2025 / arXiv:2406.19120): calibration & crosstalk-aware multiprogramming on cached snapshot without capability scoping, freshness quarantine, or Zero-Trust QHAL gate.",
+      "forensics_ref": "research/ledgers/g1_closest_work_forensics.json#QOS: Quantum Operating System"
+    },
+    {
+      "id": "B6_hyperq_style",
+      "name": "HyperQ-style buffer-qubit qVM isolation",
+      "role": "Faithful mechanism reproduction of HyperQ (OSDI 2025): 1-qubit spatial guard-band buffering around virtualized qVMs without Zero-Trust QHAL verification or calibration-freshness quarantine.",
+      "forensics_ref": "research/ledgers/g1_closest_work_forensics.json#HyperQ (OSDI 2025)"
+    }
+  ],
+  "ablations": [
+    "ablation_no_cap_scoping",
+    "ablation_no_zero_trust_qhal",
+    "ablation_no_drift_crosstalk_sched"
+  ],
+  "statistics_protocol": {
+    "paired_test": "wilcoxon_signed_rank",
+    "unpaired_test_axis5": "mann_whitney_u",
+    "multiple_comparison_correction": "holm_bonferroni",
+    "effect_sizes": ["cliffs_delta", "hedges_g"],
+    "confidence_interval": "percentile_bootstrap_95",
+    "alpha": 0.05
+  },
+  "negative_and_parity_regimes": [
+    {
+      "id": "NEG_R1_nominal_parity",
+      "axis": "axis_1_g10_noise_drift_calibration",
+      "description": "Single/light workload with zero drift and negligible crosstalk where matched-budget greedy packing (B4) and QOS-style (B5) match or slightly outperform QOSys in raw throughput due to lower scheduling/verification overhead."
+    },
+    {
+      "id": "NEG_AXIS5_qemu_overhead_tradeoff",
+      "axis": "axis_5_measured_qemu_overhead",
+      "description": "Native QEMU TCG OS IPC and Zero-Trust verification path (~159.6 ms end-to-end) is orders of magnitude slower in wall-clock time on tiny 2-qubit Bell circuits than in-process B3_monolithic_python (< 1 ms)."
+    },
+    {
+      "id": "NEG_AXIS3_above_threshold_and_deadline_miss",
+      "axis": "axis_3_g12_qec_cycle_deadlines",
+      "description": "Above-threshold physical noise (p_phys = 0.025 >= p_th) causes logical error rate p_L > p_phys even with distance scaling, and tight decoder budget (1000 ns) forces fail-closed DEADLINE_MISSED quarantines."
+    },
+    {
+      "id": "NEG_AXIS4_low_link_partition",
+      "axis": "axis_4_g13_distributed_entanglement_lemma4",
+      "description": "Severe link loss / partition regime (p_link = 0.20) saturates Bell-pair retry budgets and triggers fail-closed remote execution aborts while still preserving Lemma 4 cross-node authority isolation."
+    }
+  ]
+}

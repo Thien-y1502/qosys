@@ -1,0 +1,478 @@
+{
+  "date": "2026-12-02",
+  "status": "PASS_G7_6_OF_6_FROZEN_ACCEPTANCE",
+  "acceptance_rows_passed": 6,
+  "acceptance_rows_total": 6,
+  "scheduler_errors": 0,
+  "evidence_class": "QEMU_TCG_NATIVE_KERNEL",
+  "physical_qpu_executed": false,
+  "controller_hil_executed": false,
+  "service_clock_domain": "HOST_MONOTONIC",
+  "service_duration_ns": 17129075,
+  "qhal_roundtrip_ns": 7990050,
+  "sys_clock_read_ns": 216175,
+  "hpet_ticks": 1327430,
+  "pipeline_chain": [
+    "app.primary",
+    "app.secondary",
+    "kernel.ipc",
+    "qexecd",
+    "qosys.qhal.v0",
+    "qdriver.ideal",
+    "qdriver.alternate",
+    "qosys.exec.result.v0"
+  ],
+  "acceptance_rows": {
+    "G7-1": "PASS",
+    "G7-2": "PASS",
+    "G7-3": "PASS",
+    "G7-4": "PASS",
+    "G7-5": "PASS",
+    "G7-6": "PASS"
+  },
+  "acceptance_row_records": [
+    {
+      "row_id": "G7-1",
+      "status": "PASS",
+      "physical_qpu_executed": false
+    },
+    {
+      "row_id": "G7-2",
+      "status": "PASS",
+      "physical_qpu_executed": false
+    },
+    {
+      "row_id": "G7-3",
+      "status": "PASS",
+      "physical_qpu_executed": false
+    },
+    {
+      "row_id": "G7-4",
+      "status": "PASS",
+      "physical_qpu_executed": false
+    },
+    {
+      "row_id": "G7-5",
+      "status": "PASS",
+      "physical_qpu_executed": false
+    },
+    {
+      "row_id": "G7-6",
+      "status": "PASS",
+      "physical_qpu_executed": false
+    }
+  ],
+  "app_isolation_records": [
+    {
+      "app_id": "app.primary",
+      "service_id": "app.primary",
+      "process_token": 4294967298,
+      "task_slot": 4,
+      "attempt_id": "att-p-01",
+      "status": "COMPLETED",
+      "physical_qpu_executed": false,
+      "shots": 16,
+      "counts": {
+        "00": 8,
+        "11": 8
+      },
+      "request_sha256": "d358d1b8bd4a93ee6da6e4cd91005a1bf7ce45bed7c6ba55d57ddaf545120b3b",
+      "manifest_sha256": "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+      "report_sha256": "9bf293348ea3160d7dda870063ef55cbe748c0aa5f653d8a7731bf383cad5925",
+      "service_duration_ns": 12287100
+    },
+    {
+      "app_id": "app.secondary",
+      "service_id": "app.secondary",
+      "process_token": 4294967299,
+      "task_slot": 5,
+      "attempt_id": "att-s-02",
+      "status": "COMPLETED",
+      "physical_qpu_executed": false,
+      "shots": 16,
+      "counts": {
+        "00": 8,
+        "11": 8
+      },
+      "request_sha256": "d358d1b8bd4a93ee6da6e4cd91005a1bf7ce45bed7c6ba55d57ddaf545120b3b",
+      "manifest_sha256": "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+      "report_sha256": "32449d777eab6fbde13f8b9860662b5c99f6b7924fbd3ba2220575b6b935cae8",
+      "service_duration_ns": 397000
+    }
+  ],
+  "unauthorized_ipc_denial_record": {
+    "client": "app.secondary",
+    "errno": "EACCES / ESTALE",
+    "denied": true,
+    "status": "REJECTED",
+    "counts": {},
+    "physical_qpu_executed": false
+  },
+  "substitution_records": [
+    {
+      "driver_id": "qdriver.ideal",
+      "backend_id": "vqpu.local",
+      "backend_version": "ideal-v1",
+      "status": "COMPLETED",
+      "physical_qpu_executed": false,
+      "shots": 16,
+      "counts": {
+        "00": 8,
+        "11": 8
+      },
+      "request_sha256": "d358d1b8bd4a93ee6da6e4cd91005a1bf7ce45bed7c6ba55d57ddaf545120b3b",
+      "manifest_sha256": "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+      "report_sha256": "68829dfae8668a1f59725add940ea43e73b17d86a5ea5d449876a11fef73b3fd",
+      "boot_image_sha256": "051110118442f1d4d877343aa68b4192c521f1bf3957c2f94a824f91402d8511",
+      "elf_sha256": "38d1366da23850c3ee87b7253b1e12c364c3d723bc1fafa3a4a9b08554c2a4af"
+    },
+    {
+      "driver_id": "qdriver.alternate",
+      "backend_id": "vqpu.local",
+      "backend_version": "alt-v1",
+      "status": "COMPLETED",
+      "physical_qpu_executed": false,
+      "shots": 16,
+      "counts": {
+        "00": 9,
+        "11": 7
+      },
+      "request_sha256": "d358d1b8bd4a93ee6da6e4cd91005a1bf7ce45bed7c6ba55d57ddaf545120b3b",
+      "manifest_sha256": "5ecce73fa0e6fb353e780797b679fe5f5d6e9265e81d1ac5aceb154807195590",
+      "report_sha256": "2d9bd80f76a57b4a5d7356b9748f45260efb1f4a8758bda89157d938d077d230",
+      "boot_image_sha256": "2b4ac6408f3e448f649ef8536e6ea4c2af1017a1667b859ce5a5e7a3576b1a86",
+      "elf_sha256": "4864d5d5b6c8695835b5e37ad944ed959a1e84d9803031beab488c562c47cca3"
+    }
+  ],
+  "trusted_provenance_exchange": {
+    "raw_report": {
+      "backend_id": "vqpu.local",
+      "backend_version": "ideal-v1",
+      "manifest_generation": 1,
+      "request_id": "bell-001",
+      "attempt_id": "att-p-01",
+      "request_sha256": "d358d1b8bd4a93ee6da6e4cd91005a1bf7ce45bed7c6ba55d57ddaf545120b3b",
+      "manifest_sha256": "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+      "report_sha256": "9bf293348ea3160d7dda870063ef55cbe748c0aa5f653d8a7731bf383cad5925",
+      "status": "COMPLETED",
+      "reported_evidence_class": "IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING",
+      "reported_physical_qpu": false,
+      "shots": 16,
+      "counts": {
+        "00": 8,
+        "11": 8
+      },
+      "seed": 7,
+      "clock_domain": "HOST_MONOTONIC",
+      "started_ns": 482159500,
+      "finished_ns": 485094300,
+      "duration_ns": 2934800
+    },
+    "trusted_result": {
+      "result_version": "qosys.exec.result.v0",
+      "request_id": "bell-001",
+      "attempt_id": "att-p-01",
+      "status": "COMPLETED",
+      "request_sha256": "d358d1b8bd4a93ee6da6e4cd91005a1bf7ce45bed7c6ba55d57ddaf545120b3b",
+      "backend_id": "vqpu.local",
+      "backend_version": "ideal-v1",
+      "manifest_generation": 1,
+      "reported_evidence_class": "IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING",
+      "evidence_class": "IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING",
+      "evidence_source": "LOCAL_BACKEND_ALLOWLIST",
+      "physical_qpu_executed": false,
+      "provider_job_id": null,
+      "shots": 16,
+      "counts": {
+        "00": 8,
+        "11": 8
+      },
+      "seed_policy": {
+        "kind": "SEEDED_PRNG",
+        "seed": 7
+      },
+      "started_at_utc": "2026-12-02T15:30:49.273547Z",
+      "finished_at_utc": "2026-12-02T15:30:49.285835Z",
+      "service_duration_ns": 12287100,
+      "service_clock_domain": "HOST_MONOTONIC",
+      "device_timestamps": [],
+      "transformations": [
+        "native_wall_clock:null_no_rtc_host_monotonic_only",
+        "utc_audit_labels_derived_from:host_qemu_launch_utc+HOST_MONOTONIC_hpet_ns"
+      ],
+      "calibration_id": null,
+      "noise_model_id": null,
+      "evidence_attestation": null
+    },
+    "evidence_class": "IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING",
+    "physical_qpu_executed": false,
+    "request_sha256": "d358d1b8bd4a93ee6da6e4cd91005a1bf7ce45bed7c6ba55d57ddaf545120b3b",
+    "manifest_sha256": "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+    "report_sha256": "9bf293348ea3160d7dda870063ef55cbe748c0aa5f653d8a7731bf383cad5925",
+    "boot_started_utc": "2026-12-02T15:30:48.797727Z",
+    "utc_mapping_basis": "host_qemu_launch_utc_plus_HOST_MONOTONIC_hpet_ns",
+    "native_started_ns": 475820400,
+    "native_finished_ns": 488107500,
+    "native_service_duration_ns": 12287100
+  },
+  "lifecycle_trace_records": [
+    {
+      "client": "app.primary",
+      "request_id": "bell-001",
+      "attempt_id": "att-p-01",
+      "status": "COMPLETED",
+      "backend_version": "ideal-v1",
+      "backend_dispatched": true,
+      "shots": 16,
+      "counts": {
+        "00": 8,
+        "11": 8
+      },
+      "service_clock_domain": "HOST_MONOTONIC",
+      "service_started_ns": 475820400,
+      "service_finished_ns": 488107500,
+      "service_duration_ns": 12287100,
+      "driver_started_ns": 482159500,
+      "driver_finished_ns": 485094300,
+      "driver_duration_ns": 2934800,
+      "seed": 7,
+      "request_sha256": "d358d1b8bd4a93ee6da6e4cd91005a1bf7ce45bed7c6ba55d57ddaf545120b3b",
+      "manifest_sha256": "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+      "report_sha256": "9bf293348ea3160d7dda870063ef55cbe748c0aa5f653d8a7731bf383cad5925",
+      "physical_qpu_executed": false,
+      "terminal_immutable": false
+    },
+    {
+      "client": "app.secondary",
+      "request_id": "bell-001",
+      "attempt_id": "att-s-02",
+      "status": "COMPLETED",
+      "backend_version": "ideal-v1",
+      "backend_dispatched": true,
+      "shots": 16,
+      "counts": {
+        "00": 8,
+        "11": 8
+      },
+      "service_clock_domain": "HOST_MONOTONIC",
+      "service_started_ns": 494361500,
+      "service_finished_ns": 494758500,
+      "service_duration_ns": 397000,
+      "driver_started_ns": 494571600,
+      "driver_finished_ns": 494594300,
+      "driver_duration_ns": 22700,
+      "seed": 7,
+      "request_sha256": "d358d1b8bd4a93ee6da6e4cd91005a1bf7ce45bed7c6ba55d57ddaf545120b3b",
+      "manifest_sha256": "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+      "report_sha256": "32449d777eab6fbde13f8b9860662b5c99f6b7924fbd3ba2220575b6b935cae8",
+      "physical_qpu_executed": false,
+      "terminal_immutable": false
+    },
+    {
+      "client": "app.primary",
+      "request_id": null,
+      "attempt_id": "att-p-03",
+      "status": "REJECTED",
+      "backend_version": null,
+      "backend_dispatched": false,
+      "shots": 0,
+      "counts": {},
+      "service_clock_domain": "HOST_MONOTONIC",
+      "service_started_ns": 509256200,
+      "service_finished_ns": 509382600,
+      "service_duration_ns": 126400,
+      "driver_started_ns": 0,
+      "driver_finished_ns": 0,
+      "driver_duration_ns": 0,
+      "seed": null,
+      "request_sha256": "eccd31605bb19dae1b355aa8cf673810d4d9a77894d2cf4bf67d59387c5ef56d",
+      "manifest_sha256": "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+      "report_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "physical_qpu_executed": false,
+      "terminal_immutable": false
+    },
+    {
+      "client": "app.primary",
+      "request_id": "fault-001",
+      "attempt_id": "att-p-04",
+      "status": "FAILED",
+      "backend_version": "ideal-v1",
+      "backend_dispatched": true,
+      "shots": 0,
+      "counts": {},
+      "service_clock_domain": "HOST_MONOTONIC",
+      "service_started_ns": 512804800,
+      "service_finished_ns": 513275400,
+      "service_duration_ns": 470600,
+      "driver_started_ns": 512940500,
+      "driver_finished_ns": 513011900,
+      "driver_duration_ns": 71400,
+      "seed": 7,
+      "request_sha256": "c0af9ab2e44de3ae8933c879fd272d3c2c786da080840ee361e48ad48ca9f6c5",
+      "manifest_sha256": "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+      "report_sha256": "6d6fd46ce0c211ff02636fe886ea913abc3ba9a8eb75f92e241da72fb876c5cb",
+      "physical_qpu_executed": false,
+      "terminal_immutable": false
+    },
+    {
+      "client": "app.primary",
+      "request_id": "timeout-001",
+      "attempt_id": "att-p-05",
+      "status": "TIMED_OUT",
+      "backend_version": "ideal-v1",
+      "backend_dispatched": true,
+      "shots": 0,
+      "counts": {},
+      "service_clock_domain": "HOST_MONOTONIC",
+      "service_started_ns": 516720500,
+      "service_finished_ns": 517392300,
+      "service_duration_ns": 671800,
+      "driver_started_ns": 516997200,
+      "driver_finished_ns": 516997200,
+      "driver_duration_ns": 0,
+      "seed": 7,
+      "request_sha256": "496ec10337275a5252a6bd078c9941b3c57988baea2810975755fa7eb878f817",
+      "manifest_sha256": "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+      "report_sha256": "9de2dd35618c3a396e8af473c3eb6e3a795e11b19034d0d44ad6ba6681505969",
+      "physical_qpu_executed": false,
+      "terminal_immutable": false
+    },
+    {
+      "client": "app.primary",
+      "request_id": "cancel-win",
+      "attempt_id": "att-p-06",
+      "status": "CANCELLED",
+      "backend_version": "ideal-v1",
+      "backend_dispatched": true,
+      "shots": 0,
+      "counts": {},
+      "service_clock_domain": "HOST_MONOTONIC",
+      "service_started_ns": 520761500,
+      "service_finished_ns": 522069800,
+      "service_duration_ns": 1308300,
+      "driver_started_ns": 520942700,
+      "driver_finished_ns": 521841300,
+      "driver_duration_ns": 898600,
+      "seed": 7,
+      "request_sha256": "7af86b761bec7496472d5f064cdcb8295d56303ddd3a3e1a6e8d9d1709405009",
+      "manifest_sha256": "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+      "report_sha256": "800ad2ce774438ed9fc5e6213ef588da909503f60983f19f49fbba19ccca0849",
+      "physical_qpu_executed": false,
+      "terminal_immutable": false
+    },
+    {
+      "client": "app.primary",
+      "request_id": "cancel-late",
+      "attempt_id": "att-p-07",
+      "status": "COMPLETED",
+      "backend_version": "ideal-v1",
+      "backend_dispatched": true,
+      "shots": 16,
+      "counts": {
+        "00": 8,
+        "11": 8
+      },
+      "service_clock_domain": "HOST_MONOTONIC",
+      "service_started_ns": 525525100,
+      "service_finished_ns": 526201800,
+      "service_duration_ns": 676700,
+      "driver_started_ns": 525641100,
+      "driver_finished_ns": 525726900,
+      "driver_duration_ns": 85800,
+      "seed": 7,
+      "request_sha256": "a099960eace9df9c0729e070cbaa788cd9075483d626b6081fa7b673fcd10cbf",
+      "manifest_sha256": "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+      "report_sha256": "16a8dbe0936a363aac80acf2b9e7eb37ab1ae5182f620ba5f800c5942ef794b8",
+      "physical_qpu_executed": false,
+      "terminal_immutable": true
+    }
+  ],
+  "tamper_rejection_matrix": [
+    {
+      "case": "stale_manifest_generation",
+      "attack": "stale_manifest",
+      "status": "REJECTED",
+      "physical_qpu_executed": false,
+      "counts": {}
+    },
+    {
+      "case": "forged_attempt_id",
+      "attack": "forged_attempt_id",
+      "status": "REJECTED",
+      "physical_qpu_executed": false,
+      "counts": {}
+    },
+    {
+      "case": "wrong_request_sha256",
+      "attack": "digest_mismatch_request_sha256",
+      "status": "REJECTED",
+      "physical_qpu_executed": false,
+      "counts": {}
+    },
+    {
+      "case": "wrong_manifest_sha256",
+      "attack": "digest_mismatch_manifest_sha256",
+      "status": "REJECTED",
+      "physical_qpu_executed": false,
+      "counts": {}
+    },
+    {
+      "case": "forged_physical_qpu",
+      "attack": "forged_physical_qpu",
+      "reported_physical_qpu": true,
+      "status": "REJECTED",
+      "physical_qpu_executed": false,
+      "counts": {}
+    },
+    {
+      "case": "forged_evidence_class",
+      "attack": "forged_evidence_class",
+      "status": "REJECTED",
+      "physical_qpu_executed": false,
+      "counts": {}
+    },
+    {
+      "case": "corrupted_shot_sum",
+      "attack": "shot_corruption_mismatch",
+      "status": "REJECTED",
+      "physical_qpu_executed": false,
+      "counts": {}
+    },
+    {
+      "case": "partial_counts_on_failed",
+      "attack": "partial_counts_on_failed",
+      "status": "REJECTED",
+      "physical_qpu_executed": false,
+      "counts": {}
+    },
+    {
+      "case": "duplicate_basis_entry",
+      "attack": "duplicate_basis_entry",
+      "status": "REJECTED",
+      "physical_qpu_executed": false,
+      "counts": {}
+    }
+  ],
+  "repeat_id": "g7_acceptance_2026-12-02",
+  "trace_id": "g7_acceptance_trace_2026-12-02",
+  "repeat_verifier_checks": 60,
+  "trace_verifier_checks": 60,
+  "substitution_pair": "evidence/g7/g7_substitution_pair_2026-12-02.json",
+  "request_bytes": 257,
+  "request_sha256": "d358d1b8bd4a93ee6da6e4cd91005a1bf7ce45bed7c6ba55d57ddaf545120b3b",
+  "python_reference_oracle_bell": {
+    "shots": 16,
+    "counts": {
+      "00": 12,
+      "11": 4
+    },
+    "exact_probabilities": {
+      "00": 0.4999999999999999,
+      "11": 0.4999999999999999
+    },
+    "evidence_class": "IDEAL_STATEVECTOR_PLUS_FINITE_SHOT_SAMPLING",
+    "oracle_role": "differential_probability_and_bell_support_check_only_never_native_counts"
+  },
+  "overhead_json": "evidence/g7/g7_native_qemu_overhead_2026-12-02.json",
+  "overhead_csv": "evidence/g7/g7_native_qemu_overhead_2026-12-02.csv"
+}

@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qosys.local/interfaces/qosys.exec.v1.schema.json",
+  "title": "QOSys execution request v1",
+  "description": "Strict JSON wire request accepted by qosys.exec.v1. Extends v0 additively with parametric rotations (RX, RY, RZ), two-qubit gates (CZ, SWAP), optional measurement_map, multi-basis Pauli observables (MSB-first string index 0 -> qubit n-1, index -1 -> qubit 0), and optional lowering transformations. physical_qpu=true is rejected before local or emulated execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "request_id",
+    "backend",
+    "qubits",
+    "shots",
+    "seed",
+    "requirements",
+    "program"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "qosys.exec.v1"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^\\s\\u0000-\\u001F\\u007F](?:[^\\u0000-\\u001F\\u007F]*[^\\s\\u0000-\\u001F\\u007F])?$"
+    },
+    "backend": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^\\s\\u0000-\\u001F\\u007F](?:[^\\u0000-\\u001F\\u007F]*[^\\s\\u0000-\\u001F\\u007F])?$"
+    },
+    "qubits": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "shots": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "physical_qpu"
+      ],
+      "properties": {
+        "physical_qpu": {
+          "type": "boolean"
+        }
+      }
+    },
+    "program": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/operation"
+      }
+    },
+    "observables": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1024,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 12,
+        "pattern": "^[IXYZ]{1,12}$"
+      }
+    },
+    "transformations": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    }
+  },
+  "$defs": {
+    "operation": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/singleQubitGate"
+        },
+        {
+          "$ref": "#/$defs/parametricSingleQubitGate"
+        },
+        {
+          "$ref": "#/$defs/twoQubitGate"
+        },
+        {
+          "$ref": "#/$defs/measureAll"
+        }
+      ]
+    },
+    "singleQubitGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate",
+        "targets"
+      ],
+      "properties": {
+        "gate": {
+          "enum": [
+            "H",
+            "X"
+          ]
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      }
+    },
+    "parametricSingleQubitGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate",
+        "targets",
+        "params"
+      ],
+      "properties": {
+        "gate": {
+          "enum": [
+            "RX",
+            "RY",
+            "RZ"
+          ]
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      }
+    },
+    "twoQubitGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate",
+        "targets"
+      ],
+      "properties": {
+        "gate": {
+          "enum": [
+            "CX",
+            "CZ",
+            "SWAP"
+          ]
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "measureAll": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate",
+        "targets"
+      ],
+      "properties": {
+        "gate": {
+          "const": "MEASURE_ALL"
+        },
+        "targets": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "measurement_map": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 11
+          }
+        }
+      }
+    }
+  },
+  "$comment": "Cross-field rules enforced by qosys_v1.contract.ExecutionRequestV1: program ends with MEASURE_ALL or specifies non-empty observables; mid-circuit MEASURE_ALL is forbidden; targets are distinct, finite integers < qubits; measurement_map (if present) is a permutation of 0..qubits-1; observable strings have length == qubits in MSB-first qubit order (obs[qubits - 1 - q] acts on qubit q); params contain finite real numbers without coercion; physical_qpu=true is rejected before local or emulated execution."
+}

@@ -1,55 +1,65 @@
-# QOSys — Hybrid Classical-Quantum Microkernel & Execution Contract (`v0.1-seed`)
+# QOSys — Hybrid Classical-Quantum Microkernel, Formal Execution Contract & Hardware-Anchored Evaluation (`v0.1-eval`)
 
-[![QOSys Core CI](https://github.com/Thien-y1502/qosys/actions/workflows/ci.yml/badge.svg)](https://github.com/Thien-y1502/qosys/actions/workflows/ci.yml)
+[![QOSys Eval CI](https://github.com/Thien-y1502/qosys/actions/workflows/ci.yml/badge.svg)](https://github.com/Thien-y1502/qosys/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-no__std%20Microkernel-DEA584.svg)](kernel/src/)
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](pyproject.toml)
 
-**QOSys** is an open-source (**Apache-2.0**) hybrid classical-quantum operating system microkernel and execution-contract substrate built around **hardware privilege isolation**, **support-scoped generation capabilities**, and a **Zero-Trust Quantum Hardware Abstraction Layer (QHAL)**.
+**QOSys** is an open-source (**Apache-2.0**) capability-enforced hybrid classical-quantum operating system microkernel and Zero-Trust Quantum Hardware Abstraction Layer (**QHAL**) designed to bind hardware privilege isolation, support-scoped generation capabilities, and physical quantum execution contracts end to end.
 
-> **Current Repository Stage (`v0.1-seed`):** This initial public release publishes the verified **microkernel & execution-contract foundation** (freestanding x86-64 Rust `no_std` blocking-IPC kernel, isolated CPL3 userland services, formal 7-tuple contract model, frozen ABI schemas, and deterministic reference `vQPU`). The full developer ecosystem — open compiler/DSL & OpenQASM 3 / UCC bridge, multi-vendor QHAL Driver Kit, `QOS Studio` SDK/CLI/apps, and public hardware benchmarks — is scheduled for open phased delivery over our **3.5-month (14-week) roadmap** below.
+![QOSys Architecture](docs/assets/qosys_architecture.png)
 
-## Core Design Principles
+> **Current Repository Stage (`v0.1-eval` — Microkernel + Full Reproducible Evaluation Artifact):**
+> This release publishes the complete **freestanding Rust `no_std` blocking-IPC microkernel**, **9 isolated CPL3 userland crates**, **formal 7-tuple contract & Lemma 4 verification**, **parametric `qosys.exec.v1` + OpenQASM 3 verbatim emitter + Ed25519 receipt gate**, **13 frozen hardware-anchored evaluation CSV/JSON datasets**, **5,100 real physical QPU shots (`Rigetti Cepheus-1-108Q` & `IonQ Forte Enterprise 1`)**, and the **deterministic 4-figure vector generator** so journal reviewers and researchers can reproduce every reported table, statistical test, and figure directly from GitHub.
+>
+> The community developer ecosystem on top of this kernel — open contract DSL & **Unitary Compiler Collection (UCC)** plugin, multi-vendor **`qosys-driver-kit`** with automated `SDK_DIRECT` conformance (completing the 5 queued IQM Emerald + IBM QPU runs on Zenodo DOI), **`QOS Studio`** (`pip install qosys-studio`, CLI, REST console, and open reference applications), and bilingual EN/VI tutorials + university workshop — is scheduled for phased Apache-2.0 delivery over our **14-week open-source roadmap** below.
 
-1. **Minimal Trusted Computing Base (Ring 0 + CPL3 Trust Anchor):** User-mode quantum device drivers (`qdriver.*`) run strictly outside the kernel in isolated `CR3` address spaces and cannot forge execution reports or bypass executive policy checks (`qexecd`).
-2. **Wait-Queue Blocking IPC & Monotonic Capabilities:** Freestanding x86-64 UEFI Rust `no_std` kernel (`kernel/src/`) implementing wait-queue blocking `SYS_IPC_RECV`, 100 MHz ACPI HPET monotonic timing (`SYS_CLOCK_READ`), SHA-256 boot-graph admission, and monotonic `(generation << 32 | slot)` handle tokens.
-3. **Support-Scoped Authority Under Entanglement (Lemma 4):** Formal state machine [`src/qosys_formal/lifecycle.py`](src/qosys_formal/lifecycle.py) separates physical/distributed entanglement correlations ($E$) from operational resource ownership ($R$) so entanglement never grants transitive authority.
-4. **Zero-Rewrite Driver Substitution:** Swapping user-mode QPU driver ELFs (`qdriver_ideal` vs. `qdriver_alternate`) requires zero changes to kernel, executive, or application binaries.
+## Verified Evidence Included & Reproducible in `v0.1-eval`
 
-## What Is Included in `v0.1-seed` Today
+1. **Freestanding x86-64 Rust `no_std` Microkernel & Blocking IPC (`kernel/src/`, `userland/`, `evidence/g7/`):**
+   - Compiles from scratch in CI (`cargo build --release --target x86_64-unknown-none`) and passes **26/26 CPL3 unit tests** across 9 isolated crates.
+   - Replacing spin-polling with kernel wait-queue blocking `SYS_IPC_RECV` delivers a **148.11x** mean speedup on warm service RPCs (`74.97 -> 0.506 ms`), **149.5 us** median one-way wake latency, and **503x–2,454x** driver syscall reduction (100 MHz ACPI HPET).
+2. **Hardware-Anchored 54-Qubit & 108-Qubit Multi-Tenant Evaluation (`src/qosys_eval/`, `experiments/`):**
+   - 40 paired episodes per regime anchored on live **IQM Emerald 54Q** and **Rigetti Cepheus-1-108Q** calibration snapshots (`evidence/g9b/calibrations/`), comparing QOSys against 8 baselines (including fair one-line TTL challengers `B5_plus_ttl` / `B6_plus_ttl`): recovers **+15.38 pp** drift fidelity on Cepheus while honestly reporting drift parity with TTL challengers, revealing a 54q (`Util=0.50`) → 108q (`Util=1.00`) buffer-capacity phase transition, and achieving **1.00** unauthorized blocking with **0** contract violations.
+3. **Real Circuit-Level QEC Deadlines (`Stim 1.16 + PyMatching 2.4`) & 3-Condition Distributed Purification:**
+   - Real rotated surface codes (`d = 3, 5, 7`, measured host CPU decode `4.50–38.05 us`) validating fail-closed deadline quarantine while honestly bounding above-threshold physical noise ($p = 0.015 > p_{\mathrm{th}}$).
+   - Non-confounded 3-condition distributed evaluation separates clean-link algorithmic parity (`0.7559 == 0.7559`) from a **+0.2745** pure OS gain and **100%** Lemma 4 cross-node blocking under contention.
+4. **Real Physical QPU Validation (`evidence/g9b/` — 5,100 Physical Shots, `PORTAL_WEB_BRIDGED`):**
+   - **Rigetti Cepheus-1-108Q (5,000 shots):** Calibration-aware Bell (`$104,$105`, `0.9340`) vs. naive low-index (`$1,$2`, `0.6480`) → **+28.6 pp** (`p = 1.61e-59`); multi-tenant buffer isolation on identical victim qubits (`$104,$105`, `0.8920` vs. adjacent `0.8140`) → **+7.8 pp** (`p = 1.03e-6`, Tenant B control `p = 0.492` non-significant).
+   - **IonQ Forte Enterprise 1 (100 shots):** Portable 4-qubit GHZ (`0.9700`) vs. Rigetti (`0.7760`) → **+19.4 pp** (`p = 1.95e-7`) without application rewrite.
+   - **Transparent Queue Boundary:** Five submitted **IQM Emerald 54Q** jobs remain transparently logged as `QUEUED_PENDING_WINDOW` (zero simulated/extrapolated counts), and physical FPGA open-controller HIL remains explicitly bounded as Tier-2 hardware.
 
-- [`kernel/src/`](kernel/src/) — Freestanding Rust `no_std` x86-64 UEFI microkernel (7 isolated `CR3` page-table roots, blocking IPC wait-queues, ACPI HPET clock, capability handles, zero-copy boot VFS).
-- [`userland/`](userland/) — 9 Rust CPL3 crates (`qosys_cpl3_rt`, `qosys_exec_parser`, `qosys_qhal_wire`, `qosys_vqpu`, `qexecd`, `qapp_primary`, `qapp_secondary`, `qdriver_ideal`, `qdriver_alternate`) — **26/26 unit tests passing**.
-- [`src/qosys_formal/`](src/qosys_formal/) — Executable formal 7-tuple execution-contract state machine and syscall ABI reference.
-- [`src/qosys_vqpu/`](src/qosys_vqpu/) — Deterministic reference virtual QPU, noise service, and CLI (`qosys`).
-- [`interfaces/`](interfaces/) — Frozen JSON contract and syscall schemas (`qosys.exec.v0`, `qosys.sys.v0`, `qosys.arch.v0`).
-- [`docs/ARCHITECTURE_LINUX_VS_QOSYS.md`](docs/ARCHITECTURE_LINUX_VS_QOSYS.md) — 10-layer comparison between classical operating systems (Linux/Windows) and QOSys.
-
-## 3.5-Month Open-Source Ecosystem Roadmap (14 Weeks — Apache-2.0)
-
-| Phase | Timeline | Planned Open-Source Deliverables |
-|---|---|---|
-| **Milestone 1: Open Compiler & IR Bridge** | Weeks 1–5 | Parametric contract IR (`qosys.exec.v1`), minimal open contract DSL (`qosys-dsl`), bidirectional **OpenQASM 3.0** (`#pragma braket verbatim` + physical qubits) emitter, and **Unitary Compiler Collection (UCC)** compiler-pass plugin. |
-| **Milestone 2: Multi-Vendor QHAL Driver Kit & QPU Benchmarks** | Weeks 6–10 | `qosys-driver-kit` template & conformance suite, cryptographic receipt verification (`Ed25519` / `pot.job.v1`), multi-vendor QPU adapters (Open Quantum / Rigetti / IQM / IonQ / IBM), `Stim + PyMatching` QEC cycle-deadline evaluator, and open Zenodo DOI hardware benchmark dataset. |
-| **Milestone 3: `QOS Studio` SDK, Reference Apps & Open Education** | Weeks 11–14 | PyPI package (`pip install qosys-studio`), CLI & REST control console, open reference apps (`QAOA MaxCut`, `Hybrid QML`, `VQE H2`), bilingual English/Vietnamese first-principles tutorials, and an open university workshop. |
-
-## Quickstart (`v0.1-seed`)
+## Quickstart & 1-Command Artifact Verification
 
 ```bash
-# 1. Install QOSys Core in editable mode (Python 3.11+)
-pip install setuptools jsonschema numpy pytest
+# 1. Install QOSys Core + Evaluation dependencies (Python 3.12+)
+pip install setuptools -r requirements-dev.txt stim pymatching cryptography scipy matplotlib
 pip install --no-deps --no-build-isolation -e .
 
-# 2. Run the Python formal contract & vQPU verification suite (60 tests)
+# 2. Run the full Python core, contract, OpenQASM 3, receipt, 54q/108q & Stim+PyMatching test suite
 pytest tests/ -q
 
-# 3. Run the Rust CPL3 userland unit test suite (26 tests across 9 crates)
-cd userland && cargo test --workspace
+# 3. Verify real physical QPU statistics (5,100 shots) and regenerate all 4 vector figures
+python scripts/analyze_g9b_results.py
+python benchmarks/generate_figures.py --from-frozen-apps-csv --out-dir /tmp/qosys_figures
 
-# 4. Build the freestanding x86-64 Rust no_std microkernel
+# 4. Run Rust CPL3 userland tests (26/26) & build freestanding no_std x86-64 microkernel
+cd userland && cargo test --workspace
 rustup target add x86_64-unknown-none
 cd ../kernel && cargo build --release --target x86_64-unknown-none
 ```
+
+See [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) and [`docs/ARCHITECTURE_LINUX_VS_QOSYS.md`](docs/ARCHITECTURE_LINUX_VS_QOSYS.md) for exact SHA-256 verification and layer-by-layer classical OS comparisons.
+
+## 14-Week Open-Source Ecosystem Roadmap (Apache-2.0)
+
+Building directly on this verified `v0.1-eval` kernel and benchmark substrate, our planned 3.5-month community ecosystem release covers:
+
+| Phase | Timeline | Planned Open-Source Deliverables (Apache-2.0) |
+|---|---|---|
+| **Milestone 1: Open Compiler & UCC Bridge** | Weeks 1–5 | Compact open contract frontend (`qosys-dsl`) lowering bidirectionally to OpenQASM 3.0 + an open **Unitary Compiler Collection (UCC)** pass plugin (`qosys.compilers.ucc`) targeting calibration-aware physical subgraphs. |
+| **Milestone 2: Community QHAL Driver Kit & Automated `SDK_DIRECT` QPU Dataset** | Weeks 6–10 | `qosys-driver-kit` template & conformance suite wrapping multi-vendor QPUs (Open Quantum, Rigetti, IQM, IonQ, IBM) with automated `SDK_DIRECT` cryptographic receipt verification, completing the queued IQM Emerald + IBM multi-vendor runs archived on **Zenodo DOI**. |
+| **Milestone 3: `QOS Studio` SDK/API/Apps & Open Education** | Weeks 11–14 | Public PyPI release (`pip install qosys-studio`) with developer SDK, CLI, REST Control Console, and 3 open Zero-Bypass reference apps (`QAOA MaxCut`, `Hybrid QML`, `VQE H2`), plus bilingual EN/VI tutorials and an open university workshop. |
 
 ## Contributing, Security & License
 

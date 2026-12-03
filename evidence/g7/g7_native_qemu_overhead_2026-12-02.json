@@ -1,0 +1,608 @@
+{
+  "date": "2026-12-02",
+  "acceptance_rows_passed": 6,
+  "acceptance_rows_total": 6,
+  "evidence_class": "QEMU_TCG_NATIVE_KERNEL",
+  "clock_source": "ACPI_HPET_SYS_CLOCK_READ",
+  "service_clock_domain": "HOST_MONOTONIC",
+  "service_duration_ns": 17129075,
+  "qhal_roundtrip_ns": 7990050,
+  "sys_clock_read_ns": 216175,
+  "hpet_ticks": 1327430,
+  "runs_included": [
+    "repeat_trial_01",
+    "repeat_trial_02",
+    "repeat_trial_03",
+    "trace_boot"
+  ],
+  "frequency_hz": 100000000,
+  "physical_qpu_executed": false,
+  "summary": [
+    {
+      "component": "qexecd",
+      "metric": "capability_manifest_validation",
+      "samples_per_run": 100,
+      "runs_measured": 4,
+      "frequency_hz": 100000000,
+      "mean_delta_ns": 461125,
+      "min_delta_ns": 360700,
+      "max_delta_ns": 624400,
+      "per_call_mean_ns": 4611.25,
+      "per_call_min_ns": 3607.0,
+      "per_call_max_ns": 6244.0,
+      "per_run_delta_ns": [
+        624400,
+        437800,
+        360700,
+        421600
+      ],
+      "per_run_delta_ticks": [
+        62440,
+        43780,
+        36070,
+        42160
+      ]
+    },
+    {
+      "component": "app.primary",
+      "metric": "syscall_roundtrip_abi_info",
+      "samples_per_run": 100,
+      "runs_measured": 4,
+      "frequency_hz": 100000000,
+      "mean_delta_ns": 2247875,
+      "min_delta_ns": 1408600,
+      "max_delta_ns": 2896600,
+      "per_call_mean_ns": 22478.75,
+      "per_call_min_ns": 14086.0,
+      "per_call_max_ns": 28966.0,
+      "per_run_delta_ns": [
+        1408600,
+        2896600,
+        1928900,
+        2757400
+      ],
+      "per_run_delta_ticks": [
+        140860,
+        289660,
+        192890,
+        275740
+      ]
+    },
+    {
+      "component": "app.primary",
+      "metric": "syscall_roundtrip_clock_read",
+      "samples_per_run": 100,
+      "runs_measured": 4,
+      "frequency_hz": 100000000,
+      "mean_delta_ns": 216175,
+      "min_delta_ns": 184900,
+      "max_delta_ns": 235700,
+      "per_call_mean_ns": 2161.75,
+      "per_call_min_ns": 1849.0,
+      "per_call_max_ns": 2357.0,
+      "per_run_delta_ns": [
+        225200,
+        218900,
+        184900,
+        235700
+      ],
+      "per_run_delta_ticks": [
+        22520,
+        21890,
+        18490,
+        23570
+      ]
+    },
+    {
+      "component": "app.primary",
+      "metric": "kernel_capability_check",
+      "samples_per_run": 100,
+      "runs_measured": 4,
+      "frequency_hz": 100000000,
+      "mean_delta_ns": 1018075,
+      "min_delta_ns": 801800,
+      "max_delta_ns": 1261300,
+      "per_call_mean_ns": 10180.75,
+      "per_call_min_ns": 8018.0,
+      "per_call_max_ns": 12613.0,
+      "per_run_delta_ns": [
+        826200,
+        1183000,
+        801800,
+        1261300
+      ],
+      "per_run_delta_ticks": [
+        82620,
+        118300,
+        80180,
+        126130
+      ]
+    },
+    {
+      "component": "qexecd",
+      "metric": "exec_v0_json_parse",
+      "samples_per_run": 100,
+      "runs_measured": 4,
+      "frequency_hz": 100000000,
+      "mean_delta_ns": 1044300,
+      "min_delta_ns": 898400,
+      "max_delta_ns": 1314500,
+      "per_call_mean_ns": 10443.0,
+      "per_call_min_ns": 8984.0,
+      "per_call_max_ns": 13145.0,
+      "per_run_delta_ns": [
+        995800,
+        898400,
+        968500,
+        1314500
+      ],
+      "per_run_delta_ticks": [
+        99580,
+        89840,
+        96850,
+        131450
+      ]
+    },
+    {
+      "component": "qexecd",
+      "metric": "qhal_driver_roundtrip",
+      "samples_per_run": 1,
+      "runs_measured": 4,
+      "frequency_hz": 100000000,
+      "mean_delta_ns": 7990050,
+      "min_delta_ns": 3298600,
+      "max_delta_ns": 20272000,
+      "per_call_mean_ns": 7990050.0,
+      "per_call_min_ns": 3298600.0,
+      "per_call_max_ns": 20272000.0,
+      "per_run_delta_ns": [
+        20272000,
+        3760600,
+        3298600,
+        4629000
+      ],
+      "per_run_delta_ticks": [
+        2027200,
+        376060,
+        329860,
+        462900
+      ]
+    },
+    {
+      "component": "qexecd",
+      "metric": "zerotrust_report_verification",
+      "samples_per_run": 100,
+      "runs_measured": 4,
+      "frequency_hz": 100000000,
+      "mean_delta_ns": 299550,
+      "min_delta_ns": 163900,
+      "max_delta_ns": 633600,
+      "per_call_mean_ns": 2995.5,
+      "per_call_min_ns": 1639.0,
+      "per_call_max_ns": 6336.0,
+      "per_run_delta_ns": [
+        163900,
+        633600,
+        174300,
+        226400
+      ],
+      "per_run_delta_ticks": [
+        16390,
+        63360,
+        17430,
+        22640
+      ]
+    },
+    {
+      "component": "app.primary",
+      "metric": "app_qexecd_ipc_roundtrip",
+      "samples_per_run": 1,
+      "runs_measured": 4,
+      "frequency_hz": 100000000,
+      "mean_delta_ns": 17129075,
+      "min_delta_ns": 10948600,
+      "max_delta_ns": 29001100,
+      "per_call_mean_ns": 17129075.0,
+      "per_call_min_ns": 10948600.0,
+      "per_call_max_ns": 29001100.0,
+      "per_run_delta_ns": [
+        29001100,
+        15292300,
+        10948600,
+        13274300
+      ],
+      "per_run_delta_ticks": [
+        2900110,
+        1529230,
+        1094860,
+        1327430
+      ]
+    }
+  ],
+  "raw_measurements": [
+    {
+      "run": "repeat_trial_01",
+      "component": "qexecd",
+      "metric": "capability_manifest_validation",
+      "samples": 100,
+      "start_ticks": 32088260,
+      "end_ticks": 32150700,
+      "delta_ticks": 62440,
+      "frequency_hz": 100000000,
+      "delta_ns": 624400,
+      "per_call_ns": 6244.0
+    },
+    {
+      "run": "repeat_trial_01",
+      "component": "app.primary",
+      "metric": "syscall_roundtrip_abi_info",
+      "samples": 100,
+      "start_ticks": 55698590,
+      "end_ticks": 55839450,
+      "delta_ticks": 140860,
+      "frequency_hz": 100000000,
+      "delta_ns": 1408600,
+      "per_call_ns": 14086.0
+    },
+    {
+      "run": "repeat_trial_01",
+      "component": "app.primary",
+      "metric": "syscall_roundtrip_clock_read",
+      "samples": 100,
+      "start_ticks": 55931930,
+      "end_ticks": 55954450,
+      "delta_ticks": 22520,
+      "frequency_hz": 100000000,
+      "delta_ns": 225200,
+      "per_call_ns": 2252.0
+    },
+    {
+      "run": "repeat_trial_01",
+      "component": "app.primary",
+      "metric": "kernel_capability_check",
+      "samples": 100,
+      "start_ticks": 55986430,
+      "end_ticks": 56069050,
+      "delta_ticks": 82620,
+      "frequency_hz": 100000000,
+      "delta_ns": 826200,
+      "per_call_ns": 8262.0
+    },
+    {
+      "run": "repeat_trial_01",
+      "component": "qexecd",
+      "metric": "exec_v0_json_parse",
+      "samples": 100,
+      "start_ticks": 56652160,
+      "end_ticks": 56751740,
+      "delta_ticks": 99580,
+      "frequency_hz": 100000000,
+      "delta_ns": 995800,
+      "per_call_ns": 9958.0
+    },
+    {
+      "run": "repeat_trial_01",
+      "component": "qexecd",
+      "metric": "qhal_driver_roundtrip",
+      "samples": 1,
+      "start_ticks": 56856850,
+      "end_ticks": 58884050,
+      "delta_ticks": 2027200,
+      "frequency_hz": 100000000,
+      "delta_ns": 20272000,
+      "per_call_ns": 20272000.0
+    },
+    {
+      "run": "repeat_trial_01",
+      "component": "qexecd",
+      "metric": "zerotrust_report_verification",
+      "samples": 100,
+      "start_ticks": 58983070,
+      "end_ticks": 58999460,
+      "delta_ticks": 16390,
+      "frequency_hz": 100000000,
+      "delta_ns": 163900,
+      "per_call_ns": 1639.0
+    },
+    {
+      "run": "repeat_trial_01",
+      "component": "app.primary",
+      "metric": "app_qexecd_ipc_roundtrip",
+      "samples": 1,
+      "start_ticks": 56203110,
+      "end_ticks": 59103220,
+      "delta_ticks": 2900110,
+      "frequency_hz": 100000000,
+      "delta_ns": 29001100,
+      "per_call_ns": 29001100.0
+    },
+    {
+      "run": "repeat_trial_02",
+      "component": "qexecd",
+      "metric": "capability_manifest_validation",
+      "samples": 100,
+      "start_ticks": 38969070,
+      "end_ticks": 39012850,
+      "delta_ticks": 43780,
+      "frequency_hz": 100000000,
+      "delta_ns": 437800,
+      "per_call_ns": 4378.0
+    },
+    {
+      "run": "repeat_trial_02",
+      "component": "app.primary",
+      "metric": "syscall_roundtrip_abi_info",
+      "samples": 100,
+      "start_ticks": 45085740,
+      "end_ticks": 45375400,
+      "delta_ticks": 289660,
+      "frequency_hz": 100000000,
+      "delta_ns": 2896600,
+      "per_call_ns": 28966.0
+    },
+    {
+      "run": "repeat_trial_02",
+      "component": "app.primary",
+      "metric": "syscall_roundtrip_clock_read",
+      "samples": 100,
+      "start_ticks": 45495990,
+      "end_ticks": 45517880,
+      "delta_ticks": 21890,
+      "frequency_hz": 100000000,
+      "delta_ns": 218900,
+      "per_call_ns": 2189.0
+    },
+    {
+      "run": "repeat_trial_02",
+      "component": "app.primary",
+      "metric": "kernel_capability_check",
+      "samples": 100,
+      "start_ticks": 45589890,
+      "end_ticks": 45708190,
+      "delta_ticks": 118300,
+      "frequency_hz": 100000000,
+      "delta_ns": 1183000,
+      "per_call_ns": 11830.0
+    },
+    {
+      "run": "repeat_trial_02",
+      "component": "qexecd",
+      "metric": "exec_v0_json_parse",
+      "samples": 100,
+      "start_ticks": 51887250,
+      "end_ticks": 51977090,
+      "delta_ticks": 89840,
+      "frequency_hz": 100000000,
+      "delta_ns": 898400,
+      "per_call_ns": 8984.0
+    },
+    {
+      "run": "repeat_trial_02",
+      "component": "qexecd",
+      "metric": "qhal_driver_roundtrip",
+      "samples": 1,
+      "start_ticks": 52057310,
+      "end_ticks": 52433370,
+      "delta_ticks": 376060,
+      "frequency_hz": 100000000,
+      "delta_ns": 3760600,
+      "per_call_ns": 3760600.0
+    },
+    {
+      "run": "repeat_trial_02",
+      "component": "qexecd",
+      "metric": "zerotrust_report_verification",
+      "samples": 100,
+      "start_ticks": 52602180,
+      "end_ticks": 52665540,
+      "delta_ticks": 63360,
+      "frequency_hz": 100000000,
+      "delta_ns": 633600,
+      "per_call_ns": 6336.0
+    },
+    {
+      "run": "repeat_trial_02",
+      "component": "app.primary",
+      "metric": "app_qexecd_ipc_roundtrip",
+      "samples": 1,
+      "start_ticks": 51553250,
+      "end_ticks": 53082480,
+      "delta_ticks": 1529230,
+      "frequency_hz": 100000000,
+      "delta_ns": 15292300,
+      "per_call_ns": 15292300.0
+    },
+    {
+      "run": "repeat_trial_03",
+      "component": "qexecd",
+      "metric": "capability_manifest_validation",
+      "samples": 100,
+      "start_ticks": 29717540,
+      "end_ticks": 29753610,
+      "delta_ticks": 36070,
+      "frequency_hz": 100000000,
+      "delta_ns": 360700,
+      "per_call_ns": 3607.0
+    },
+    {
+      "run": "repeat_trial_03",
+      "component": "app.primary",
+      "metric": "syscall_roundtrip_abi_info",
+      "samples": 100,
+      "start_ticks": 45780860,
+      "end_ticks": 45973750,
+      "delta_ticks": 192890,
+      "frequency_hz": 100000000,
+      "delta_ns": 1928900,
+      "per_call_ns": 19289.0
+    },
+    {
+      "run": "repeat_trial_03",
+      "component": "app.primary",
+      "metric": "syscall_roundtrip_clock_read",
+      "samples": 100,
+      "start_ticks": 46083210,
+      "end_ticks": 46101700,
+      "delta_ticks": 18490,
+      "frequency_hz": 100000000,
+      "delta_ns": 184900,
+      "per_call_ns": 1849.0
+    },
+    {
+      "run": "repeat_trial_03",
+      "component": "app.primary",
+      "metric": "kernel_capability_check",
+      "samples": 100,
+      "start_ticks": 52546750,
+      "end_ticks": 52626930,
+      "delta_ticks": 80180,
+      "frequency_hz": 100000000,
+      "delta_ns": 801800,
+      "per_call_ns": 8018.0
+    },
+    {
+      "run": "repeat_trial_03",
+      "component": "qexecd",
+      "metric": "exec_v0_json_parse",
+      "samples": 100,
+      "start_ticks": 53099470,
+      "end_ticks": 53196320,
+      "delta_ticks": 96850,
+      "frequency_hz": 100000000,
+      "delta_ns": 968500,
+      "per_call_ns": 9685.0
+    },
+    {
+      "run": "repeat_trial_03",
+      "component": "qexecd",
+      "metric": "qhal_driver_roundtrip",
+      "samples": 1,
+      "start_ticks": 53277650,
+      "end_ticks": 53607510,
+      "delta_ticks": 329860,
+      "frequency_hz": 100000000,
+      "delta_ns": 3298600,
+      "per_call_ns": 3298600.0
+    },
+    {
+      "run": "repeat_trial_03",
+      "component": "qexecd",
+      "metric": "zerotrust_report_verification",
+      "samples": 100,
+      "start_ticks": 53711180,
+      "end_ticks": 53728610,
+      "delta_ticks": 17430,
+      "frequency_hz": 100000000,
+      "delta_ns": 174300,
+      "per_call_ns": 1743.0
+    },
+    {
+      "run": "repeat_trial_03",
+      "component": "app.primary",
+      "metric": "app_qexecd_ipc_roundtrip",
+      "samples": 1,
+      "start_ticks": 52739780,
+      "end_ticks": 53834640,
+      "delta_ticks": 1094860,
+      "frequency_hz": 100000000,
+      "delta_ns": 10948600,
+      "per_call_ns": 10948600.0
+    },
+    {
+      "run": "trace_boot",
+      "component": "qexecd",
+      "metric": "capability_manifest_validation",
+      "samples": 100,
+      "start_ticks": 29743440,
+      "end_ticks": 29785600,
+      "delta_ticks": 42160,
+      "frequency_hz": 100000000,
+      "delta_ns": 421600,
+      "per_call_ns": 4216.0
+    },
+    {
+      "run": "trace_boot",
+      "component": "app.primary",
+      "metric": "syscall_roundtrip_abi_info",
+      "samples": 100,
+      "start_ticks": 44977190,
+      "end_ticks": 45252930,
+      "delta_ticks": 275740,
+      "frequency_hz": 100000000,
+      "delta_ns": 2757400,
+      "per_call_ns": 27574.0
+    },
+    {
+      "run": "trace_boot",
+      "component": "app.primary",
+      "metric": "syscall_roundtrip_clock_read",
+      "samples": 100,
+      "start_ticks": 45381280,
+      "end_ticks": 45404850,
+      "delta_ticks": 23570,
+      "frequency_hz": 100000000,
+      "delta_ns": 235700,
+      "per_call_ns": 2357.0
+    },
+    {
+      "run": "trace_boot",
+      "component": "app.primary",
+      "metric": "kernel_capability_check",
+      "samples": 100,
+      "start_ticks": 45472770,
+      "end_ticks": 45598900,
+      "delta_ticks": 126130,
+      "frequency_hz": 100000000,
+      "delta_ns": 1261300,
+      "per_call_ns": 12613.0
+    },
+    {
+      "run": "trace_boot",
+      "component": "qexecd",
+      "metric": "exec_v0_json_parse",
+      "samples": 100,
+      "start_ticks": 47931160,
+      "end_ticks": 48062610,
+      "delta_ticks": 131450,
+      "frequency_hz": 100000000,
+      "delta_ns": 1314500,
+      "per_call_ns": 13145.0
+    },
+    {
+      "run": "trace_boot",
+      "component": "qexecd",
+      "metric": "qhal_driver_roundtrip",
+      "samples": 1,
+      "start_ticks": 48163170,
+      "end_ticks": 48626070,
+      "delta_ticks": 462900,
+      "frequency_hz": 100000000,
+      "delta_ns": 4629000,
+      "per_call_ns": 4629000.0
+    },
+    {
+      "run": "trace_boot",
+      "component": "qexecd",
+      "metric": "zerotrust_report_verification",
+      "samples": 100,
+      "start_ticks": 48744980,
+      "end_ticks": 48767620,
+      "delta_ticks": 22640,
+      "frequency_hz": 100000000,
+      "delta_ns": 226400,
+      "per_call_ns": 2264.0
+    },
+    {
+      "run": "trace_boot",
+      "component": "app.primary",
+      "metric": "app_qexecd_ipc_roundtrip",
+      "samples": 1,
+      "start_ticks": 47565110,
+      "end_ticks": 48892540,
+      "delta_ticks": 1327430,
+      "frequency_hz": 100000000,
+      "delta_ns": 13274300,
+      "per_call_ns": 13274300.0
+    }
+  ]
+}

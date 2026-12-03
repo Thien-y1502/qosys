@@ -1,0 +1,5 @@
+app_id,driver,status,metric,measured_value,reference_value,ci95_low,ci95_high,uncertainty_std,ratio_or_error,physical_qpu_executed
+app01.qaoa_maxcut_nominal,calibrated,COMPLETED,expected_cut,2.96484375,4.0,2.865064923018077,3.064622576981923,1.1519066967797078,0.7412109375,False
+app01.qaoa_maxcut_drift_0p5,calibrated,REJECTED,fail_closed_quarantine,0.0,4.0,0.0,0.0,0.0,0.5,False
+app02.hybrid_qml,vqpu.ideal,COMPLETED,classification_accuracy,1.0,1.0,1.0,1.0,0.0,16.0,False
+app03.vqe_h2,vqpu.ideal,COMPLETED,ground_energy_ha,-1.14323720703125,-1.1548685365168154,-1.1535267033638426,-1.1329477106986574,0.005249743026832937,0.011631329485565445,False

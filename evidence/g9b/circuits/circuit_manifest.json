@@ -1,0 +1,215 @@
+{
+  "schema": "qosys.g9b.circuit_manifest.v1",
+  "native_decomposition_errors": {
+    "rigetti_h_err": 4.440892098500626e-16,
+    "iqm_h_err": 2.3033281579698516e-16
+  },
+  "circuits": [
+    {
+      "filename": "g9b_rigetti_01_best_bell.qasm3",
+      "backend": "Rigetti Cepheus-1-108Q",
+      "shots": 1000,
+      "role": "single_tenant_calibration_best_edge",
+      "physical_qubits": [
+        "$104",
+        "$105"
+      ],
+      "ideal_probs": {
+        "00": 0.5,
+        "11": 0.5
+      },
+      "max_oracle_error": 0.0,
+      "qasm_sha256": "d3d40fa03aa3334201334ac2c5e42bcede6c184bf340333782ae889ee936df8f",
+      "bytes": 414
+    },
+    {
+      "filename": "g9b_rigetti_02_degraded_bell.qasm3",
+      "backend": "Rigetti Cepheus-1-108Q",
+      "shots": 1000,
+      "role": "calibration_blind_naive_degraded_edge",
+      "physical_qubits": [
+        "$1",
+        "$2"
+      ],
+      "ideal_probs": {
+        "00": 0.5,
+        "11": 0.5
+      },
+      "max_oracle_error": 0.0,
+      "qasm_sha256": "a616dbda44e7f55435e549ab7bdf696b6ab6ffa05b3b760ffc174ee0682b8bc6",
+      "bytes": 388
+    },
+    {
+      "filename": "g9b_rigetti_03_mt_adjacent.qasm3",
+      "backend": "Rigetti Cepheus-1-108Q",
+      "shots": 1000,
+      "role": "multitenant_unisolated_adjacent_dist1",
+      "physical_qubits": [
+        "$104",
+        "$105",
+        "$102",
+        "$103"
+      ],
+      "ideal_probs": {
+        "0000": 0.25,
+        "0011": 0.25,
+        "1100": 0.25,
+        "1111": 0.25
+      },
+      "max_oracle_error": 0.0,
+      "qasm_sha256": "7265a34c3b4823b42eb6599d586d47fa4e5623dfba33b2977e07054d9a0be42e",
+      "bytes": 1201
+    },
+    {
+      "filename": "g9b_rigetti_04_mt_isolated.qasm3",
+      "backend": "Rigetti Cepheus-1-108Q",
+      "shots": 1000,
+      "role": "multitenant_qosys_buffer_isolated_dist_ge_3",
+      "physical_qubits": [
+        "$104",
+        "$105",
+        "$35",
+        "$44"
+      ],
+      "ideal_probs": {
+        "0000": 0.25,
+        "0011": 0.25,
+        "1100": 0.25,
+        "1111": 0.25
+      },
+      "max_oracle_error": 0.0,
+      "qasm_sha256": "1d639e82b799688fe5636c3ae1874365d87ecbab5cbc87428dc1e852f66798ed",
+      "bytes": 1170
+    },
+    {
+      "filename": "g9b_rigetti_05_best_ghz4.qasm3",
+      "backend": "Rigetti Cepheus-1-108Q",
+      "shots": 1000,
+      "role": "calibration_selected_4q_ghz_chain",
+      "physical_qubits": [
+        "$99",
+        "$100",
+        "$101",
+        "$102"
+      ],
+      "ideal_probs": {
+        "0000": 0.5,
+        "1111": 0.5
+      },
+      "max_oracle_error": 0.0,
+      "qasm_sha256": "1884b9fe9c9e655863d05d64e659744a34b6888d30c4460db92a7b41bd9f305a",
+      "bytes": 885
+    },
+    {
+      "filename": "g9b_emerald_01_best_bell.qasm3",
+      "backend": "IQM Emerald",
+      "shots": 1000,
+      "role": "single_tenant_calibration_best_edge",
+      "physical_qubits": [
+        "$37",
+        "$38"
+      ],
+      "ideal_probs": {
+        "00": 0.5,
+        "11": 0.5
+      },
+      "max_oracle_error": 0.0,
+      "qasm_sha256": "9a67dc48c424b6fc3714d981ed70f93822f3cb431bfaa863988c0d85971474a4",
+      "bytes": 386
+    },
+    {
+      "filename": "g9b_emerald_02_degraded_bell.qasm3",
+      "backend": "IQM Emerald",
+      "shots": 1000,
+      "role": "calibration_blind_degraded_edge",
+      "physical_qubits": [
+        "$47",
+        "$48"
+      ],
+      "ideal_probs": {
+        "00": 0.5,
+        "11": 0.5
+      },
+      "max_oracle_error": 0.0,
+      "qasm_sha256": "9323ec9d32e8ddad2c8ead963d2fc9452a0aa217099aff45c22a0399d782a19e",
+      "bytes": 386
+    },
+    {
+      "filename": "g9b_emerald_03_mt_adjacent.qasm3",
+      "backend": "IQM Emerald",
+      "shots": 1000,
+      "role": "multitenant_unisolated_double_coupled_adjacent_dist1",
+      "physical_qubits": [
+        "$37",
+        "$38",
+        "$29",
+        "$30"
+      ],
+      "ideal_probs": {
+        "0000": 0.25,
+        "0011": 0.25,
+        "1100": 0.25,
+        "1111": 0.25
+      },
+      "max_oracle_error": 0.0,
+      "qasm_sha256": "46c511e4c2d173e02beca187f624de81c61146e89ef9c10ba4c24584fddf7824",
+      "bytes": 1151
+    },
+    {
+      "filename": "g9b_emerald_04_mt_isolated.qasm3",
+      "backend": "IQM Emerald",
+      "shots": 1000,
+      "role": "multitenant_qosys_buffer_isolated_dist_ge_3",
+      "physical_qubits": [
+        "$37",
+        "$38",
+        "$23",
+        "$24"
+      ],
+      "ideal_probs": {
+        "0000": 0.25,
+        "0011": 0.25,
+        "1100": 0.25,
+        "1111": 0.25
+      },
+      "max_oracle_error": 0.0,
+      "qasm_sha256": "982b0c3b30bf74a9bb075c0140a12f52bdce5f138c81934ca357a098a8a89dbd",
+      "bytes": 1151
+    },
+    {
+      "filename": "g9b_emerald_05_best_ghz4.qasm3",
+      "backend": "IQM Emerald",
+      "shots": 1000,
+      "role": "calibration_selected_4q_ghz_chain",
+      "physical_qubits": [
+        "$21",
+        "$29",
+        "$37",
+        "$38"
+      ],
+      "ideal_probs": {
+        "0000": 0.5,
+        "1111": 0.5
+      },
+      "max_oracle_error": 0.0,
+      "qasm_sha256": "17aa2053415608fc9d3279fc3c7208b411663bc62f1ba61068c74d89c992dc52",
+      "bytes": 824
+    },
+    {
+      "filename": "g9b_ionq_01_portable_ghz4.qasm3",
+      "backend": "IonQ Forte Enterprise",
+      "shots": 100,
+      "role": "cross_architecture_portable_4q_ghz",
+      "physical_qubits": [
+        "logical_q0..q3"
+      ],
+      "ideal_probs": {
+        "0000": 0.5,
+        "1111": 0.5
+      },
+      "max_oracle_error": 0.0,
+      "qasm_sha256": "640a3bbfc4c32c69ba43c5061a2eb006a5a30cd102dc0bef403f382adff0cc59",
+      "bytes": 197
+    }
+  ]
+}

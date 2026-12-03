@@ -4,14 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qosys-core"
-version = "0.1.0"
-description = "QOSys Open Core (v0.1 Seed): Capability-enforced hybrid classical-quantum microkernel, formal execution contract, and deterministic reference vQPU."
+version = "0.1.1"
+description = "QOSys Core & Evaluation Suite (v0.1-eval): Capability-enforced hybrid classical-quantum microkernel, formal execution contract, hardware-anchored evaluation, Stim+PyMatching QEC deadlines, and physical QPU evidence."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
 dependencies = [
+    "cryptography>=42.0.0",
     "jsonschema>=4.20.0",
+    "matplotlib>=3.8.0",
     "numpy>=1.26.0",
+    "pymatching>=2.2.0",
+    "scipy>=1.12.0",
+    "stim>=1.14.0",
 ]
 
 [project.scripts]
@@ -19,4 +24,4 @@ qosys = "qosys_vqpu.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["qosys_formal*", "qosys_vqpu*"]
+include = ["qosys_formal*", "qosys_vqpu*", "qosys_v1*", "qosys_eval*"]

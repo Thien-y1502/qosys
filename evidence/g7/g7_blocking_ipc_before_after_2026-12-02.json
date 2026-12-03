@@ -1,0 +1,378 @@
+{
+  "date": "2026-12-02",
+  "workstream": "H1_BLOCKING_IPC_SCHEDULER_UPGRADE",
+  "clock_source": "ACPI_HPET_100MHZ_DIRECT",
+  "evidence_class": "QEMU_TCG_NATIVE_KERNEL",
+  "physical_qpu_executed": false,
+  "g7_acceptance_status": "PASS_G7_6_OF_6_FROZEN_ACCEPTANCE",
+  "substitution_pair_status": "PASS_FOR_ZERO_REWRITE_BACKEND_SUBSTITUTION",
+  "rust_userland_tests": {
+    "passed": 26,
+    "failed": 0,
+    "crates": 9
+  },
+  "python_regression_tests": {
+    "passed": 88,
+    "failed": 0
+  },
+  "official_8_metrics_before_vs_after": [
+    {
+      "metric": "app_qexecd_ipc_roundtrip",
+      "component": "app.primary",
+      "samples_per_run": 1,
+      "before_mean_per_call_ns": 159587075.0,
+      "before_median_per_call_ns": 159649400.0,
+      "before_min_per_call_ns": 159137700.0,
+      "before_max_per_call_ns": 159911800.0,
+      "after_mean_per_call_ns": 17129075.0,
+      "after_median_per_call_ns": 14283300.0,
+      "after_min_per_call_ns": 10948600.0,
+      "after_max_per_call_ns": 29001100.0,
+      "speedup_mean_x": 9.317,
+      "speedup_median_x": 11.177,
+      "speedup_min_to_min_x": 14.535
+    },
+    {
+      "metric": "qhal_driver_roundtrip",
+      "component": "qexecd",
+      "samples_per_run": 1,
+      "before_mean_per_call_ns": 74940025.0,
+      "before_median_per_call_ns": 75194900.0,
+      "before_min_per_call_ns": 73782200.0,
+      "before_max_per_call_ns": 75588100.0,
+      "after_mean_per_call_ns": 7990050.0,
+      "after_median_per_call_ns": 4194800.0,
+      "after_min_per_call_ns": 3298600.0,
+      "after_max_per_call_ns": 20272000.0,
+      "speedup_mean_x": 9.379,
+      "speedup_median_x": 17.926,
+      "speedup_min_to_min_x": 22.368
+    },
+    {
+      "metric": "syscall_roundtrip_abi_info",
+      "component": "app.primary",
+      "samples_per_run": 100,
+      "before_mean_per_call_ns": 653700.0,
+      "before_median_per_call_ns": 650429.0,
+      "before_min_per_call_ns": 13558.0,
+      "before_max_per_call_ns": 1300384.0,
+      "after_mean_per_call_ns": 22478.75,
+      "after_median_per_call_ns": 23431.5,
+      "after_min_per_call_ns": 14086.0,
+      "after_max_per_call_ns": 28966.0,
+      "speedup_mean_x": 29.081,
+      "speedup_median_x": 27.759,
+      "speedup_min_to_min_x": 0.963
+    },
+    {
+      "metric": "syscall_roundtrip_clock_read",
+      "component": "app.primary",
+      "samples_per_run": 100,
+      "before_mean_per_call_ns": 1155.25,
+      "before_median_per_call_ns": 1163.0,
+      "before_min_per_call_ns": 1093.0,
+      "before_max_per_call_ns": 1202.0,
+      "after_mean_per_call_ns": 2161.75,
+      "after_median_per_call_ns": 2220.5,
+      "after_min_per_call_ns": 1849.0,
+      "after_max_per_call_ns": 2357.0,
+      "speedup_mean_x": 0.534,
+      "speedup_median_x": 0.524,
+      "speedup_min_to_min_x": 0.591
+    },
+    {
+      "metric": "kernel_capability_check",
+      "component": "app.primary",
+      "samples_per_run": 100,
+      "before_mean_per_call_ns": 5462.5,
+      "before_median_per_call_ns": 5147.5,
+      "before_min_per_call_ns": 5092.0,
+      "before_max_per_call_ns": 6463.0,
+      "after_mean_per_call_ns": 10180.75,
+      "after_median_per_call_ns": 10046.0,
+      "after_min_per_call_ns": 8018.0,
+      "after_max_per_call_ns": 12613.0,
+      "speedup_mean_x": 0.537,
+      "speedup_median_x": 0.512,
+      "speedup_min_to_min_x": 0.635
+    },
+    {
+      "metric": "capability_manifest_validation",
+      "component": "qexecd",
+      "samples_per_run": 100,
+      "before_mean_per_call_ns": 3069.5,
+      "before_median_per_call_ns": 3097.0,
+      "before_min_per_call_ns": 2887.0,
+      "before_max_per_call_ns": 3197.0,
+      "after_mean_per_call_ns": 4611.25,
+      "after_median_per_call_ns": 4297.0,
+      "after_min_per_call_ns": 3607.0,
+      "after_max_per_call_ns": 6244.0,
+      "speedup_mean_x": 0.666,
+      "speedup_median_x": 0.721,
+      "speedup_min_to_min_x": 0.8
+    },
+    {
+      "metric": "exec_v0_json_parse",
+      "component": "qexecd",
+      "samples_per_run": 100,
+      "before_mean_per_call_ns": 8053.75,
+      "before_median_per_call_ns": 8072.5,
+      "before_min_per_call_ns": 7347.0,
+      "before_max_per_call_ns": 8723.0,
+      "after_mean_per_call_ns": 10443.0,
+      "after_median_per_call_ns": 9821.5,
+      "after_min_per_call_ns": 8984.0,
+      "after_max_per_call_ns": 13145.0,
+      "speedup_mean_x": 0.771,
+      "speedup_median_x": 0.822,
+      "speedup_min_to_min_x": 0.818
+    },
+    {
+      "metric": "zerotrust_report_verification",
+      "component": "qexecd",
+      "samples_per_run": 100,
+      "before_mean_per_call_ns": 1589.0,
+      "before_median_per_call_ns": 1618.5,
+      "before_min_per_call_ns": 1445.0,
+      "before_max_per_call_ns": 1674.0,
+      "after_mean_per_call_ns": 2995.5,
+      "after_median_per_call_ns": 2003.5,
+      "after_min_per_call_ns": 1639.0,
+      "after_max_per_call_ns": 6336.0,
+      "speedup_mean_x": 0.53,
+      "speedup_median_x": 0.808,
+      "speedup_min_to_min_x": 0.882
+    }
+  ],
+  "derived_ipc_and_scheduler_before_vs_after": {
+    "att_s_02_warm_bell_service_duration_ns": {
+      "before": {
+        "mean": 74970925,
+        "median": 75128050.0,
+        "min": 73449400,
+        "max": 76178200
+      },
+      "after": {
+        "mean": 506175,
+        "median": 473900.0,
+        "min": 397000,
+        "max": 679900
+      },
+      "speedup_mean_x": 148.11
+    },
+    "cancel_win_service_duration_ns": {
+      "before": {
+        "mean": 64224200,
+        "median": 64355050.0,
+        "min": 63029700,
+        "max": 65157000
+      },
+      "after": {
+        "mean": 1314750,
+        "median": 1300950.0,
+        "min": 1277600,
+        "max": 1379500
+      },
+      "speedup_mean_x": 48.85
+    },
+    "att_p_01_send_to_qexecd_wake_ns_after": {
+      "mean": 173775,
+      "median": 149500.0,
+      "min": 124400,
+      "max": 271700
+    },
+    "att_p_01_reply_to_app_wake_ns_after": {
+      "mean": 903025,
+      "median": 761350.0,
+      "min": 685000,
+      "max": 1404400
+    },
+    "att_p_01_pure_app_ipc_overhead_ns_after": {
+      "mean": 1076800,
+      "median": 971950.0,
+      "min": 834500,
+      "max": 1528800
+    },
+    "app_primary_syscalls": {
+      "before": {
+        "mean": 15137.75,
+        "median": 15083.0,
+        "min": 14973,
+        "max": 15412
+      },
+      "after": {
+        "mean": 345,
+        "median": 345.0,
+        "min": 345,
+        "max": 345
+      },
+      "reduction_x": 43.88
+    },
+    "qdriver_ideal_syscalls": {
+      "before": {
+        "mean": 16608,
+        "median": 16700.5,
+        "min": 16135,
+        "max": 16896
+      },
+      "after": {
+        "mean": 33,
+        "median": 33.0,
+        "min": 33,
+        "max": 33
+      },
+      "reduction_x": 503.27
+    },
+    "qdriver_alternate_syscalls": {
+      "before": {
+        "mean": 17176.75,
+        "median": 17205.0,
+        "min": 16763,
+        "max": 17534
+      },
+      "after": {
+        "mean": 7,
+        "median": 7.0,
+        "min": 7,
+        "max": 7
+      },
+      "reduction_x": 2453.82
+    },
+    "timer_ticks": {
+      "before": {
+        "mean": 80,
+        "median": 80.0,
+        "min": 80,
+        "max": 80
+      },
+      "after": {
+        "mean": 26.5,
+        "median": 27.0,
+        "min": 24,
+        "max": 28
+      }
+    },
+    "task_switches": {
+      "before": {
+        "mean": 77,
+        "median": 77.0,
+        "min": 77,
+        "max": 77
+      },
+      "after": {
+        "mean": 66.75,
+        "median": 66.0,
+        "min": 65,
+        "max": 70
+      }
+    },
+    "cpl3_timer_preemptions": {
+      "before": {
+        "mean": 67,
+        "median": 67.0,
+        "min": 67,
+        "max": 67
+      },
+      "after": {
+        "mean": 13,
+        "median": 13.5,
+        "min": 11,
+        "max": 14
+      }
+    }
+  },
+  "after_per_run_details": [
+    {
+      "run": "repeat_trial_01",
+      "att_p_01_service_duration_ns": 28044400,
+      "att_p_01_driver_duration_ns": 18897500,
+      "att_p_01_send_to_qexecd_wake_ns": 271700,
+      "att_p_01_reply_to_app_wake_ns": 685000,
+      "att_p_01_pure_app_ipc_overhead_ns": 956700,
+      "att_s_02_service_duration_ns": 679900,
+      "att_s_02_driver_duration_ns": 53900,
+      "cancel_win_service_duration_ns": 1293600,
+      "cancel_win_driver_duration_ns": 927000,
+      "app_primary_syscalls": 345,
+      "app_primary_timer_preemptions": 3,
+      "qdriver_ideal_syscalls": 33,
+      "qdriver_alternate_syscalls": 7,
+      "timer_ticks": 28,
+      "task_switches": 70,
+      "cpl3_timer_preemptions": 14
+    },
+    {
+      "run": "repeat_trial_02",
+      "att_p_01_service_duration_ns": 13763500,
+      "att_p_01_driver_duration_ns": 2215800,
+      "att_p_01_send_to_qexecd_wake_ns": 124400,
+      "att_p_01_reply_to_app_wake_ns": 1404400,
+      "att_p_01_pure_app_ipc_overhead_ns": 1528800,
+      "att_s_02_service_duration_ns": 442300,
+      "att_s_02_driver_duration_ns": 25200,
+      "cancel_win_service_duration_ns": 1277600,
+      "cancel_win_driver_duration_ns": 959300,
+      "app_primary_syscalls": 345,
+      "app_primary_timer_preemptions": 2,
+      "qdriver_ideal_syscalls": 33,
+      "qdriver_alternate_syscalls": 7,
+      "timer_ticks": 26,
+      "task_switches": 65,
+      "cpl3_timer_preemptions": 13
+    },
+    {
+      "run": "repeat_trial_03",
+      "att_p_01_service_duration_ns": 10114100,
+      "att_p_01_driver_duration_ns": 2039700,
+      "att_p_01_send_to_qexecd_wake_ns": 129700,
+      "att_p_01_reply_to_app_wake_ns": 704800,
+      "att_p_01_pure_app_ipc_overhead_ns": 834500,
+      "att_s_02_service_duration_ns": 505500,
+      "att_s_02_driver_duration_ns": 31900,
+      "cancel_win_service_duration_ns": 1379500,
+      "cancel_win_driver_duration_ns": 1022700,
+      "app_primary_syscalls": 345,
+      "app_primary_timer_preemptions": 3,
+      "qdriver_ideal_syscalls": 33,
+      "qdriver_alternate_syscalls": 7,
+      "timer_ticks": 28,
+      "task_switches": 67,
+      "cpl3_timer_preemptions": 14
+    },
+    {
+      "run": "trace_boot",
+      "att_p_01_service_duration_ns": 12287100,
+      "att_p_01_driver_duration_ns": 2934800,
+      "att_p_01_send_to_qexecd_wake_ns": 169300,
+      "att_p_01_reply_to_app_wake_ns": 817900,
+      "att_p_01_pure_app_ipc_overhead_ns": 987200,
+      "att_s_02_service_duration_ns": 397000,
+      "att_s_02_driver_duration_ns": 22700,
+      "cancel_win_service_duration_ns": 1308300,
+      "cancel_win_driver_duration_ns": 898600,
+      "app_primary_syscalls": 345,
+      "app_primary_timer_preemptions": 4,
+      "qdriver_ideal_syscalls": 33,
+      "qdriver_alternate_syscalls": 7,
+      "timer_ticks": 24,
+      "task_switches": 65,
+      "cpl3_timer_preemptions": 11
+    }
+  ],
+  "sha256_provenance": {
+    "evidence/g7/g7_native_qemu_overhead_2026-12-02_spinpoll_baseline.json": "8b74772c7ecf216734d01c38f57b0b83503708cbd176d39bcecbcf2580414edf",
+    "evidence/g7/g7_native_qemu_overhead_2026-12-02_spinpoll_baseline.csv": "063dc6dd01a15215f2a6a4e34e4679dc48591adf7bb26b762d593645181db8b6",
+    "evidence/g7/g7_native_qemu_overhead_2026-12-02.json": "9907bc519da3de16136d2053b5df675ce3362c7af4e72f6516db515d4248fe5f",
+    "evidence/g7/g7_native_qemu_overhead_2026-12-02.csv": "0147eb8aba5365591899df2027392f50406865e3c6a94f97528845afa3cc2f2e",
+    "evidence/g7/g7_acceptance_verification_2026-12-02.json": "79d24b0bec9359c1bb6adcd22d64fa6bdc45f361cdcd5eefd9a6184b2caba98b",
+    "evidence/g7/g7_substitution_pair_2026-12-02.json": "6ea2fab3193fff372fe8a712e769fac91b59c67224293ebdca828c9f8ad79cc7",
+    "kernel/bootfs/boot/qosys-kernel.elf": "8b7d7e4bcf3534940ff7f826bb1a499066fc1a35aaf0287693eab610250a869a",
+    "kernel/bootfs/boot/qosys-live-task.elf": "a10c7c5041d11496a1100edfd42ad23f8e3b4a692403c2a687f366259dfe2ce5",
+    "kernel/bootfs/boot/qosys-live-secondary.elf": "f89d4296c3bb5209cf0b3f03d732ae13bb3ac58a45ef3b70af37fb10812cf7fe",
+    "kernel/bootfs/boot/qosys-qexecd.elf": "d932051e7fd9a2c7f1208661c61ecf72b336e5765eaf9fbe40562b900d1d69b2",
+    "kernel/bootfs/boot/qosys-qdriver-ideal.elf": "38d1366da23850c3ee87b7253b1e12c364c3d723bc1fafa3a4a9b08554c2a4af",
+    "kernel/bootfs/boot/qosys-qdriver-alternate.elf": "4864d5d5b6c8695835b5e37ad944ed959a1e84d9803031beab488c562c47cca3",
+    "kernel/bootfs/boot/qosys-boot-graph.v0": "25452321afdc0d9b6f7734b4ae0b01076e84f2a096174d4db6d00f4f6de88ff1"
+  }
+}

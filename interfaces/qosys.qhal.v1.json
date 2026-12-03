@@ -1,0 +1,119 @@
+{
+  "interface": "qosys.qhal.v1",
+  "extends": "qosys.qhal.v0",
+  "status": "G7_5_G8A_G9A_SPECIFICATION",
+  "transport": "Additive versioned QHAL contract over qosys.qhal.v0 preserving bounded kernel-copied IPC messages, zero kernel pointers, capability handle rights, and endpoint/manifest generation checks.",
+  "method_order": ["manifest", "submit", "poll", "cancel", "release"],
+  "exec_v1_support": {
+    "contract_version": "qosys.exec.v1",
+    "operations": ["H", "X", "CX", "CZ", "SWAP", "RX", "RY", "RZ", "MEASURE_ALL"],
+    "optional_measurement_map": "Permutes classical bitstring assignment c[i] <- q[measurement_map[i]] while keeping MSB-first output strings.",
+    "observables": {
+      "pattern": "^[IXYZ]{1,12}$",
+      "qubit_indexing": "Qubit 0 is LSB (mask = 1 << q). Pauli observable strings are MSB-first so obs[qubits - 1 - q] acts on qubit q.",
+      "outputs": ["expectation_values", "observable_counts", "exact_expectation_values", "expectation_sem"]
+    },
+    "openqasm3_subset": {
+      "header": "OPENQASM 3.0;",
+      "supported_constructs": ["include \"stdgates.inc\";", "qubit[n] q;", "bit[n] c;", "h", "x", "cx", "cz", "swap", "rx(expr)", "ry(expr)", "rz(expr)", "c = measure q;", "c[i] = measure q[j];"],
+      "rejected_constructs": ["OPENQASM 2.0", "for", "while", "if", "reset", "barrier", "defcalgrammar", "defcal", "cal", "box", "delay", "let", "gate", "mid-circuit measurement"]
+    }
+  },
+  "controller_emulation_g8a": {
+    "evidence_class": "CONTROLLER_EMULATION",
+    "evidence_source": "CONTROLLER_EMULATION_TRACE",
+    "claimed_physical_qpu": false,
+    "non_hil_boundary": "Emulated open-controller drivers (QubiC/QICK/QDMI semantics) never claim CONTROLLER_HIL or PHYSICAL_QPU; Tier 2 G8b HIL remains USER_EXECUTION_REQUIRED.",
+    "lifecycle_stages": ["capabilities", "configure", "prepare", "arm", "execute", "readout", "abort", "health"],
+    "clock_domain": "CONTROLLER_MONOTONIC",
+    "clock_separation_rule": "service_clock_domain (HOST_MONOTONIC) and device_timestamps (CONTROLLER_MONOTONIC) remain strictly separated; regressing controller ticks or domain conflation fail closed.",
+    "required_manifest_and_telemetry_fields": [
+      "backend_id",
+      "backend_version",
+      "claimed_evidence_class",
+      "claimed_physical_qpu",
+      "clock_domain",
+      "calibration_id",
+      "calibration_valid_until",
+      "controller_firmware_hash",
+      "configuration_hash",
+      "measured_latency_ns",
+      "measured_jitter_ns"
+    ],
+    "fail_closed_checks": [
+      "Reject expired calibration_valid_until pre-execution with status=REJECTED and STALE_MANIFEST.",
+      "Reject controller_firmware_hash or configuration_hash mismatch with zero counts.",
+      "Reject degraded controller health before claiming nominal COMPLETED.",
+      "Return TIMED_OUT with zero counts on deadline overrun; abort preserves non-fabrication."
+    ]
+  },
+  "remote_protocol_emulation_g9a": {
+    "evidence_class": "REMOTE_PROTOCOL_EMULATION",
+    "evidence_source": "REMOTE_EMULATION_ADAPTER",
+    "claimed_physical_qpu": false,
+    "non_physical_boundary": "Protocol emulation runs return REMOTE_PROTOCOL_EMULATION with physical_qpu_executed=false; physical_qpu_executed=true is permitted only after cryptographic receipt verification against trust anchors.",
+    "receipt_verification": {
+      "default_algorithm": "Ed25519",
+      "algorithms": ["Ed25519", "HMAC-SHA256"],
+      "algorithm_pinning_policy": "Callers pin expected_verification_method (default Ed25519); HMAC-SHA256 requires a dedicated symmetric hmac_secret and never accepts asymmetric public keys.",
+      "bound_fields": ["request_sha256", "attempt_id", "manifest_sha256", "device_id", "job_id", "calibration_id", "counts_sha256"],
+      "success_policy": {
+        "evidence_source": "PROVIDER_JOB_RECEIPT",
+        "physical_qpu_executed": true,
+        "requires_non_null_calibration_and_device": true
+      },
+      "failure_policy": {
+        "verified": false,
+        "physical_qpu_executed": false,
+        "downgrades_unattested_physical_claim": true
+      }
+    },
+    "transport_drop_policy": "Surface OUTCOME_UNKNOWN with zero counts and physical_qpu_executed=false; never silently resubmit or fabricate outcomes."
+  },
+  "methods": {
+    "manifest": {
+      "request": {"abi": "qosys.qhal.v1", "method": "manifest"},
+      "response_fields": [
+        "backend_id", "backend_version", "claimed_evidence_class", "manifest_generation",
+        "max_qubits", "operations", "mid_circuit_measurement", "noise_model",
+        "claimed_physical_qpu", "clock_domain", "calibration_id", "calibration_valid_until",
+        "controller_firmware_hash", "configuration_hash", "observables_supported"
+      ]
+    },
+    "submit": {
+      "request_fields": ["abi", "method", "request_id", "attempt_id", "manifest_generation", "request_sha256", "program", "observables", "authority_token"],
+      "response": "BackendHandle or typed Error"
+    },
+    "poll": {
+      "request_fields": ["abi", "method", "attempt_id", "backend_handle"],
+      "response": "PENDING | RESULT | ERROR"
+    },
+    "cancel": {
+      "request_fields": ["abi", "method", "attempt_id", "backend_handle", "deadline_ns"],
+      "response": "CANCELLED | ALREADY_TERMINAL | UNSUPPORTED | ERROR"
+    },
+    "release": {
+      "request_fields": ["abi", "method", "attempt_id", "backend_handle"],
+      "response": "RELEASED | ALREADY_RELEASED | ERROR"
+    }
+  },
+  "errors": [
+    "INVALID_REQUEST",
+    "UNSUPPORTED_CAPABILITY",
+    "STALE_MANIFEST",
+    "STALE_RESOURCE",
+    "NO_AUTHORITY",
+    "QUEUE_FULL",
+    "BACKEND_FAULT",
+    "TIMEOUT",
+    "CANCELLED",
+    "OUTCOME_UNKNOWN",
+    "RESOURCE_EXHAUSTED"
+  ],
+  "fail_closed_rules": [
+    "Preserve qosys.qhal.v0 ABI immutability for G7 native QEMU services.",
+    "Reject non-finite parameters, bool coercion, self-target 2q gates, and invalid Pauli observables.",
+    "Never promote simulation or emulation evidence to CONTROLLER_HIL or PHYSICAL_QPU.",
+    "Never set physical_qpu_executed=true without verified cryptographic receipt bound to canonical digests."
+  ]
+}

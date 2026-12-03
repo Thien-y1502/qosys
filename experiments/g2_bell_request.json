@@ -1,0 +1,16 @@
+{
+  "contract_version": "qosys.exec.v0",
+  "request_id": "g2-vqpu-bell-2026-10-12",
+  "backend": "vqpu.local",
+  "qubits": 2,
+  "shots": 4096,
+  "seed": 20261012,
+  "requirements": {
+    "physical_qpu": false
+  },
+  "program": [
+    {"gate": "H", "targets": [0]},
+    {"gate": "CX", "targets": [0, 1]},
+    {"gate": "MEASURE_ALL", "targets": []}
+  ]
+}

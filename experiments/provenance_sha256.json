@@ -1,0 +1,63 @@
+{
+  "manifest_version": "qosys.eval.provenance.v1",
+  "hardening_schema_version": "qosys.eval.hardened.h1_h2_h3_h4.v2",
+  "generated_on": "2026-12-02",
+  "generated_at_utc": "2026-12-02T16:32:47Z",
+  "contract_version": "qosys.eval.contract.v1",
+  "quick_mode": false,
+  "n_episodes": 40,
+  "artifacts": {
+    "experiment_contract.json": {
+      "sha256": "910f77ed797dcaac2ecde4ae4372467a6e90ceabea173ea0ba7df1f28041d77a",
+      "bytes": 7464
+    },
+    "eval_summary.json": {
+      "sha256": "8794b26da9e112179778dd5f10e4d692df44a13c9b9e8725a8eb1590f32fc4b5",
+      "bytes": 307297
+    },
+    "hardware_calibration_provenance.json": {
+      "sha256": "28d03bbe09221b2f6d05568ce19c8b30a83afb72c1ee6fd51531ca71c6441d3c",
+      "bytes": 4239
+    },
+    "axis1_g10_calibration_drift.csv": {
+      "sha256": "75da9538c12b37d7db669c53386a3f56f0482c53f0d0c2f3df2dcf9e4ff0cd57",
+      "bytes": 20145
+    },
+    "axis2_g11_multitenant_isolation.csv": {
+      "sha256": "7cc7cd2044673951d57df5888280f1d23993bedffe10be34ca114d389a43e7bc",
+      "bytes": 20311
+    },
+    "axis3_g12_qec_deadlines.csv": {
+      "sha256": "37f6a9179302f6eb9abc52cf256a78d2594750a5630b31fc601667fc68c8581d",
+      "bytes": 5919
+    },
+    "axis4_g13_distributed_lemma4.csv": {
+      "sha256": "11907cb00088fddc098c941fc2802e3d0f60977c22cb762bc867e2e5f7e15070",
+      "bytes": 5993
+    },
+    "axis5_qemu_vs_monolithic_overhead.csv": {
+      "sha256": "bea89dd36efe22127bf66910c52a0a6fe9e55dfb83b3b7c6c271c6ea57a38004",
+      "bytes": 1201
+    },
+    "axis5_blocking_ipc_before_after.csv": {
+      "sha256": "e01b782152f2f746ec6e6c72662b5ebbf7bedbbaeaa70cdb706ba6738054a651",
+      "bytes": 2482
+    },
+    "g10_g11_episodes.csv": {
+      "sha256": "d21f578eb4e0e8f9bdc8774b1374cffc5af87148a1a8342d54f8b1ca0bd1f650",
+      "bytes": 823272
+    },
+    "ablations.csv": {
+      "sha256": "8075d7b1f630cbb4b4d42f9669ca5992ac6d847b6bfa6c8fbb437d1bb513463d",
+      "bytes": 2107
+    },
+    "negative_cases.csv": {
+      "sha256": "0edff8403f9b413cf9e5dc5eb6df7a75eaa0a1413c43d511402ed8698c08a40a",
+      "bytes": 4522
+    },
+    "qemu_overhead_summary.csv": {
+      "sha256": "bea89dd36efe22127bf66910c52a0a6fe9e55dfb83b3b7c6c271c6ea57a38004",
+      "bytes": 1201
+    }
+  }
+}

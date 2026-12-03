@@ -1,0 +1,74 @@
+{
+    "date":  "2026-12-02",
+    "status":  "PASS_FOR_ZERO_REWRITE_BACKEND_SUBSTITUTION",
+    "evidence_class":  "QEMU_TCG_NATIVE_KERNEL_SUBSTITUTION_PAIR",
+    "physical_qpu_executed":  false,
+    "request_contract":  "qosys.exec.v0",
+    "logical_backend":  "vqpu.local",
+    "request_bytes":  257,
+    "request_sha256":  "d358d1b8bd4a93ee6da6e4cd91005a1bf7ce45bed7c6ba55d57ddaf545120b3b",
+    "identical_binaries_verified":  true,
+    "distinct_driver_digests_verified":  true,
+    "binary_sha256":  {
+                          "kernel_elf":  "8b7d7e4bcf3534940ff7f826bb1a499066fc1a35aaf0287693eab610250a869a",
+                          "app_primary_elf":  "a10c7c5041d11496a1100edfd42ad23f8e3b4a692403c2a687f366259dfe2ce5",
+                          "app_secondary_elf":  "f89d4296c3bb5209cf0b3f03d732ae13bb3ac58a45ef3b70af37fb10812cf7fe",
+                          "qexecd_elf":  "d932051e7fd9a2c7f1208661c61ecf72b336e5765eaf9fbe40562b900d1d69b2",
+                          "qdriver_ideal_elf":  "38d1366da23850c3ee87b7253b1e12c364c3d723bc1fafa3a4a9b08554c2a4af",
+                          "qdriver_alternate_elf":  "4864d5d5b6c8695835b5e37ad944ed959a1e84d9803031beab488c562c47cca3"
+                      },
+    "boot_a_ideal":  {
+                         "evidence_id":  "g7_sub_ideal_2026-12-02",
+                         "active_profile":  "profile.ideal",
+                         "driver":  "qdriver.ideal",
+                         "backend_version":  "ideal-v1",
+                         "boot_graph_sha256":  "25452321afdc0d9b6f7734b4ae0b01076e84f2a096174d4db6d00f4f6de88ff1",
+                         "boot_image_sha256":  "051110118442f1d4d877343aa68b4192c521f1bf3957c2f94a824f91402d8511",
+                         "boot_record":  "evidence/g6/boot_smoke_g7_sub_ideal_2026-12-02.json",
+                         "serial_log":  "evidence/g6/qemu_serial_g7_sub_ideal_2026-12-02.log",
+                         "boot_policy_marker":  "QEXECD: boot policy active_profile=profile.ideal driver=qdriver.ideal",
+                         "app_primary_marker":  "QAPP_PRIMARY: G7-1..G7-4 verified; exit=42",
+                         "app_secondary_marker":  "QAPP_SECONDARY: G7-1..G7-3 verified; exit=44",
+                         "manifest_sha256":  "efb8401aee07cf249931ac338b5f9748c68df47856f164d88f96df5f64226083",
+                         "primary_counts":  {
+                                                "00":  8,
+                                                "11":  8
+                                            },
+                         "secondary_counts":  {
+                                                  "00":  8,
+                                                  "11":  8
+                                              },
+                         "primary_report_sha256":  "68829dfae8668a1f59725add940ea43e73b17d86a5ea5d449876a11fef73b3fd",
+                         "secondary_report_sha256":  "9f4b8f32b0171fd37e88194b144afe5b4808d837868cd90dab95c9628c8b9593",
+                         "report_sha256":  "68829dfae8668a1f59725add940ea43e73b17d86a5ea5d449876a11fef73b3fd",
+                         "primary_service_duration_ns":  11360100,
+                         "secondary_service_duration_ns":  377100
+                     },
+    "boot_b_alternate":  {
+                             "evidence_id":  "g7_sub_alternate_2026-12-02",
+                             "active_profile":  "profile.alternate",
+                             "driver":  "qdriver.alternate",
+                             "backend_version":  "alt-v1",
+                             "boot_graph_sha256":  "607f80ac5ee63011de52e5c8f54ed7f95cf42e02c235b4113315d4c97230e704",
+                             "boot_image_sha256":  "2b4ac6408f3e448f649ef8536e6ea4c2af1017a1667b859ce5a5e7a3576b1a86",
+                             "boot_record":  "evidence/g6/boot_smoke_g7_sub_alternate_2026-12-02.json",
+                             "serial_log":  "evidence/g6/qemu_serial_g7_sub_alternate_2026-12-02.log",
+                             "boot_policy_marker":  "QEXECD: boot policy active_profile=profile.alternate driver=qdriver.alternate",
+                             "app_primary_marker":  "QAPP_PRIMARY: G7-1..G7-4 verified; exit=42",
+                             "app_secondary_marker":  "QAPP_SECONDARY: G7-1..G7-3 verified; exit=44",
+                             "manifest_sha256":  "5ecce73fa0e6fb353e780797b679fe5f5d6e9265e81d1ac5aceb154807195590",
+                             "primary_counts":  {
+                                                    "00":  9,
+                                                    "11":  7
+                                                },
+                             "secondary_counts":  {
+                                                      "00":  9,
+                                                      "11":  7
+                                                  },
+                             "primary_report_sha256":  "2d9bd80f76a57b4a5d7356b9748f45260efb1f4a8758bda89157d938d077d230",
+                             "secondary_report_sha256":  "a0337e802c33806b10b781571e11e779e8905476756ed7b74ca5e31c4fc5083c",
+                             "report_sha256":  "2d9bd80f76a57b4a5d7356b9748f45260efb1f4a8758bda89157d938d077d230",
+                             "primary_service_duration_ns":  11056800,
+                             "secondary_service_duration_ns":  437300
+                         }
+}
