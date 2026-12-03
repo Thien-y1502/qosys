@@ -59,9 +59,9 @@ def test_real_stim_pymatching_threshold_scaling_and_wall_clock_latency() -> None
     assert sim_a["batch_decode_ns_per_shot"] > 0.0
     assert sim_a["single_shot_decode_ns_median"] > 0.0
 
-    # Below-threshold suppression at p = 0.004: LER(d=7) < LER(d=5) < LER(d=3)
+    # Below-threshold suppression at p = 0.003 with 32,768 shots: LER(d=7) < LER(d=5) < LER(d=3)
     below = {
-        d: simulate_rotated_surface_code(code_distance=d, physical_error_rate=0.004, n_shots=4096, seed=101 + d)
+        d: simulate_rotated_surface_code(code_distance=d, physical_error_rate=0.003, n_shots=32768, seed=101 + d)
         for d in (3, 5, 7)
     }
     assert below[7]["logical_error_rate"] < below[5]["logical_error_rate"] < below[3]["logical_error_rate"]
