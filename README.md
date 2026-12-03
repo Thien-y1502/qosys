@@ -33,7 +33,7 @@
 
 ```bash
 # 1. Install QOSys Core + Evaluation dependencies (Python 3.12+)
-pip install setuptools -r requirements-dev.txt stim pymatching cryptography scipy matplotlib
+pip install setuptools pytest -r requirements-dev.txt stim pymatching cryptography scipy matplotlib
 pip install --no-deps --no-build-isolation -e .
 
 # 2. Run the full Python core, contract, OpenQASM 3, receipt, 54q/108q & Stim+PyMatching test suite
