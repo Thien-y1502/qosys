@@ -1,0 +1,230 @@
+{
+  "project_id": "build-hdh-quantum-qosys",
+  "generated_on": "2026-12-02",
+  "experiment_frozen_contract": "experiments/experiment_contract.json",
+  "artifacts": [
+    {
+      "id": "fig1_architecture",
+      "type": "figure",
+      "filename": "fig1_architecture.pdf",
+      "latex_label": "fig:architecture",
+      "scientific_question": "How does QOSys enforce Zero-Bypass capability scoping, blocking IPC, Zero-Trust QHAL validation, and strict Tier-1/Tier-2 boundary separation?",
+      "claim_ids": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "source_files": [
+        "kernel/bootfs/boot/qosys-boot-graph.v0",
+        "kernel/src/capability.rs",
+        "kernel/src/scheduler.rs",
+        "userland/qexecd/src/main.rs",
+        "src/qos_studio/drivers/openquantum.py",
+        "experiments/experiment_contract.json"
+      ],
+      "filters": "none (architectural schematic derived 1:1 from boot graph, Rust blocking IPC, and Two-Tier driver boundaries)",
+      "aggregation": "structural mapping",
+      "statistical_unit": "kernel/userland trust boundary",
+      "uncertainty": "not applicable (conceptual system architecture schematic)",
+      "generator": "benchmarks/generate_figures.py",
+      "interpretation_limit": "Conceptual architecture schematic; quantitative timing, simulation, and physical QPU measurements appear in Figures 2-4.",
+      "sha256_outputs": {
+        "pdf": "37b2f901d2253a93112422046dcd20c9af3b76c106d1ba0dd43254ee73193406",
+        "svg": "ec55d3ba748d3e36e9a76987d67fa52dd4b24b19ded4d08396191ab34cabba41",
+        "png": "82f24ed0fc437ce5b0b0d4713d6ed467232931591103f73e165903aea71cba1c"
+      }
+    },
+    {
+      "id": "fig2_multiregime_fidelity",
+      "type": "figure",
+      "filename": "fig2_multiregime_fidelity.pdf",
+      "latex_label": "fig:multiregime",
+      "scientific_question": "How does QOSys perform against matched-budget baselines and fair TTL challengers on live IQM Emerald 54q and Rigetti Cepheus 108q calibration snapshots?",
+      "claim_ids": [
+        "C2",
+        "C3"
+      ],
+      "source_files": [
+        "experiments/axis1_g10_calibration_drift.csv",
+        "experiments/axis2_g11_multitenant_isolation.csv",
+        "experiments/g10_g11_episodes.csv",
+        "experiments/hardware_calibration_provenance.json",
+        "experiments/negative_cases.csv"
+      ],
+      "filters": "devices in {emerald_54q, cepheus_108q}; regimes R1-R4; all 9 policies including B5_plus_ttl and B6_plus_ttl",
+      "aggregation": "mean across N=40 paired episodes per regime with 2000-resample percentile bootstrap 95% CIs",
+      "statistical_unit": "paired_episode_id_per_regime (N=40)",
+      "uncertainty": "95% percentile bootstrap confidence intervals (B=2000) plus raw N=40 episode scatter in panel (a)",
+      "generator": "benchmarks/generate_figures.py",
+      "interpretation_limit": "Hardware-anchored noise-model simulation using live Emerald 54q and Cepheus 108q calibration snapshots; physical QPU execution appears separately in Figure 4(b).",
+      "sha256_outputs": {
+        "pdf": "673ae6d855719a66d1d09ed8f0432b68d63184c7a0b8b1545eb4008277fd9d39",
+        "svg": "e06c354c4867cde58a10207ee1702f756f22db2cad4324aef91d7d0352bc4069",
+        "png": "668501f0cd2c79c8d38da66dc85dcd3c9eb592614d48269d8134f77d2e4b5005"
+      }
+    },
+    {
+      "id": "fig3_ablations_qec_distributed",
+      "type": "figure",
+      "filename": "fig3_ablations_qec_distributed.pdf",
+      "latex_label": "fig:ablations_qec_dist",
+      "scientific_question": "Are all four OS mechanisms non-decomposable, and how do real Stim+PyMatching surface-code deadlines and non-confounded 3-condition distributed purification behave?",
+      "claim_ids": [
+        "C1",
+        "C5"
+      ],
+      "source_files": [
+        "experiments/ablations.csv",
+        "experiments/axis3_g12_qec_deadlines.csv",
+        "experiments/axis4_g13_distributed_lemma4.csv"
+      ],
+      "filters": "all rows in ablations.csv, axis3_g12_qec_deadlines.csv, and axis4_g13_distributed_lemma4.csv",
+      "aggregation": "paired mean differences and 95% percentile bootstrap CIs across N=40 paired episodes per cell",
+      "statistical_unit": "paired_episode_id_per_regime (N=40)",
+      "uncertainty": "95% percentile bootstrap CIs (B=2000); zero-error d=7, p=0.001 plotted at 1/40960 floor marker",
+      "generator": "benchmarks/generate_figures.py",
+      "interpretation_limit": "Circuit-level Stim 1.16 + PyMatching 2.4 host CPU decoding and REMOTE_PROTOCOL_EMULATION distributed channel; FPGA HIL decoders remain deferred.",
+      "sha256_outputs": {
+        "pdf": "bcc6e4eb89317aa790ffa4f4493c5878c4272285b7d5d0b474e2faec524214e1",
+        "svg": "edf451aaa0598c57f0e4859c05065a47d74d7bfe40e8ab211baf9ca1a29a50d7",
+        "png": "1f6ef39d9eb11bbbfd06067cf8117848582ab19a9a1863580fdc8f00aa04ce8a"
+      }
+    },
+    {
+      "id": "fig4_qemu_overhead_and_apps",
+      "type": "figure",
+      "filename": "fig4_qemu_overhead_and_apps.pdf",
+      "latex_label": "fig:qemu_apps",
+      "scientific_question": "What speedup does native blocking IPC deliver in QEMU, do real physical QPUs confirm calibration-aware and buffer-isolated leases, and do QOS Studio Apps 01-03 validate end-to-end?",
+      "claim_ids": [
+        "C4",
+        "C6",
+        "C7"
+      ],
+      "source_files": [
+        "experiments/axis5_blocking_ipc_before_after.csv",
+        "experiments/axis5_qemu_vs_monolithic_overhead.csv",
+        "evidence/g7/g7_blocking_ipc_before_after_2026-12-02.json",
+        "evidence/g9b/g9b_physical_summary.csv",
+        "evidence/g9b/g9b_physical_analysis.json",
+        "paper/figures/fig4_apps_plot_data.csv"
+      ],
+      "filters": "before/after blocking IPC HPET runs (n=4), 6 completed physical QPU jobs (5,100 shots), deterministic App 01-03 runs",
+      "aggregation": "HPET mean/median across n=4 boots; 95% Wilson binomial CIs and two-sided Fisher exact p-values on physical QPU counts; finite-shot 95% CIs on Studio apps",
+      "statistical_unit": "QEMU boot run (n=4); independent physical QPU shot (N=1000 Rigetti, N=100 IonQ); finite shots (N=512/256/2048)",
+      "uncertainty": "95% Wilson CIs in (b); 95% shot CIs in (c)",
+      "generator": "benchmarks/generate_figures.py",
+      "interpretation_limit": "Physical QPU jobs ran via PORTAL_WEB_BRIDGED; 5 IQM Emerald jobs remain queued; FPGA HIL remains USER_EXECUTION_REQUIRED.",
+      "sha256_outputs": {
+        "pdf": "a3d35cef11db28af439bf38a75a00bbde41f420a49fb1a4decdbee4757f9ee41",
+        "svg": "8427b2168898af91e4004e84725f610a56d30414e1c6904377e786b54e9a7ada",
+        "png": "0ac29a456822da957f2ed1082423f4e1f01c02f43b66417b5f4fb11a5a3b062c"
+      }
+    },
+    {
+      "id": "tab_prior_art_boundary",
+      "type": "table",
+      "filename": "paper/main_submit.tex",
+      "latex_label": "tab:prior_art",
+      "scientific_question": "How does QOSys compare structurally against closest primary quantum OS, middleware, and capability OS systems?",
+      "claim_ids": [
+        "C1",
+        "C2"
+      ],
+      "source_files": [
+        "research/ledgers/G1_EQUIVALENCE_COLLISION_MATRIX.md",
+        "experiments/experiment_contract.json"
+      ],
+      "filters": "qualitative comparison matrix",
+      "aggregation": "qualitative comparison",
+      "statistical_unit": "primary published system",
+      "uncertainty": "qualitative boundary classification",
+      "generator": "benchmarks/generate_figures.py",
+      "interpretation_limit": "Documented search boundary through 2026-12-02."
+    },
+    {
+      "id": "tab_baselines_r1_r4",
+      "type": "table",
+      "filename": "paper/main_submit.tex",
+      "latex_label": "tab:multiregime_results",
+      "scientific_question": "What are the exact paired metrics across R1-R4 on IQM Emerald 54q and Rigetti Cepheus 108q including fair TTL challengers?",
+      "claim_ids": [
+        "C2",
+        "C3"
+      ],
+      "source_files": [
+        "experiments/axis1_g10_calibration_drift.csv",
+        "experiments/axis2_g11_multitenant_isolation.csv"
+      ],
+      "filters": "devices emerald_54q and cepheus_108q across R1-R4",
+      "aggregation": "mean, Holm-adjusted Wilcoxon p-values, and Cliff's delta over N=40 paired episodes",
+      "statistical_unit": "paired_episode_id_per_regime (N=40)",
+      "uncertainty": "Holm-adjusted paired Wilcoxon p-values and Cliff's delta",
+      "generator": "benchmarks/generate_figures.py",
+      "interpretation_limit": "Hardware-anchored noise-model simulation."
+    },
+    {
+      "id": "tab_ablations_qec_dist",
+      "type": "table",
+      "filename": "paper/main_submit.tex",
+      "latex_label": "tab:ablations_qec_dist",
+      "scientific_question": "What exact metrics characterize single-mechanism ablations, Stim+PyMatching QEC deadlines, and 3-condition distributed purification?",
+      "claim_ids": [
+        "C1",
+        "C5"
+      ],
+      "source_files": [
+        "experiments/ablations.csv",
+        "experiments/axis3_g12_qec_deadlines.csv",
+        "experiments/axis4_g13_distributed_lemma4.csv"
+      ],
+      "filters": "selected rows matching experiments/*.csv",
+      "aggregation": "exact CSV means, deltas, Holm-adjusted p-values, and Cliff's delta",
+      "statistical_unit": "paired_episode_id_per_regime (N=40)",
+      "uncertainty": "Holm-adjusted Wilcoxon p-values and effect sizes",
+      "generator": "benchmarks/generate_figures.py",
+      "interpretation_limit": "Simulation and protocol emulation."
+    },
+    {
+      "id": "tab_qemu_overhead",
+      "type": "table",
+      "filename": "paper/main_submit.tex",
+      "latex_label": "tab:qemu_overhead",
+      "scientific_question": "What are the exact nanosecond HPET before/after blocking-IPC latencies and monolithic Python comparisons?",
+      "claim_ids": [
+        "C4"
+      ],
+      "source_files": [
+        "experiments/axis5_blocking_ipc_before_after.csv",
+        "experiments/axis5_qemu_vs_monolithic_overhead.csv",
+        "experiments/qemu_overhead_summary.csv"
+      ],
+      "filters": "all measured blocking-IPC and Axis 5 rows",
+      "aggregation": "mean, median, IQR, speedup ratio, and monolithic ratio",
+      "statistical_unit": "independent QEMU boot run (n=4) vs monolithic run (n=40)",
+      "uncertainty": "IQR and min-max range across measured runs",
+      "generator": "benchmarks/generate_figures.py",
+      "interpretation_limit": "1-vCPU QEMU TCG emulation telemetry."
+    },
+    {
+      "id": "tab_physical_qpu",
+      "type": "table",
+      "filename": "paper/main_submit.tex",
+      "latex_label": "tab:physical_qpu",
+      "scientific_question": "What are the exact counts, state parities, 95% Wilson CIs, and Fisher exact p-values across completed physical QPU executions?",
+      "claim_ids": [
+        "C7"
+      ],
+      "source_files": [
+        "evidence/g9b/g9b_physical_summary.csv",
+        "evidence/g9b/g9b_physical_analysis.json"
+      ],
+      "filters": "all 6 completed physical QPU executions across Rigetti Cepheus-1-108Q and IonQ Forte Enterprise 1",
+      "aggregation": "exact shot counts, parity probability, 95% Wilson CI, Hellinger fidelity, TVD, and two-sided Fisher exact p-value",
+      "statistical_unit": "independent physical QPU measurement shot (N=1000 Rigetti, N=100 IonQ)",
+      "uncertainty": "95% Wilson binomial CIs and two-sided Fisher exact p-values",
+      "generator": "benchmarks/generate_figures.py",
+      "interpretation_limit": "PORTAL_WEB_BRIDGED transport; 5 IQM Emerald jobs remain queued."
+    }
+  ]
+}

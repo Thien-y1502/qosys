@@ -23,7 +23,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from matplotlib.lines import Line2D
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+from matplotlib.patches import Arc, Circle, Ellipse, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
 import numpy as np
 
 def _detect_repo_root() -> Path:
@@ -84,14 +84,16 @@ POLICY_SHORT = {
 def _configure_matplotlib() -> None:
     mpl.rcParams.update(
         {
-            "font.family": "DejaVu Sans",
-            "font.size": 8.0,
-            "axes.titlesize": 8.6,
+            "font.family": "serif",
+            "font.serif": ["STIXGeneral", "Times New Roman", "DejaVu Serif"],
+            "mathtext.fontset": "stix",
+            "font.size": 10.2,
+            "axes.titlesize": 10.8,
             "axes.titleweight": "bold",
-            "axes.labelsize": 7.8,
-            "xtick.labelsize": 7.0,
-            "ytick.labelsize": 7.0,
-            "legend.fontsize": 6.6,
+            "axes.labelsize": 10.2,
+            "xtick.labelsize": 9.6,
+            "ytick.labelsize": 9.6,
+            "legend.fontsize": 9.1,
             "pdf.fonttype": 42,
             "ps.fonttype": 42,
             "svg.fonttype": "none",
@@ -99,7 +101,7 @@ def _configure_matplotlib() -> None:
             "axes.facecolor": "#FFFFFF",
             "savefig.facecolor": "#FFFFFF",
             "axes.edgecolor": "#333333",
-            "axes.linewidth": 0.8,
+            "axes.linewidth": 0.85,
             "axes.spines.top": False,
             "axes.spines.right": False,
         }
@@ -132,75 +134,35 @@ def _save_figure_all_formats(fig: plt.Figure, stem: str) -> dict[str, str]:
     return hashes
 
 
-def _draw_box(
+def _rbox(
     ax: plt.Axes,
     x: float,
     y: float,
     w: float,
     h: float,
-    title: str,
-    subtitle: str,
     *,
-    edge: str = "#333333",
-    fill: str = "#F7F9FC",
+    fc: str = "#FFFFFF",
+    ec: str = "#333333",
     lw: float = 1.0,
     ls: str = "-",
-    title_color: str = "#111111",
-    title_fs: float = 7.0,
-    sub_fs: float = 5.9,
-    zorder: int = 3,
-) -> None:
+    r: float = 0.08,
+    zorder: float = 2,
+    alpha: float = 1.0,
+) -> FancyBboxPatch:
     patch = FancyBboxPatch(
         (x, y),
         w,
         h,
-        boxstyle="round,pad=0.010,rounding_size=0.014",
-        facecolor=fill,
-        edgecolor=edge,
+        boxstyle=f"round,pad=0.0,rounding_size={r}",
+        facecolor=fc,
+        edgecolor=ec,
         linewidth=lw,
         linestyle=ls,
         zorder=zorder,
+        alpha=alpha,
     )
     ax.add_patch(patch)
-    cx = x + w / 2.0
-    if subtitle:
-        lines = subtitle.count("\n") + 1
-        ty = y + h * (0.72 if lines > 1 else 0.65)
-        sy = y + h * (0.31 if lines > 1 else 0.29)
-        ax.text(
-            cx,
-            ty,
-            title,
-            ha="center",
-            va="center",
-            fontsize=title_fs,
-            fontweight="bold",
-            color=title_color,
-            zorder=zorder + 1,
-        )
-        ax.text(
-            cx,
-            sy,
-            subtitle,
-            ha="center",
-            va="center",
-            fontsize=sub_fs,
-            color="#333333",
-            linespacing=1.18,
-            zorder=zorder + 1,
-        )
-    else:
-        ax.text(
-            cx,
-            y + h * 0.50,
-            title,
-            ha="center",
-            va="center",
-            fontsize=title_fs,
-            fontweight="bold",
-            color=title_color,
-            zorder=zorder + 1,
-        )
+    return patch
 
 
 def _draw_ortho_arrow(
@@ -208,25 +170,39 @@ def _draw_ortho_arrow(
     points: list[tuple[float, float]],
     *,
     color: str = "#333333",
-    lw: float = 1.25,
+    lw: float = 1.35,
     ls: str = "-",
+    head_length: float = 5.0,
+    head_width: float = 2.8,
     label: str | None = None,
     label_pos: tuple[float, float] | None = None,
-    label_fs: float = 5.9,
-    zorder: int = 2,
+    label_fs: float = 6.5,
+    label_va: str = "center",
+    label_pad: float = 1.6,
+    zorder: float = 4,
 ) -> None:
     xs = [p[0] for p in points]
     ys = [p[1] for p in points]
     if len(points) > 2:
-        ax.plot(xs[:-1], ys[:-1], color=color, linewidth=lw, linestyle=ls, zorder=zorder)
+        ax.plot(
+            xs[:-1],
+            ys[:-1],
+            color=color,
+            linewidth=lw,
+            linestyle=ls,
+            solid_capstyle="round",
+            solid_joinstyle="round",
+            zorder=zorder,
+        )
     arrow = FancyArrowPatch(
         points[-2],
         points[-1],
-        arrowstyle="-|>,head_length=4.4,head_width=2.5",
+        arrowstyle=f"-|>,head_length={head_length},head_width={head_width}",
+        mutation_scale=1.0,
         color=color,
         linewidth=lw,
         linestyle=ls,
-        zorder=zorder,
+        zorder=zorder + 0.1,
         shrinkA=0,
         shrinkB=0,
     )
@@ -237,256 +213,519 @@ def _draw_ortho_arrow(
             label_pos[1],
             label,
             ha="center",
-            va="center",
+            va=label_va,
             fontsize=label_fs,
             fontweight="bold",
             color=color,
             linespacing=1.05,
-            bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=1.3),
+            bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=label_pad),
             zorder=zorder + 3,
         )
 
 
-def generate_fig1_architecture() -> dict[str, str]:
-    """Figure 1: Capability-Enforced Zero-Trust Architecture & Two-Tier Hardware Boundary."""
-    fig, ax = plt.subplots(figsize=(8.8, 4.9), layout="constrained")
-    ax.set_xlim(0.0, 1.0)
-    ax.set_ylim(0.0, 1.0)
-    ax.axis("off")
+def _simple_arrow(
+    ax: plt.Axes,
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    *,
+    color: str = "#333333",
+    lw: float = 1.0,
+    ls: str = "-",
+    head_length: float = 5.0,
+    head_width: float = 2.8,
+    zorder: float = 5,
+) -> None:
+    ax.add_patch(
+        FancyArrowPatch(
+            p0,
+            p1,
+            arrowstyle=f"-|>,head_length={head_length},head_width={head_width}",
+            mutation_scale=1.0,
+            color=color,
+            linewidth=lw,
+            linestyle=ls,
+            shrinkA=0,
+            shrinkB=0,
+            zorder=zorder,
+        )
+    )
 
-    # Wide gutters between zones (0.045 - 0.056) eliminate all arrow-label crowding
-    zones = [
-        (0.010, 0.225, 0.200, 0.745, "Zone 1: QOS Studio", "Zero-Bypass Developer Layer", BLUE, "#F2F7FB"),
-        (0.256, 0.225, 0.198, 0.745, "Zone 2: CPL0 Kernel", "Rust x86-64 UEFI Microkernel", SLATE, "#F6F7F8"),
-        (0.502, 0.225, 0.202, 0.745, "Zone 3: CPL3 Executive", "qexecd Trust Anchor", TEAL, "#F2FAF7"),
-        (0.764, 0.520, 0.226, 0.450, "Zone 4: Untrusted QHAL", "Tier-1 Emulation & Sim (qhal.v1)", VERMILION, "#FDF6F2"),
+
+def _glyph_mini_circuit(ax: plt.Axes, x0: float, y0: float, w: float, h: float, *, ec: str, gate_fc: str, zorder: float = 5) -> None:
+    """OpenQASM 3 3-wire quantum circuit glyph (H, Ry, CNOT, CZ, Measure)."""
+    ys = [y0 + h * 0.85, y0 + h * 0.50, y0 + h * 0.15]
+    for y in ys:
+        ax.plot([x0, x0 + w], [y, y], color="#1E293B", lw=0.85, zorder=zorder)
+    gx1 = x0 + w * 0.21
+    gw, gh = 0.152, 0.104
+    _rbox(ax, gx1 - gw / 2.0, ys[0] - gh / 2.0, gw, gh, fc=gate_fc, ec=ec, lw=0.85, r=0.02, zorder=zorder + 0.2)
+    ax.text(gx1, ys[0], "H", ha="center", va="center", fontsize=7.6, color=ec, fontweight="bold", zorder=zorder + 0.4)
+    for y in (ys[1], ys[2]):
+        _rbox(ax, gx1 - gw / 2.0, y - gh / 2.0, gw, gh, fc=gate_fc, ec=ec, lw=0.85, r=0.02, zorder=zorder + 0.2)
+        ax.text(gx1, y, "Ry", ha="center", va="center", fontsize=7.2, color=ec, fontweight="bold", zorder=zorder + 0.4)
+    gx2 = x0 + w * 0.51
+    ax.plot([gx2, gx2], [ys[0], ys[1]], color=ec, lw=0.95, zorder=zorder + 0.2)
+    ax.add_patch(Circle((gx2, ys[0]), 0.024, fc=ec, ec=ec, zorder=zorder + 0.3))
+    ax.add_patch(Circle((gx2, ys[1]), 0.044, fc="#FFFFFF", ec=ec, lw=0.9, zorder=zorder + 0.3))
+    ax.plot([gx2 - 0.038, gx2 + 0.038], [ys[1], ys[1]], color=ec, lw=0.8, zorder=zorder + 0.4)
+    ax.plot([gx2, gx2], [ys[1] - 0.038, ys[1] + 0.038], color=ec, lw=0.8, zorder=zorder + 0.4)
+    gx3 = x0 + w * 0.69
+    ax.plot([gx3, gx3], [ys[1], ys[2]], color=TEAL, lw=0.95, zorder=zorder + 0.2)
+    ax.add_patch(Circle((gx3, ys[1]), 0.024, fc=TEAL, ec=TEAL, zorder=zorder + 0.3))
+    ax.add_patch(Circle((gx3, ys[2]), 0.024, fc=TEAL, ec=TEAL, zorder=zorder + 0.3))
+    gx4 = x0 + w * 0.89
+    mw, mh = 0.112, 0.098
+    for y in ys:
+        _rbox(ax, gx4 - mw / 2.0, y - mh / 2.0, mw, mh, fc="#FFFBEB", ec=ORANGE, lw=0.8, r=0.016, zorder=zorder + 0.2)
+        ax.add_patch(Arc((gx4, y - 0.022), 0.070, 0.058, theta1=15, theta2=165, color="#B45309", lw=0.8, zorder=zorder + 0.35))
+        ax.plot([gx4, gx4 + 0.030], [y - 0.022, y + 0.024], color="#B45309", lw=0.8, zorder=zorder + 0.4)
+
+
+def _glyph_hub_router(ax: plt.Axes, cx: float, cy: float, w: float, h: float, *, ec: str, fc: str, zorder: float = 5) -> None:
+    """SDK/CLI/REST Gateway fan-in router glyph."""
+    lx = cx - w * 0.36
+    rx = cx + w * 0.26
+    ys = [cy + h * 0.34, cy, cy - h * 0.34]
+    for y in ys:
+        ax.plot([lx, cx - 0.02], [y, y], color=ec, lw=0.85, zorder=zorder)
+        ax.add_patch(Circle((lx, y), 0.038, fc=fc, ec=ec, lw=0.9, zorder=zorder + 0.2))
+    ax.plot([cx - 0.02, cx - 0.02], [ys[2], ys[0]], color=ec, lw=0.95, zorder=zorder)
+    ax.plot([cx - 0.02, rx], [cy, cy], color=ec, lw=1.05, zorder=zorder)
+    _rbox(ax, rx - 0.05, cy - 0.11, 0.24, 0.22, fc=ec, ec=ec, lw=0.8, r=0.03, zorder=zorder + 0.2)
+    ax.text(rx + 0.07, cy, "GW", ha="center", va="center", fontsize=8.0, color="#FFFFFF", fontweight="bold", zorder=zorder + 0.4)
+
+
+def _glyph_shield_key(ax: plt.Axes, cx: float, cy: float, s: float, *, fc: str, ec: str, with_key: bool = False, zorder: float = 5) -> None:
+    """Verification shield glyph with crisp checkmark or HMAC key accent."""
+    pts = [
+        (cx, cy + s * 0.92),
+        (cx + s * 0.78, cy + s * 0.56),
+        (cx + s * 0.72, cy - s * 0.12),
+        (cx, cy - s * 0.90),
+        (cx - s * 0.72, cy - s * 0.12),
+        (cx - s * 0.78, cy + s * 0.56),
     ]
-    for zx, zy, zw, zh, zt, zs, zc, zfill in zones:
-        bg = FancyBboxPatch(
-            (zx, zy),
-            zw,
-            zh,
-            boxstyle="round,pad=0.008,rounding_size=0.014",
-            facecolor=zfill,
-            edgecolor=zc,
-            linewidth=1.15,
-            linestyle="-",
-            zorder=1,
-        )
-        ax.add_patch(bg)
-        ax.text(
-            zx + zw / 2.0,
-            zy + zh - 0.025,
-            zt,
-            ha="center",
-            va="top",
-            fontsize=7.9,
-            fontweight="bold",
-            color=zc,
-            zorder=4,
-        )
-        ax.text(
-            zx + zw / 2.0,
-            zy + zh - 0.060,
-            zs,
-            ha="center",
-            va="top",
-            fontsize=6.0,
-            color="#444444",
-            zorder=4,
+    ax.add_patch(Polygon(pts, closed=True, fc=fc, ec=ec, lw=1.15, zorder=zorder))
+    if with_key:
+        ax.add_patch(Circle((cx - s * 0.18, cy + s * 0.04), s * 0.20, fc="#FFFFFF", ec=ec, lw=1.05, zorder=zorder + 0.2))
+        ax.plot([cx + s * 0.02, cx + s * 0.42], [cy + s * 0.04, cy + s * 0.04], color=ec, lw=1.35, zorder=zorder + 0.2)
+        ax.plot([cx + s * 0.26, cx + s * 0.26], [cy + s * 0.04, cy - s * 0.14], color=ec, lw=1.1, zorder=zorder + 0.2)
+        ax.plot([cx + s * 0.40, cx + s * 0.40], [cy + s * 0.04, cy - s * 0.14], color=ec, lw=1.1, zorder=zorder + 0.2)
+    else:
+        ax.plot(
+            [cx - s * 0.30, cx - s * 0.05, cx + s * 0.36],
+            [cy - s * 0.02, cy - s * 0.26, cy + s * 0.26],
+            color=ec,
+            lw=1.6,
+            solid_capstyle="round",
+            solid_joinstyle="round",
+            zorder=zorder + 0.2,
         )
 
-    # Zone 1 boxes
-    _draw_box(ax, 0.024, 0.745, 0.172, 0.112, "Apps 01-03 & QASM 3", "QAOA | Hybrid QML | VQE H2", edge=BLUE, fill="#FFFFFF")
-    _draw_box(ax, 0.024, 0.580, 0.172, 0.112, "SDK / CLI / REST API", "HybridOSRouter + App Hub", edge=BLUE, fill="#FFFFFF")
-    _draw_box(ax, 0.024, 0.415, 0.172, 0.112, "Capability & Provenance", "HMAC-SHA256 | SHA-256 Gate", edge=BLUE, fill="#E6F1F8")
-    _draw_box(ax, 0.024, 0.250, 0.172, 0.105, "App Envelope (app.v0)", "Exec Contract v0 / v1 IR", edge=BLUE, fill="#FFFFFF")
 
-    # Zone 2 boxes
-    _draw_box(ax, 0.270, 0.745, 0.170, 0.112, "Per-Process CR3 Roots", "7 Hardware-Isolated Spaces", edge=SLATE, fill="#FFFFFF")
-    _draw_box(ax, 0.270, 0.580, 0.170, 0.112, "Blocking IPC & Handles", "Wait-Queue Wake (149.5 us)", edge=SLATE, fill="#ECEEF1")
-    _draw_box(ax, 0.270, 0.415, 0.170, 0.112, "SYS_CLOCK_READ (HPET)", "100 MHz HOST_MONOTONIC", edge=SLATE, fill="#FFFFFF")
-    _draw_box(ax, 0.270, 0.250, 0.170, 0.105, "Boot-Graph SHA-256", "Acyclic Service Graph Gate", edge=SLATE, fill="#FFFFFF")
+def _glyph_ir_envelope(ax: plt.Axes, x0: float, y0: float, w: float, h: float, *, ec: str, fc: str, zorder: float = 5) -> None:
+    """Static & Parametric IR sealed envelope glyph."""
+    _rbox(ax, x0, y0, w, h, fc=fc, ec=ec, lw=1.0, r=0.04, zorder=zorder)
+    ax.plot([x0 + 0.02, x0 + w * 0.50, x0 + w - 0.02], [y0 + h - 0.02, y0 + h * 0.48, y0 + h - 0.02], color=ec, lw=0.95, zorder=zorder + 0.2)
+    ax.text(x0 + w * 0.50, y0 + h * 0.24, "IR", ha="center", va="center", fontsize=8.4, fontweight="bold", color=ec, zorder=zorder + 0.3)
 
-    # Zone 3 boxes
-    _draw_box(ax, 0.516, 0.745, 0.174, 0.112, "Lease & Freshness Gate", "Fresh(M, x, now) Quarantine", edge=TEAL, fill="#FFFFFF")
-    _draw_box(ax, 0.516, 0.580, 0.174, 0.112, "Support & 1-Hop Buffer", "AuthSupp (Lemma 4) | ZZ", edge=TEAL, fill="#E7F6F1")
-    _draw_box(ax, 0.516, 0.415, 0.174, 0.112, "Zero-Trust VerifyReport", "Id | Man | Clk | Shots | QPU", edge=TEAL, fill="#E7F6F1")
-    _draw_box(ax, 0.516, 0.250, 0.174, 0.105, "Cycle-Deadline Guard", "Fail-Closed DEADLINE_MISSED", edge=TEAL, fill="#FFFFFF")
 
-    # Zone 4 Tier-1 boxes
-    _draw_box(ax, 0.778, 0.785, 0.198, 0.082, "Native QEMU Drivers", "qdriver.ideal / qdriver.alt", edge=VERMILION, fill="#FFFFFF")
-    _draw_box(ax, 0.778, 0.665, 0.198, 0.082, "Calibrated / QEC / Dist.", "Stim 1.16+PyMatching | Lemma 4", edge=VERMILION, fill="#FFFFFF")
-    _draw_box(ax, 0.778, 0.545, 0.198, 0.082, "Controller & Remote Emu", "QubiC/QICK Emu | Ed25519", edge=VERMILION, fill="#FFFFFF")
+def _glyph_cr3_stack(ax: plt.Axes, x0: float, y0: float, w: float, h: float, *, ec: str, zorder: float = 5) -> None:
+    """7 CR3 hardware page-table root stack glyph."""
+    fills = ["#FFFFFF", "#E2E8F0", "#CBD5E1", "#94A3B8"]
+    for i in range(4):
+        ox = x0 + i * 0.038
+        oy = y0 + (3 - i) * 0.052
+        _rbox(ax, ox, oy, w * 0.74, h * 0.48, fc=fills[i], ec=ec, lw=0.85, r=0.025, zorder=zorder + 0.1 * i)
+    ax.text(x0 + w * 0.50, y0 + h * 0.24, "CR3", ha="center", va="center", fontsize=8.2, fontweight="bold", color=ec, zorder=zorder + 0.5)
 
-    # Zone 4 Bottom: Tier-2 Physical Hardware Container
-    t2_bg = FancyBboxPatch(
-        (0.764, 0.218),
-        0.226,
-        0.278,
-        boxstyle="round,pad=0.008,rounding_size=0.014",
-        facecolor="#FAF4FA",
-        edgecolor=DARK_PURPLE,
-        linewidth=1.2,
-        linestyle="--",
-        zorder=1,
-    )
-    ax.add_patch(t2_bg)
+
+def _glyph_gantt_wake(ax: plt.Axes, x0: float, y0: float, w: float, h: float, zorder: float = 5) -> None:
+    """Wait-queue blocking IPC / scheduler Gantt glyph."""
+    ax.plot([x0, x0 + w], [y0, y0], color="#475569", lw=0.85, zorder=zorder)
+    ax.plot([x0, x0], [y0, y0 + h], color="#475569", lw=0.85, zorder=zorder)
+    bars = [
+        (0.06, 0.70, 0.36, BLUE),
+        (0.48, 0.70, 0.38, TEAL),
+        (0.14, 0.40, 0.42, ORANGE),
+        (0.62, 0.40, 0.26, "#334155"),
+        (0.06, 0.10, 0.26, TEAL),
+        (0.38, 0.10, 0.48, BLUE),
+    ]
+    for bx, by, bw, col in bars:
+        _rbox(ax, x0 + bx * w, y0 + by * h, bw * w, 0.16 * h, fc=col, ec="none", r=0.015, zorder=zorder + 0.2)
+
+
+def _glyph_oscilloscope(ax: plt.Axes, x0: float, y0: float, w: float, h: float, zorder: float = 5) -> None:
+    """100 MHz HPET monotonic clock / telemetry waveform glyph."""
+    _rbox(ax, x0, y0, w, h, fc="#F8FAFC", ec="#475569", lw=0.95, r=0.04, zorder=zorder)
+    ax.plot([x0 + 0.04, x0 + w - 0.04], [y0 + h * 0.72, y0 + h * 0.72], color=VERMILION, lw=0.75, ls="--", zorder=zorder + 0.15)
+    t = np.linspace(0, 1, 50)
+    y = y0 + h * (0.28 + 0.20 * np.sin(5.2 * np.pi * t) * np.exp(-0.5 * t) + 0.26 * (t ** 1.7))
+    ax.plot(x0 + 0.04 + (w - 0.08) * t, y, color=BLUE, lw=1.15, zorder=zorder + 0.25)
+    ax.add_patch(Circle((x0 + 0.04 + (w - 0.08) * 0.88, y[44]), 0.026, fc=VERMILION, ec="#FFFFFF", lw=0.5, zorder=zorder + 0.35))
+
+
+def _glyph_dag_pass(ax: plt.Axes, x0: float, y0: float, w: float, h: float, zorder: float = 5) -> None:
+    """Boot-Graph SHA-256 acyclic service DAG glyph."""
+    nodes = [
+        (x0 + 0.15 * w, y0 + 0.74 * h, "#EBF4FC", BLUE),
+        (x0 + 0.15 * w, y0 + 0.26 * h, "#EBF4FC", BLUE),
+        (x0 + 0.50 * w, y0 + 0.50 * h, "#E6F6F5", TEAL),
+        (x0 + 0.85 * w, y0 + 0.74 * h, "#E6F6F5", TEAL),
+        (x0 + 0.85 * w, y0 + 0.26 * h, "#FEF3C7", "#B45309"),
+    ]
+    for i, j in ((0, 2), (1, 2), (2, 3), (2, 4)):
+        ax.plot([nodes[i][0], nodes[j][0]], [nodes[i][1], nodes[j][1]], color="#475569", lw=0.95, zorder=zorder)
+    for nx, ny, fc, ec in nodes:
+        ax.add_patch(Circle((nx, ny), 0.045, fc=fc, ec=ec, lw=0.95, zorder=zorder + 0.2))
+
+
+def _glyph_buffer_lattice(ax: plt.Axes, cx: float, cy: float, w: float, h: float, zorder: float = 5) -> None:
+    """Non-transitive 1-Hop Buffer scope lattice glyph (Tenant A isolated from B)."""
+    ax_p = (cx - w * 0.32, cy + h * 0.16)
+    bx_p = (cx + w * 0.34, cy - h * 0.16)
+    # Place X cleanly outside the dashed A halo and between A's halo and B
+    buf_p = (cx + w * 0.06, cy - h * 0.03)
+    ax.add_patch(Circle(ax_p, 0.112, fc="#E6F6F5", ec=TEAL, lw=0.9, ls="--", zorder=zorder))
+    ax.plot([ax_p[0], bx_p[0]], [ax_p[1], bx_p[1]], color=VERMILION, lw=0.95, ls=":", zorder=zorder + 0.1)
     ax.text(
-        0.764 + 0.226 / 2.0,
-        0.218 + 0.278 - 0.012,
-        "Tier-2 Physical Hardware",
-        ha="center",
-        va="top",
-        fontsize=7.3,
-        fontweight="bold",
-        color=DARK_PURPLE,
-        zorder=4,
-    )
-    _draw_box(
-        ax,
-        0.778,
-        0.332,
-        0.198,
-        0.108,
-        "OpenQuantumDriver (Physical)",
-        "Portal-Bridged: Rigetti 108Q, IonQ 36Q\nIQM 54Q Queued | SDK_DIRECT Ready",
-        edge=DARK_PURPLE,
-        fill="#FFFFFF",
-        lw=1.0,
-        title_color=DARK_PURPLE,
-        title_fs=6.4,
-        sub_fs=5.3,
-    )
-    _draw_box(
-        ax,
-        0.778,
-        0.230,
-        0.198,
-        0.076,
-        "FPGA Controller HIL (Deferred)",
-        "ZCU216 / QubiC: Pending Lab Access",
-        edge=PURPLE,
-        fill="#FDF9FC",
-        ls="--",
-        lw=1.0,
-        title_color="#7A3E62",
-        title_fs=6.3,
-        sub_fs=5.3,
-    )
-
-    # Vertical flows inside Zone 1 and Zone 3
-    _draw_ortho_arrow(ax, [(0.110, 0.745), (0.110, 0.692)], color=BLUE, lw=1.15)
-    _draw_ortho_arrow(ax, [(0.110, 0.580), (0.110, 0.527)], color=BLUE, lw=1.15)
-    _draw_ortho_arrow(ax, [(0.110, 0.415), (0.110, 0.355)], color=BLUE, lw=1.15)
-    _draw_ortho_arrow(ax, [(0.603, 0.745), (0.603, 0.692)], color=TEAL, lw=1.15)
-
-    # Zone 1 -> Zone 2 IPC submission (open gutter x=0.210..0.256)
-    _draw_ortho_arrow(
-        ax,
-        [(0.196, 0.636), (0.270, 0.636)],
-        color=BLUE,
-        lw=1.3,
-        label="IPC",
-        label_pos=(0.233, 0.665),
-    )
-
-    # Zone 2 -> Zone 3 Kernel-mediated delivery (open gutter x=0.454..0.502)
-    _draw_ortho_arrow(
-        ax,
-        [(0.440, 0.636), (0.478, 0.636), (0.478, 0.801), (0.516, 0.801)],
-        color=SLATE,
-        lw=1.3,
-        label="Cap",
-        label_pos=(0.478, 0.718),
-    )
-
-    # Zone 3 -> Zone 4 Tier-1 QHAL Dispatch (wide gutter x=0.704..0.764)
-    _draw_ortho_arrow(
-        ax,
-        [(0.690, 0.636), (0.734, 0.636), (0.734, 0.826), (0.778, 0.826)],
-        color=TEAL,
-        lw=1.3,
-        label="QHAL\nv1",
-        label_pos=(0.734, 0.735),
-    )
-
-    # Zone 3 -> Tier-2 Physical Driver Dispatch (clean lower branch from QHAL bus)
-    _draw_ortho_arrow(
-        ax,
-        [(0.734, 0.636), (0.734, 0.386), (0.778, 0.386)],
-        color=DARK_PURPLE,
-        lw=1.15,
-        ls="--",
-    )
-
-    # Zone 4 -> Zone 3 Untrusted Report Return (cleanly centered inside 0.060 gutter!)
-    _draw_ortho_arrow(
-        ax,
-        [(0.778, 0.586), (0.734, 0.586), (0.734, 0.471), (0.690, 0.471)],
-        color=VERMILION,
-        lw=1.3,
-        ls="--",
-        label="Untrusted\nReport",
-        label_pos=(0.734, 0.522),
-        label_fs=5.5,
-    )
-
-    # Zone 3 -> Zone 1 Verified Return routed cleanly along bottom corridor y=0.168
-    _draw_ortho_arrow(
-        ax,
-        [(0.516, 0.471), (0.478, 0.471), (0.478, 0.168), (0.110, 0.168), (0.110, 0.250)],
-        color=TEAL,
-        lw=1.3,
-        label="Verified Provenance & Counts (physical_qpu=true only via verified hardware receipt)",
-        label_pos=(0.312, 0.168),
-        label_fs=5.9,
-    )
-
-    # Prohibited Bypass Path at bottom y=0.095
-    _draw_ortho_arrow(
-        ax,
-        [(0.175, 0.225), (0.175, 0.095), (0.877, 0.095), (0.877, 0.225)],
-        color=VERMILION,
-        lw=1.25,
-        ls=":",
-    )
-    ax.text(
-        0.525,
-        0.095,
-        "X  PROHIBITED BYPASS (Direct App -> Driver blocked by Boot-Graph & Zero-Bypass Gate)",
+        buf_p[0],
+        buf_p[1],
+        "\u00d7",
         ha="center",
         va="center",
-        fontsize=6.3,
+        fontsize=10.2,
+        fontweight="bold",
+        color=VERMILION,
+        bbox=dict(facecolor="#E7F6F1", edgecolor="none", pad=0.6),
+        zorder=zorder + 0.45,
+    )
+    ax.add_patch(Circle(ax_p, 0.064, fc=TEAL, ec="#0F4C4C", lw=0.9, zorder=zorder + 0.3))
+    ax.text(ax_p[0], ax_p[1], "A", ha="center", va="center", fontsize=8.0, color="#FFFFFF", fontweight="bold", zorder=zorder + 0.5)
+    ax.add_patch(Circle(bx_p, 0.064, fc="#E2E8F0", ec="#475569", lw=0.9, zorder=zorder + 0.3))
+    ax.text(bx_p[0], bx_p[1], "B", ha="center", va="center", fontsize=8.0, color="#1E293B", fontweight="bold", zorder=zorder + 0.5)
+
+
+def _glyph_deadline_guard(ax: plt.Axes, x0: float, y0: float, w: float, h: float, zorder: float = 5) -> None:
+    """Cycle-deadline fail-closed threshold bar glyph."""
+    ax.plot([x0, x0 + w], [y0, y0], color="#475569", lw=0.85, zorder=zorder)
+    ax.plot([x0 + w * 0.72, x0 + w * 0.72], [y0, y0 + h], color=VERMILION, lw=1.1, ls="--", zorder=zorder + 0.2)
+    _rbox(ax, x0 + w * 0.06, y0 + h * 0.55, w * 0.58, h * 0.28, fc=TEAL, ec="none", r=0.015, zorder=zorder + 0.15)
+    _rbox(ax, x0 + w * 0.06, y0 + h * 0.16, w * 0.86, h * 0.28, fc=VERMILION, ec="none", r=0.015, zorder=zorder + 0.15)
+    ax.text(x0 + w * 0.88, y0 + h * 0.68, "\u00d7", ha="center", va="center", fontsize=9.5, fontweight="bold", color=VERMILION, zorder=zorder + 0.3)
+
+
+def _glyph_qpu_chip(ax: plt.Axes, cx: float, cy: float, size: float = 0.52, zorder: float = 5) -> None:
+    """Physical QPU chip with gold pins + 3x3 qubit coupling lattice."""
+    half = size / 2.0
+    pin_len = 0.044
+    for offs in np.linspace(-half * 0.72, half * 0.72, 5):
+        ax.plot([cx + offs, cx + offs], [cy + half, cy + half + pin_len], color="#B45309", lw=1.05, zorder=zorder - 0.2)
+        ax.plot([cx + offs, cx + offs], [cy - half, cy - half - pin_len], color="#B45309", lw=1.05, zorder=zorder - 0.2)
+        ax.plot([cx + half, cx + half + pin_len], [cy + offs, cy + offs], color="#B45309", lw=1.05, zorder=zorder - 0.2)
+        ax.plot([cx - half, cx - half - pin_len], [cy + offs, cy + offs], color="#B45309", lw=1.05, zorder=zorder - 0.2)
+    _rbox(ax, cx - half, cy - half, size, size, fc="#1E293B", ec="#0F172A", lw=1.05, r=0.045, zorder=zorder)
+    pad = 0.040
+    _rbox(ax, cx - half + pad, cy - half + pad, size - 2 * pad, size - 2 * pad, fc="#F8FAFC", ec="#475569", lw=0.75, r=0.025, zorder=zorder + 0.1)
+
+    coords = []
+    step = (size - 2 * pad) * 0.34
+    for dy in (step, 0.0, -step):
+        for dx in (-step, 0.0, step):
+            coords.append((cx + dx, cy + dy))
+    edges = [
+        (0, 1, TEAL), (1, 2, TEAL),
+        (3, 4, TEAL), (4, 5, ORANGE),
+        (6, 7, TEAL), (7, 8, VERMILION),
+        (0, 3, TEAL), (1, 4, TEAL), (2, 5, ORANGE),
+        (3, 6, TEAL), (4, 7, ORANGE), (5, 8, VERMILION),
+    ]
+    for i, j, col in edges:
+        ls = "--" if col == VERMILION else "-"
+        ax.plot([coords[i][0], coords[j][0]], [coords[i][1], coords[j][1]], color=col, lw=1.05, ls=ls, zorder=zorder + 0.25)
+
+    for idx, (qx, qy) in enumerate(coords):
+        if idx == 8:
+            fc, ec = "#FEE2E2", VERMILION
+        elif idx in (5, 7):
+            fc, ec = "#FEF3C7", "#B45309"
+        else:
+            fc, ec = "#E6F6F5", TEAL
+        ax.add_patch(Circle((qx, qy), 0.046, fc=fc, ec=ec, lw=0.85, zorder=zorder + 0.4))
+        ax.text(qx, qy, str(idx), ha="center", va="center", fontsize=7.0, color="#0F172A", fontweight="bold", zorder=zorder + 0.5)
+
+
+def _glyph_histogram(ax: plt.Axes, x0: float, y0: float, w: float, h: float, vals: tuple[float, ...] = (0.12, 0.78, 0.07, 0.03), col: str = TEAL, zorder: float = 5) -> None:
+    """Mini readout probability histogram glyph."""
+    ax.plot([x0, x0 + w], [y0, y0], color="#0F172A", lw=0.8, zorder=zorder)
+    ax.plot([x0, x0], [y0, y0 + h], color="#0F172A", lw=0.8, zorder=zorder)
+    bw = (w * 0.74) / len(vals)
+    gap = (w * 0.26) / (len(vals) + 1)
+    for i, v in enumerate(vals):
+        bx = x0 + gap * (i + 1) + bw * i
+        c = "#0D6E6E" if v == max(vals) else col
+        ax.add_patch(Rectangle((bx, y0), bw, v * h * 0.92, fc=c, ec="#FFFFFF", lw=0.35, zorder=zorder + 0.2))
+
+
+def generate_fig1_architecture() -> dict[str, str]:
+    """Figure 1: Graphic-Rich 2x2 Capability-Enforced Zero-Trust Architecture (sn-jnl 5.15in width)."""
+    W, H = 6.16, 7.50
+    fig, ax = plt.subplots(figsize=(W, H))
+    plt.subplots_adjust(left=0.004, right=0.996, top=0.996, bottom=0.004)
+    ax.set_xlim(0.0, W)
+    ax.set_ylim(-0.15, 7.35)
+    ax.set_aspect("equal")
+    ax.axis("off")
+
+    # 2x2 Zone Layout sized so H/W <= 1.218 keeps [ht!] placement strictly in-text on sn-jnl:
+    # Top Row (y=4.42..7.31, h=2.89): Zone 1 (Left x=0.25..2.91), Zone 2 (Right x=3.45..6.11)
+    # Middle Bus (y=3.59..4.42, h=0.83): Verified Provenance (2 crisp green arrow segments) + Cap Bus
+    # Bottom Row (y=0.70..3.59, h=2.89): Zone 3 (Left x=0.25..2.91), Zone 4a (y=2.04..3.59) + Zone 4b (y=0.70..1.97)
+    zones = [
+        (0.25, 4.42, 2.66, 2.89, "1. Developer Layer: QOS Studio", "Zero-Bypass Submission & Routing", BLUE, "#F2F7FB", "-"),
+        (3.45, 4.42, 2.66, 2.89, "2. Microkernel (Ring 0)", "Rust x86-64 UEFI Kernel", SLATE, "#F6F7F9", "-"),
+        (0.25, 0.70, 2.66, 2.89, "3. Executive Anchor (Ring 3)", "Capability & Verification Service", TEAL, "#F1FAF7", "-"),
+        (3.45, 2.04, 2.66, 1.55, "4a. Untrusted Drivers (QHAL)", "Emulation & Simulation Backends", VERMILION, "#FDF6F2", "-"),
+    ]
+    for zx, zy, zw, zh, zt, zs, zc, zfill, zls in zones:
+        _rbox(ax, zx, zy, zw, zh, fc=zfill, ec=zc, lw=1.2, ls=zls, r=0.09, zorder=1)
+        _rbox(ax, zx + 0.07, zy + zh - 0.28, zw - 0.14, 0.22, fc=zc, ec="none", r=0.045, zorder=2.5)
+        ax.text(zx + zw / 2.0, zy + zh - 0.17, zt, ha="center", va="center", fontsize=10.4, fontweight="bold", color="#FFFFFF", zorder=3)
+        ax.text(zx + zw / 2.0, zy + zh - 0.375, zs, ha="center", va="center", fontsize=9.5, color="#334155", style="italic", zorder=3)
+
+    # ---- ZONE 1 CARDS (Top-Left, x=0.33, w=2.50, 4 cards h=0.515, gap=0.098) ----
+    c_h = 0.515
+    c_gap = 0.098
+    c_ys_top = [4.48 + k * (c_h + c_gap) for k in (3, 2, 1, 0)]  # [6.319, 5.706, 5.093, 4.480]
+    x1, w1 = 0.33, 2.50
+
+    # 1A: Reference Apps + OpenQASM 3 mini 3-wire circuit glyph
+    _rbox(ax, x1, c_ys_top[0], w1, c_h, fc="#FFFFFF", ec=BLUE, lw=1.0, r=0.06, zorder=3)
+    _glyph_mini_circuit(ax, x1 + 0.06, c_ys_top[0] + 0.045, 0.74, 0.425, ec=BLUE, gate_fc="#E6F1F8", zorder=5)
+    ax.text(x1 + 1.66, c_ys_top[0] + 0.39, "Reference Apps", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0F172A", zorder=5)
+    ax.text(x1 + 1.66, c_ys_top[0] + 0.25, "OpenQASM 3", ha="center", va="center", fontsize=9.8, fontweight="bold", color=BLUE, zorder=5)
+    ax.text(x1 + 1.66, c_ys_top[0] + 0.105, "QAOA | QML | VQE H2", ha="center", va="center", fontsize=9.4, color="#475569", zorder=5)
+
+    # 1B: SDK / CLI / REST Gateway
+    _rbox(ax, x1, c_ys_top[1], w1, c_h, fc="#FFFFFF", ec=BLUE, lw=1.0, r=0.06, zorder=3)
+    _glyph_hub_router(ax, x1 + 0.38, c_ys_top[1] + 0.258, 0.50, 0.35, ec=BLUE, fc="#E6F1F8", zorder=5)
+    ax.text(x1 + 1.62, c_ys_top[1] + 0.39, "SDK / CLI / REST", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0F172A", zorder=5)
+    ax.text(x1 + 1.62, c_ys_top[1] + 0.25, "Gateway", ha="center", va="center", fontsize=9.8, fontweight="bold", color=BLUE, zorder=5)
+    ax.text(x1 + 1.62, c_ys_top[1] + 0.105, "Hybrid Router + Hub", ha="center", va="center", fontsize=9.4, color="#475569", zorder=5)
+
+    # 1C: Capability & Provenance
+    _rbox(ax, x1, c_ys_top[2], w1, c_h, fc="#EAF4FB", ec=BLUE, lw=1.1, r=0.06, zorder=3)
+    _glyph_shield_key(ax, x1 + 0.38, c_ys_top[2] + 0.258, s=0.195, fc="#FFFFFF", ec=BLUE, with_key=True, zorder=5)
+    ax.text(x1 + 1.62, c_ys_top[2] + 0.39, "Capability & Prov.", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0F172A", zorder=5)
+    ax.text(x1 + 1.62, c_ys_top[2] + 0.25, "HMAC-SHA256", ha="center", va="center", fontsize=9.8, fontweight="bold", color=BLUE, zorder=5)
+    ax.text(x1 + 1.62, c_ys_top[2] + 0.105, "Zero-Bypass Seal", ha="center", va="center", fontsize=9.4, color="#475569", zorder=5)
+
+    # 1D: Application Envelope
+    _rbox(ax, x1, c_ys_top[3], w1, c_h, fc="#FFFFFF", ec=BLUE, lw=1.0, r=0.06, zorder=3)
+    _glyph_ir_envelope(ax, x1 + 0.14, c_ys_top[3] + 0.085, 0.45, 0.34, ec=BLUE, fc="#E6F1F8", zorder=5)
+    ax.text(x1 + 1.62, c_ys_top[3] + 0.39, "App. Envelope", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0F172A", zorder=5)
+    ax.text(x1 + 1.62, c_ys_top[3] + 0.25, "Static & Parametric", ha="center", va="center", fontsize=9.7, fontweight="bold", color=BLUE, zorder=5)
+    ax.text(x1 + 1.62, c_ys_top[3] + 0.105, "IR Contract", ha="center", va="center", fontsize=9.4, color="#475569", zorder=5)
+
+    # ---- ZONE 2 CARDS (Top-Right, x=3.53, w=2.50) ----
+    x2, w2 = 3.53, 2.50
+
+    # 2A: Page Roots (7 CR3 stack)
+    _rbox(ax, x2, c_ys_top[0], w2, c_h, fc="#FFFFFF", ec=SLATE, lw=1.0, r=0.06, zorder=3)
+    _glyph_cr3_stack(ax, x2 + 0.12, c_ys_top[0] + 0.085, 0.50, 0.35, ec=SLATE, zorder=5)
+    ax.text(x2 + 1.62, c_ys_top[0] + 0.39, "Page Roots", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0F172A", zorder=5)
+    ax.text(x2 + 1.62, c_ys_top[0] + 0.25, "7 CR3 Isolated", ha="center", va="center", fontsize=9.8, fontweight="bold", color=SLATE, zorder=5)
+    ax.text(x2 + 1.62, c_ys_top[0] + 0.105, "Address Spaces", ha="center", va="center", fontsize=9.4, color="#475569", zorder=5)
+
+    # 2B: Blocking IPC
+    _rbox(ax, x2, c_ys_top[1], w2, c_h, fc="#ECEFF3", ec=SLATE, lw=1.1, r=0.06, zorder=3)
+    _glyph_gantt_wake(ax, x2 + 0.12, c_ys_top[1] + 0.095, 0.48, 0.32, zorder=5)
+    ax.text(x2 + 1.62, c_ys_top[1] + 0.39, "Blocking IPC", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0F172A", zorder=5)
+    ax.text(x2 + 1.62, c_ys_top[1] + 0.25, "Wait-Queue Wake", ha="center", va="center", fontsize=9.8, fontweight="bold", color=BLUE, zorder=5)
+    ax.text(x2 + 1.62, c_ys_top[1] + 0.105, "(149.5 \u03bcs median)", ha="center", va="center", fontsize=9.4, color="#475569", zorder=5)
+
+    # 2C: Kernel Clock Read
+    _rbox(ax, x2, c_ys_top[2], w2, c_h, fc="#FFFFFF", ec=SLATE, lw=1.0, r=0.06, zorder=3)
+    _glyph_oscilloscope(ax, x2 + 0.10, c_ys_top[2] + 0.095, 0.50, 0.32, zorder=5)
+    ax.text(x2 + 1.62, c_ys_top[2] + 0.39, "Kernel Clock Read", ha="center", va="center", fontsize=10.3, fontweight="bold", color="#0F172A", zorder=5)
+    ax.text(x2 + 1.62, c_ys_top[2] + 0.25, "100 MHz HPET", ha="center", va="center", fontsize=9.8, fontweight="bold", color=SLATE, zorder=5)
+    ax.text(x2 + 1.62, c_ys_top[2] + 0.105, "Host Monotonic", ha="center", va="center", fontsize=9.4, color="#475569", zorder=5)
+
+    # 2D: Boot-Graph SHA-256
+    _rbox(ax, x2, c_ys_top[3], w2, c_h, fc="#FFFFFF", ec=SLATE, lw=1.0, r=0.06, zorder=3)
+    _glyph_dag_pass(ax, x2 + 0.10, c_ys_top[3] + 0.085, 0.50, 0.34, zorder=5)
+    ax.text(x2 + 1.62, c_ys_top[3] + 0.39, "Boot-Graph SHA-256", ha="center", va="center", fontsize=9.9, fontweight="bold", color="#0F172A", zorder=5)
+    ax.text(x2 + 1.62, c_ys_top[3] + 0.25, "Acyclic Service", ha="center", va="center", fontsize=9.8, fontweight="bold", color=TEAL, zorder=5)
+    ax.text(x2 + 1.62, c_ys_top[3] + 0.105, "DAG Gate Pass", ha="center", va="center", fontsize=9.4, color="#475569", zorder=5)
+
+    # ---- ZONE 3 CARDS (Bottom-Left, x=0.33, w=2.50, 4 cards h=0.515, gap=0.098) ----
+    c_ys_bot = [0.76 + k * (c_h + c_gap) for k in (3, 2, 1, 0)]  # [2.599, 1.986, 1.373, 0.760]
+    x3, w3 = 0.33, 2.50
+
+    # 3A: Lease & Freshness
+    _rbox(ax, x3, c_ys_bot[0], w3, c_h, fc="#FFFFFF", ec=TEAL, lw=1.05, r=0.06, zorder=3)
+    _glyph_shield_key(ax, x3 + 0.38, c_ys_bot[0] + 0.258, s=0.195, fc="#E6F6F5", ec=TEAL, with_key=False, zorder=5)
+    ax.text(x3 + 1.62, c_ys_bot[0] + 0.39, "Lease & Freshness", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0F172A", zorder=5)
+    ax.text(x3 + 1.62, c_ys_bot[0] + 0.25, "Cal. Freshness", ha="center", va="center", fontsize=9.8, fontweight="bold", color=TEAL, zorder=5)
+    ax.text(x3 + 1.62, c_ys_bot[0] + 0.105, "Quarantine Gate", ha="center", va="center", fontsize=9.4, color="#475569", zorder=5)
+
+    # 3B: Support & Buffer
+    _rbox(ax, x3, c_ys_bot[1], w3, c_h, fc="#E7F6F1", ec=TEAL, lw=1.1, r=0.06, zorder=3)
+    _glyph_buffer_lattice(ax, x3 + 0.40, c_ys_bot[1] + 0.258, 0.56, 0.37, zorder=5)
+    ax.text(x3 + 1.62, c_ys_bot[1] + 0.39, "Support & Buffer", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0F172A", zorder=5)
+    ax.text(x3 + 1.62, c_ys_bot[1] + 0.25, "Non-Transitive", ha="center", va="center", fontsize=9.8, fontweight="bold", color=TEAL, zorder=5)
+    ax.text(x3 + 1.62, c_ys_bot[1] + 0.105, "1-Hop Isolation", ha="center", va="center", fontsize=9.4, color="#475569", zorder=5)
+
+    # 3C: Report Verifier
+    _rbox(ax, x3, c_ys_bot[2], w3, c_h, fc="#E7F6F1", ec=TEAL, lw=1.1, r=0.06, zorder=3)
+    _glyph_histogram(ax, x3 + 0.14, c_ys_bot[2] + 0.095, 0.45, 0.32, vals=(0.14, 0.76, 0.06, 0.04), col=TEAL, zorder=5)
+    ax.text(x3 + 1.62, c_ys_bot[2] + 0.39, "Report Verifier", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0F172A", zorder=5)
+    ax.text(x3 + 1.62, c_ys_bot[2] + 0.25, "ID | Man. | Clk", ha="center", va="center", fontsize=9.7, fontweight="bold", color=TEAL, zorder=5)
+    ax.text(x3 + 1.62, c_ys_bot[2] + 0.105, "Shots | QPU Flag", ha="center", va="center", fontsize=9.4, color="#475569", zorder=5)
+
+    # 3D: Cycle-Deadline Guard
+    _rbox(ax, x3, c_ys_bot[3], w3, c_h, fc="#FFFFFF", ec=TEAL, lw=1.0, r=0.06, zorder=3)
+    _glyph_deadline_guard(ax, x3 + 0.14, c_ys_bot[3] + 0.105, 0.45, 0.30, zorder=5)
+    ax.text(x3 + 1.62, c_ys_bot[3] + 0.39, "Cycle-Deadline", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0F172A", zorder=5)
+    ax.text(x3 + 1.62, c_ys_bot[3] + 0.25, "Guard", ha="center", va="center", fontsize=9.8, fontweight="bold", color=VERMILION, zorder=5)
+    ax.text(x3 + 1.62, c_ys_bot[3] + 0.105, "Fail-Closed Abort", ha="center", va="center", fontsize=9.4, color="#475569", zorder=5)
+
+    # ---- ZONE 4a: UNTRUSTED DRIVERS (QHAL) (Bottom-Right Upper, x=3.53, w=2.50) ----
+    x4, w4 = 3.53, 2.50
+    qhal_cards = [
+        (2.820, 0.330, "Native QEMU Drivers", "Ideal & Alt. Statevector"),
+        (2.460, 0.330, "Calibrated / QEC / Dist.", "Stim 1.16 + PyMatching"),
+        (2.100, 0.330, "Controller & Remote Emu.", "QubiC/QICK | Ed25519"),
+    ]
+    for cy4, ch4, t4, s4 in qhal_cards:
+        _rbox(ax, x4, cy4, w4, ch4, fc="#FFFFFF", ec=VERMILION, lw=1.0, r=0.05, zorder=3)
+        ax.text(x4 + w4 / 2.0, cy4 + ch4 * 0.68, t4, ha="center", va="center", fontsize=9.9, fontweight="bold", color="#0F172A", zorder=5)
+        ax.text(x4 + w4 / 2.0, cy4 + ch4 * 0.26, s4, ha="center", va="center", fontsize=9.3, color="#475569", zorder=5)
+
+    # ---- ZONE 4b: PHYSICAL HARDWARE LAYER (Bottom-Right Lower, dashed purple) ----
+    _rbox(ax, 3.45, 0.70, 2.66, 1.27, fc="#FAF4FA", ec=DARK_PURPLE, lw=1.2, ls="--", r=0.09, zorder=1)
+    _rbox(ax, 3.52, 1.72, 2.52, 0.20, fc=DARK_PURPLE, ec="none", r=0.04, zorder=2.5)
+    ax.text(4.78, 1.82, "4b. Physical Hardware Layer", ha="center", va="center", fontsize=10.2, fontweight="bold", color="#FFFFFF", zorder=3)
+
+    _rbox(ax, x4, 1.06, w4, 0.62, fc="#FFFFFF", ec=DARK_PURPLE, lw=1.0, r=0.055, zorder=3)
+    _glyph_qpu_chip(ax, x4 + 0.36, 1.37, size=0.49, zorder=5)
+    ax.text(x4 + 1.58, 1.55, "Physical QPU Driver", ha="center", va="center", fontsize=10.0, fontweight="bold", color=DARK_PURPLE, zorder=5)
+    ax.text(x4 + 1.58, 1.37, "Rigetti 108Q, IonQ Forte", ha="center", va="center", fontsize=9.3, color="#1E293B", zorder=5)
+    ax.text(x4 + 1.58, 1.19, "5,100 Verified Shots", ha="center", va="center", fontsize=9.4, fontweight="bold", color=TEAL, zorder=5)
+
+    _rbox(ax, x4, 0.75, w4, 0.26, fc="#FDF9FC", ec=PURPLE, lw=0.95, ls="--", r=0.045, zorder=3)
+    ax.text(x4 + w4 / 2.0, 0.88, "FPGA HIL (Deferred: ZCU216)", ha="center", va="center", fontsize=9.4, fontweight="bold", color="#7A3E62", zorder=5)
+
+    # ---- STRICTLY ORTHOGONAL (--|) ROUTING ARROWS (ZERO CROSSINGS!) ----
+    # Clean visible stems & border margins on inter-card arrows inside Zones 1 & 3
+    for y_top, y_bot in (
+        (c_ys_top[0], c_ys_top[1] + c_h),
+        (c_ys_top[1], c_ys_top[2] + c_h),
+        (c_ys_top[2], c_ys_top[3] + c_h),
+    ):
+        _draw_ortho_arrow(ax, [(1.58, y_top - 0.008), (1.58, y_bot + 0.008)], color=BLUE, lw=1.15, head_length=3.5, head_width=2.2)
+    _draw_ortho_arrow(
+        ax,
+        [(1.58, c_ys_bot[0] - 0.008), (1.58, c_ys_bot[1] + c_h + 0.008)],
+        color=TEAL,
+        lw=1.15,
+        head_length=3.5,
+        head_width=2.2,
+    )
+
+    # Zone 1 -> Zone 2 IPC arrow
+    y_ipc = c_ys_top[1] + c_h / 2.0
+    _draw_ortho_arrow(ax, [(2.83, y_ipc), (3.53, y_ipc)], color=BLUE, lw=1.35, label="IPC", label_pos=(3.18, y_ipc + 0.085), label_fs=9.8, label_va="bottom", label_pad=1.6)
+
+    # Zone 2 -> Zone 3 Cap bus arrow (generous opaque white bbox pad on Cap)
+    _draw_ortho_arrow(
+        ax,
+        [(4.78, 4.42), (4.78, 4.005), (2.78, 4.005), (2.78, 3.59)],
+        color=SLATE,
+        lw=1.35,
+        label="Cap",
+        label_pos=(3.78, 4.005),
+        label_fs=9.8,
+        label_pad=3.2,
+    )
+
+    # Verified Provenance box with TWO distinct visible green upward arrow segments (NEVER buried!)
+    vp_x, vp_y, vp_w, vp_h = 0.29, 3.79, 2.30, 0.43
+    vp_cx = vp_x + vp_w / 2.0
+    _draw_ortho_arrow(ax, [(vp_cx, 3.59), (vp_cx, vp_y)], color=TEAL, lw=1.40, head_length=4.8, head_width=2.7, zorder=5)
+    _rbox(ax, vp_x, vp_y, vp_w, vp_h, fc="#FFFFFF", ec=TEAL, lw=1.0, r=0.055, zorder=6)
+    _glyph_histogram(ax, vp_x + 0.07, vp_y + 0.07, 0.28, 0.29, vals=(0.12, 0.78, 0.07, 0.03), col=TEAL, zorder=6.5)
+    ax.text(
+        vp_x + 1.31,
+        vp_y + vp_h / 2.0,
+        "Verified Provenance\n(receipt-gated flag)",
+        ha="center",
+        va="center",
+        fontsize=9.5,
+        fontweight="bold",
+        color="#0F5243",
+        linespacing=1.14,
+        zorder=7,
+    )
+    _draw_ortho_arrow(ax, [(vp_cx, vp_y + vp_h), (vp_cx, 4.42)], color=TEAL, lw=1.40, head_length=4.8, head_width=2.7, zorder=5)
+
+    # Zone 3 <-> Zone 4a / 4b horizontal arrows
+    y_qhal = c_ys_bot[0] + c_h / 2.0
+    _draw_ortho_arrow(ax, [(2.83, y_qhal), (3.53, y_qhal)], color=TEAL, lw=1.35, label="QHAL", label_pos=(3.18, y_qhal + 0.085), label_fs=9.6, label_va="bottom", label_pad=1.6)
+    y_untr = c_ys_bot[1] + c_h / 2.0 - 0.06
+    _draw_ortho_arrow(ax, [(3.53, y_untr), (2.83, y_untr)], color=VERMILION, lw=1.35, ls="--", label="Untr.\nRep.", label_pos=(3.18, y_untr + 0.095), label_fs=9.3, label_va="bottom", label_pad=1.6)
+    y_phys = 1.37
+    _draw_ortho_arrow(ax, [(2.83, y_phys), (3.53, y_phys)], color=DARK_PURPLE, lw=1.30, ls="--", label="Phys.", label_pos=(3.18, y_phys + 0.085), label_fs=9.6, label_va="bottom", label_pad=1.6)
+
+    # Prohibited Bypass dotted route with crisp clearance below 4b purple border and generous banner padding
+    _draw_ortho_arrow(
+        ax,
+        [(0.25, c_ys_top[3] + c_h / 2.0), (0.09, c_ys_top[3] + c_h / 2.0), (0.09, 0.39), (4.78, 0.39), (4.78, 0.65)],
+        color=VERMILION,
+        lw=1.35,
+        ls=":",
+        head_length=4.8,
+        head_width=2.7,
+        zorder=4,
+    )
+    _rbox(ax, 0.30, 0.265, 4.24, 0.25, fc="#FFFFFF", ec=VERMILION, lw=1.0, r=0.04, zorder=6.5)
+    ax.text(
+        2.42,
+        0.39,
+        "X  PROHIBITED BYPASS (App -> Driver blocked by Boot-Graph)",
+        ha="center",
+        va="center",
+        fontsize=9.5,
         fontweight="bold",
         color="#B33B00",
-        bbox=dict(facecolor="#FFFFFF", edgecolor=VERMILION, linewidth=0.85, pad=2.0),
-        zorder=6,
+        zorder=7,
     )
 
     legend_handles = [
-        Line2D([0], [0], color=BLUE, lw=1.4, label="Trusted Studio Path"),
-        Line2D([0], [0], color=TEAL, lw=1.4, label="Verified Executive / QHAL"),
-        Line2D([0], [0], color=VERMILION, lw=1.4, ls="--", label="Untrusted Driver Return"),
-        Line2D([0], [0], color=VERMILION, lw=1.4, ls=":", label="Prohibited Bypass"),
-        Line2D([0], [0], color=DARK_PURPLE, lw=1.4, ls="--", label="Tier-2 Physical Hardware"),
+        Line2D([0], [0], color=BLUE, lw=1.5, label="Trusted Studio"),
+        Line2D([0], [0], color=TEAL, lw=1.5, label="Verified Exec./QHAL"),
+        Line2D([0], [0], color=VERMILION, lw=1.5, ls="--", label="Untrusted Return"),
+        Line2D([0], [0], color=VERMILION, lw=1.5, ls=":", label="Prohibited Bypass"),
+        Line2D([0], [0], color=DARK_PURPLE, lw=1.5, ls="--", label="Physical QPU Path"),
     ]
     ax.legend(
         handles=legend_handles,
         loc="lower center",
-        bbox_to_anchor=(0.5, 0.002),
-        ncol=5,
+        bbox_to_anchor=(0.50, -0.002),
+        ncol=3,
         frameon=False,
-        fontsize=6.3,
-        columnspacing=1.0,
-        handlelength=1.8,
+        fontsize=9.6,
+        columnspacing=0.95,
+        handlelength=1.6,
+        labelspacing=0.22,
     )
 
     return _save_figure_all_formats(fig, "fig1_architecture")
 
 
 def generate_fig2_multiregime_fidelity() -> dict[str, str]:
-    """Figure 2: Hardware-Anchored Multi-Regime Evaluation on IQM Emerald (54q) & Rigetti Cepheus (108q)."""
+    """Figure 2: 3x1 Hardware-Anchored Multi-Regime Evaluation (sn-jnl 5.15in width)."""
     axis1 = _read_csv_rows(EXP_DIR / "axis1_g10_calibration_drift.csv")
     axis2 = _read_csv_rows(EXP_DIR / "axis2_g11_multitenant_isolation.csv")
     episodes = _read_csv_rows(EXP_DIR / "g10_g11_episodes.csv")
@@ -500,19 +739,18 @@ def generate_fig2_multiregime_fidelity() -> dict[str, str]:
         if r["regime"] == "R2_calibration_drift":
             ep_r2.setdefault((r["device"], r["method"]), []).append(float(r["mean_tenant_fidelity"]))
 
-    fig = plt.figure(figsize=(8.8, 5.8), layout="constrained")
-    gs = GridSpec(2, 2, figure=fig, height_ratios=[1.08, 1.0], hspace=0.22, wspace=0.16)
-    ax_a = fig.add_subplot(gs[0, :])
-    ax_b = fig.add_subplot(gs[1, 0])
-    ax_c = fig.add_subplot(gs[1, 1])
+    fig = plt.figure(figsize=(5.86, 7.00), layout="constrained")
+    gs = GridSpec(3, 1, figure=fig, height_ratios=[1.16, 1.00, 1.12], hspace=0.14)
+    ax_a = fig.add_subplot(gs[0])
+    ax_b = fig.add_subplot(gs[1])
+    ax_c = fig.add_subplot(gs[2])
 
     rng = np.random.default_rng(20261202)
 
-    # Panel (a): R2 Calibration Drift Fidelity across all 9 policies on BOTH Emerald 54q and Cepheus 108q
     xs = np.arange(len(POLICY_ORDER))
     dev_cfg = [
         ("emerald_54q", "IQM Emerald (54q, 88 CZ)", BLUE, "o", -0.18),
-        ("cepheus_108q", "Rigetti Cepheus-1-108Q (108q, 193 CZ)", VERMILION, "^", +0.18),
+        ("cepheus_108q", "Rigetti Cepheus (108q, 193 CZ)", VERMILION, "^", +0.18),
     ]
     for dev, lbl, clr, mk, dx in dev_cfg:
         for i, pol in enumerate(POLICY_ORDER):
@@ -521,7 +759,7 @@ def generate_fig2_multiregime_fidelity() -> dict[str, str]:
             ax_a.scatter(
                 np.full(len(pts), i + dx) + jitter,
                 pts,
-                s=7.5,
+                s=8.0,
                 color=clr,
                 alpha=0.18,
                 edgecolors="none",
@@ -538,50 +776,60 @@ def generate_fig2_multiregime_fidelity() -> dict[str, str]:
                 fmt=mk,
                 color=clr,
                 markersize=5.4,
-                capsize=2.8,
-                elinewidth=1.25,
+                capsize=2.6,
+                elinewidth=1.35,
                 markeredgecolor="#FFFFFF",
                 markeredgewidth=0.6,
                 label=lbl if i == 0 else "",
                 zorder=4,
             )
 
-    # Subtle shaded band marking TTL-fair parity challengers
     ax_a.axvspan(0.5, 2.5, color="#F3F4F6", alpha=0.85, zorder=0)
     ax_a.text(
         1.5,
-        0.992,
-        "Fair TTL Challengers\n(Parity on R2 Drift)",
+        1.19,
+        "Fair TTL Challengers\n(Parity on Drift)",
         ha="center",
         va="top",
-        fontsize=6.2,
+        fontsize=8.7,
         color="#374151",
         fontweight="bold",
+        linespacing=1.08,
         zorder=5,
     )
     ax_a.set_xticks(xs)
-    ax_a.set_xticklabels([POLICY_SHORT[p] for p in POLICY_ORDER], fontsize=7.2)
-    ax_a.set_ylabel("Mean Tenant Fidelity (R2 Drift)")
-    ax_a.set_ylim(0.16, 1.04)
-    ax_a.set_xlim(-0.6, len(POLICY_ORDER) - 0.4)
+    ax_a.set_xticklabels([POLICY_SHORT[p] for p in POLICY_ORDER], fontsize=9.2, rotation=16, ha="right")
+    ax_a.set_ylabel("Drift Fidelity")
+    ax_a.set_yticks([0.25, 0.50, 0.75, 1.00])
+    ax_a.set_ylim(-0.08, 1.22)
+    ax_a.set_xlim(-0.55, len(POLICY_ORDER) - 0.45)
     ax_a.grid(axis="y", linestyle=":", alpha=0.45)
-    ax_a.legend(loc="lower left", bbox_to_anchor=(0.005, 0.30), frameon=True, framealpha=0.96, fontsize=6.6)
+    ax_a.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.50, 1.015),
+        ncol=2,
+        frameon=True,
+        framealpha=0.96,
+        fontsize=8.8,
+        columnspacing=1.0,
+        handletextpad=0.35,
+        borderpad=0.25,
+    )
     ax_a.text(
-        0.012,
-        0.04,
-        "Cepheus-108Q R2: QOSys 0.7796 vs stale B5 0.6258 (+15.4 pp, p_holm=4.1e-5)\n"
-        "Honest parity: B5+TTL (0.7798, p=0.95) & B6+TTL (0.7804) match on R2 drift;\n"
-        "QOSys differentiates via 1-hop crosstalk isolation (b) and Zero-Trust security (c).",
+        0.014,
+        0.028,
+        "Cepheus: QOSys 0.7796 vs. stale B5 0.6258 (+15.4 pp, p=4.1e-5)\n"
+        "Drift parity: B5+TTL (0.7798, p=0.95) & B6+TTL (0.7804)",
         transform=ax_a.transAxes,
         ha="left",
         va="bottom",
-        fontsize=6.0,
-        bbox=dict(facecolor="#FFFFFF", edgecolor="#CCCCCC", pad=2.2),
+        fontsize=8.6,
+        linespacing=1.18,
+        bbox=dict(facecolor="#FFFFFF", edgecolor="#CCCCCC", pad=2.0),
         zorder=6,
     )
-    ax_a.set_title("(a) R2 Calibration Drift Fidelity on Live Hardware Snapshots (N = 40 Paired Episodes)", loc="left", pad=5)
+    ax_a.set_title("(a) Calibration-Drift Fidelity (N = 40 Paired Episodes)", loc="left", fontsize=10.6, pad=24)
 
-    # Panel (b): R3 Multi-Tenant Crosstalk vs Batch Utilization Pareto (54q vs 108q transition)
     pareto_policies = [
         ("QOSys_full", "QOSys", BLUE, "o"),
         ("B5_plus_ttl", "B5/B5+TTL", ORANGE, "s"),
@@ -595,147 +843,138 @@ def generate_fig2_multiregime_fidelity() -> dict[str, str]:
         re_cp = by_key[("cepheus_108q", "R3_multitenant_crosstalk", pol)]
         ux_e, dy_e = float(re_em["batch_utilization_mean"]), float(re_em["crosstalk_fidelity_drop_mean"])
         ux_c, dy_c = float(re_cp["batch_utilization_mean"]), float(re_cp["crosstalk_fidelity_drop_mean"])
-        ax_b.scatter(ux_e, dy_e, marker=mk, s=48, facecolor="#FFFFFF", edgecolor=clr, linewidth=1.4, zorder=4)
-        ax_b.scatter(ux_c, dy_c, marker=mk, s=48, facecolor=clr, edgecolor="#FFFFFF", linewidth=0.5, zorder=5)
+        ax_b.scatter(ux_e, dy_e, marker=mk, s=52, facecolor="#FFFFFF", edgecolor=clr, linewidth=1.5, zorder=4)
+        ax_b.scatter(ux_c, dy_c, marker=mk, s=52, facecolor=clr, edgecolor="#FFFFFF", linewidth=0.5, zorder=5)
 
-    # Highlight 54q -> 108q buffer-capacity phase transition for QOSys with sleek arrow
-    ax_b.annotate(
-        "",
-        xy=(0.965, 0.0),
-        xytext=(0.535, 0.0),
-        arrowprops=dict(arrowstyle="->", color=BLUE, lw=1.6, ls="--", mutation_scale=11),
-        zorder=3,
-    )
+    _simple_arrow(ax_b, (0.54, 0.0), (0.96, 0.0), color=BLUE, lw=1.7, ls="--", head_length=6.0, head_width=3.5, zorder=3)
     ax_b.text(
-        0.69,
-        -0.0023,
-        "54q -> 108q\n(0.50 -> 1.00)",
+        0.74,
+        -0.0052,
+        "54q \u2192 108q (0.50 \u2192 1.00)",
         ha="center",
         va="top",
-        fontsize=5.8,
+        fontsize=8.7,
         fontweight="bold",
         color=BLUE,
-        bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=0.8),
+        bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=0.6),
         zorder=6,
     )
 
-    # Crisp non-overlapping labels with generous spacing
-    annotations_b = [
-        (0.125, 0.0, "B1 Serial\n(0.125, 0.000)", (4, 14), GRAY, None),
-        (0.500, 0.0, "QOSys 54q\n(0.50, 0.000)", (-28, 14), BLUE, None),
-        (1.000, 0.0, "QOSys 108q", (0, -15), BLUE, None),
-        (1.000, 0.00475, "B5 (0.0037 / 0.0047)", (-94, 4), "#A66500", dict(arrowstyle="-", color="#A66500", lw=0.7)),
-        (1.000, 0.00829, "B6 (0.0072 / 0.0083)", (-96, 13), TEAL, dict(arrowstyle="-", color=TEAL, lw=0.7)),
-        (1.000, 0.01707, "B2 Static 108q (0.017)", (-84, 1), "#8E3B6E", None),
-        (1.000, 0.02714, "B2 / B4 54q (0.027)", (-80, 1), "#8E3B6E", None),
-        (1.000, 0.04673, "B4 Greedy 108q (0.047)", (-96, -3), VERMILION, None),
-    ]
-    for x, y, txt, offset, clr, aprop in annotations_b:
-        kwargs_ann: dict[str, Any] = dict(
-            xy=(x, y),
-            xytext=offset,
-            textcoords="offset points",
-            fontsize=5.8,
-            color=clr,
-            fontweight="bold" if "QOSys" in txt else "normal",
-            ha="center" if txt == "QOSys 108q" else "left",
-            zorder=6,
-        )
-        if aprop is not None:
-            kwargs_ann["arrowprops"] = aprop
-        ax_b.annotate(txt, **kwargs_ann)
+    ax_b.text(0.125, 0.0085, "B1 Serial\n(0.125, 0.000)", ha="center", va="bottom", fontsize=8.7, color=GRAY, zorder=6)
+    ax_b.text(0.445, 0.0085, "QOSys 54q\n(0.50, 0.000)", ha="center", va="bottom", fontsize=8.8, fontweight="bold", color=BLUE, zorder=6)
+    ax_b.text(1.065, -0.0052, "QOSys 108q", ha="right", va="top", fontsize=8.7, fontweight="bold", color=BLUE, zorder=6)
+
+    ax_b.text(0.855, 0.0086, "B5 (0.0037 / 0.0047)", ha="right", va="center", fontsize=8.6, color="#A66500", zorder=6)
+    _simple_arrow(ax_b, (0.865, 0.0082), (0.980, 0.0045), color="#A66500", lw=0.85, head_length=3.8, head_width=2.2, zorder=5)
+
+    ax_b.text(0.855, 0.0176, "B6 (0.0072 / 0.0083)", ha="right", va="center", fontsize=8.6, color=TEAL, zorder=6)
+    _simple_arrow(ax_b, (0.865, 0.0172), (0.980, 0.0086), color=TEAL, lw=0.85, head_length=3.8, head_width=2.2, zorder=5)
+
+    ax_b.text(0.945, 0.0266, "B2 Static 108q (0.017)", ha="right", va="center", fontsize=8.6, color="#8E3B6E", zorder=6)
+    _simple_arrow(ax_b, (0.952, 0.0252), (0.986, 0.0185), color="#8E3B6E", lw=0.85, head_length=3.8, head_width=2.2, zorder=5)
+    ax_b.text(0.945, 0.0365, "B2 / B4 54q (0.027)", ha="right", va="center", fontsize=8.6, color="#8E3B6E", zorder=6)
+    _simple_arrow(ax_b, (0.952, 0.0352), (0.985, 0.0290), color="#8E3B6E", lw=0.85, head_length=3.8, head_width=2.2, zorder=5)
+    ax_b.text(0.955, 0.0472, "B4 Greedy 108q (0.047)", ha="right", va="center", fontsize=8.7, color=VERMILION, fontweight="bold", zorder=6)
 
     b_handles = [
-        Line2D([0], [0], marker="o", color="none", markerfacecolor="#FFFFFF", markeredgecolor=SLATE, markeredgewidth=1.2, markersize=5.5, label="Emerald 54q (open)"),
-        Line2D([0], [0], marker="o", color="none", markerfacecolor=SLATE, markeredgecolor="#FFFFFF", markersize=5.5, label="Cepheus 108q (filled)"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor="#FFFFFF", markeredgecolor=SLATE, markeredgewidth=1.3, markersize=5.8, label="Emerald 54q (open)"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor=SLATE, markeredgecolor="#FFFFFF", markersize=5.8, label="Cepheus 108q (filled)"),
     ]
-    ax_b.legend(handles=b_handles, loc="upper left", frameon=True, framealpha=0.95, fontsize=6.0)
+    ax_b.legend(handles=b_handles, loc="upper left", frameon=True, framealpha=0.95, fontsize=8.7, borderpad=0.3)
     ax_b.set_xlabel("Batch Utilization (higher is better)")
-    ax_b.set_ylabel("Crosstalk Fidelity Drop (lower is better)")
-    ax_b.set_xlim(0.04, 1.13)
-    ax_b.set_ylim(-0.010, 0.053)
+    ax_b.set_ylabel("Crosstalk Drop (lower=better)")
+    ax_b.set_xlim(0.02, 1.09)
+    ax_b.set_ylim(-0.019, 0.056)
     ax_b.grid(True, linestyle=":", alpha=0.45)
-    ax_b.set_title("(b) R3 Crosstalk vs. Utilization Pareto Frontier", loc="left", pad=5)
+    ax_b.set_title("(b) Crosstalk vs. Utilization Pareto Frontier", loc="left", fontsize=10.5, pad=4)
 
-    # Panel (c): R1 Unauthorized Block Rate & R4 Contract Violation Rate across all 9 policies
-    y_c = np.arange(len(POLICY_ORDER))
+    y_c = np.arange(len(POLICY_ORDER), dtype=float)
     block_vals = [float(by_key[("cepheus_108q", "R1_adversarial_tamper", p)]["unauthorized_block_rate_mean"]) for p in POLICY_ORDER]
     viol_em = [float(by_key[("emerald_54q", "R4_mixed_stress", p)]["contract_violation_rate_mean"]) for p in POLICY_ORDER]
     viol_cp = [float(by_key[("cepheus_108q", "R4_mixed_stress", p)]["contract_violation_rate_mean"]) for p in POLICY_ORDER]
 
     for i in range(len(POLICY_ORDER)):
-        ax_c.plot([0.0, block_vals[i]], [i - 0.22, i - 0.22], color=BLUE, lw=1.1, alpha=0.55, zorder=2)
-        ax_c.plot([0.0, viol_em[i]], [i, i], color=VERMILION, lw=1.1, alpha=0.45, zorder=2)
-        ax_c.plot([0.0, viol_cp[i]], [i + 0.22, i + 0.22], color=DARK_PURPLE, lw=1.1, alpha=0.45, zorder=2)
+        ax_c.plot([0.0, block_vals[i]], [i - 0.27, i - 0.27], color=BLUE, lw=1.25, alpha=0.65, zorder=2)
+        ax_c.plot([0.0, viol_em[i]], [i, i], color=VERMILION, lw=1.25, alpha=0.55, zorder=2)
+        ax_c.plot([0.0, viol_cp[i]], [i + 0.27, i + 0.27], color=DARK_PURPLE, lw=1.25, alpha=0.55, zorder=2)
 
-    ax_c.scatter(block_vals, y_c - 0.22, color=BLUE, marker="o", s=30, label="R1 Unauth. Block (higher=safer)", zorder=4)
-    ax_c.scatter(viol_em, y_c, color=VERMILION, marker="s", s=26, label="R4 Violation 54q (lower=safer)", zorder=4)
-    ax_c.scatter(viol_cp, y_c + 0.22, color=DARK_PURPLE, marker="D", s=24, label="R4 Violation 108q (lower=safer)", zorder=4)
+    ax_c.scatter(block_vals, y_c - 0.27, color=BLUE, marker="o", s=26, edgecolors="#FFFFFF", linewidths=0.45, label="Tamper Block", zorder=4)
+    ax_c.scatter(viol_em, y_c, color=VERMILION, marker="s", s=22, edgecolors="#FFFFFF", linewidths=0.45, label="Viol. 54q", zorder=4)
+    ax_c.scatter(viol_cp, y_c + 0.27, color=DARK_PURPLE, marker="D", s=22, edgecolors="#FFFFFF", linewidths=0.45, label="Viol. 108q", zorder=4)
 
     ax_c.set_yticks(y_c)
-    ax_c.set_yticklabels([POLICY_SHORT[p] for p in POLICY_ORDER], fontsize=6.9)
+    ax_c.set_yticklabels([POLICY_SHORT[p] for p in POLICY_ORDER], fontsize=9.1)
     ax_c.invert_yaxis()
-    ax_c.set_xlim(-0.04, 1.09)
-    ax_c.set_ylim(len(POLICY_ORDER) - 0.30, -2.55)
-    ax_c.set_xlabel("Rate (0.0 to 1.0)")
+    ax_c.set_xlim(-0.05, 1.07)
+    ax_c.set_ylim(len(POLICY_ORDER) + 0.05, -1.85)
+    ax_c.set_xlabel("Rate (0.0 to 1.0; Block higher=safer, Viol. lower=safer)")
     ax_c.grid(axis="x", linestyle=":", alpha=0.45)
-    ax_c.legend(loc="upper center", ncol=1, frameon=True, framealpha=0.96, fontsize=5.8, handletextpad=0.35, borderpad=0.3)
+    ax_c.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.50, 1.015),
+        ncol=3,
+        frameon=True,
+        framealpha=0.96,
+        fontsize=8.8,
+        columnspacing=1.0,
+        handletextpad=0.35,
+        borderpad=0.25,
+    )
     ax_c.text(
-        0.48,
-        0.18,
+        0.50,
+        -1.15,
         "QOSys only: 1.00 block / 0.00 viol.",
-        fontsize=6.0,
+        fontsize=9.0,
         fontweight="bold",
         color=BLUE,
         ha="center",
         va="center",
-        bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=1.0),
+        bbox=dict(facecolor="#F0F7FC", edgecolor=BLUE, lw=0.75, pad=2.0),
         zorder=5,
     )
-    ax_c.set_title("(c) R1 & R4 Security and Contract Integrity", loc="left", pad=5)
+    ax_c.set_title("(c) Tamper & Mixed-Stress Contract Integrity", loc="left", fontsize=10.6, pad=24)
 
     return _save_figure_all_formats(fig, "fig2_multiregime_fidelity")
 
 
 def generate_fig3_ablations_qec_distributed() -> dict[str, str]:
-    """Figure 3: 1x3 Single-Mechanism Ablations, Real Stim+PyMatching QEC, and Non-Confounded 3-Condition G13."""
+    """Figure 3: 3x1 Single-Mechanism Ablations, Stim+PyMatching QEC, and 3-Condition Distributed (sn-jnl 5.15in)."""
     abl_rows = _read_csv_rows(EXP_DIR / "ablations.csv")
     qec_rows = _read_csv_rows(EXP_DIR / "axis3_g12_qec_deadlines.csv")
     dist_rows = _read_csv_rows(EXP_DIR / "axis4_g13_distributed_lemma4.csv")
 
-    fig, axes = plt.subplots(1, 3, figsize=(9.2, 3.65), layout="constrained")
+    fig, axes = plt.subplots(3, 1, figsize=(5.86, 6.98), layout="constrained", gridspec_kw={"height_ratios": [1.08, 1.12, 1.00], "hspace": 0.14})
 
-    # Panel (a): Single-Mechanism Ablations (A1..A4) on Emerald 54q & Cepheus 108q (log magnitude in pp)
     ax = axes[0]
     abl_order = ["A1_no_verify", "A4_no_cap_scoping", "A3_no_cal_refresh", "A2_no_buffer"]
     abl_labels = {
-        "A1_no_verify": "A1: No Verify\n(R1 Block Drop)",
-        "A4_no_cap_scoping": "A4: No Cap Scope\n(R1 Block Drop)",
-        "A3_no_cal_refresh": "A3: No Cal Refresh\n(R2 Fidelity Drop)",
-        "A2_no_buffer": "A2: No 1-Hop Buffer\n(R3 XT Increase)",
+        "A1_no_verify": "A1: No Verify\n(Tamper Drop)",
+        "A4_no_cap_scoping": "A4: No Cap Scope\n(Tamper Drop)",
+        "A3_no_cal_refresh": "A3: No Cal Refresh\n(Drift Drop)",
+        "A2_no_buffer": "A2: No 1-Hop Buf.\n(Crosstalk Inc.)",
     }
     abl_map = {(r["device"], r["ablation_variant"]): abs(float(r["delta_mean"])) * 100.0 for r in abl_rows}
-    y_a = np.arange(len(abl_order))
-    h_bar = 0.34
+    y_a = np.arange(len(abl_order), dtype=float) * 1.42
+    h_bar = 0.36
+    bar_off = 0.22
     vals_em = [abl_map[("emerald_54q", k)] for k in abl_order]
     vals_cp = [abl_map[("cepheus_108q", k)] for k in abl_order]
 
-    ax.barh(y_a - h_bar / 2.0, vals_em, height=h_bar, color=BLUE, edgecolor="#222222", lw=0.6, label="Emerald 54q", zorder=3)
-    ax.barh(y_a + h_bar / 2.0, vals_cp, height=h_bar, color=VERMILION, edgecolor="#222222", lw=0.6, label="Cepheus 108q", zorder=3)
+    ax.barh(y_a - bar_off, vals_em, height=h_bar, color=BLUE, edgecolor="#222222", lw=0.65, label="Emerald 54q", zorder=3)
+    ax.barh(y_a + bar_off, vals_cp, height=h_bar, color=VERMILION, edgecolor="#222222", lw=0.65, label="Cepheus 108q", zorder=3)
     for i in range(len(abl_order)):
-        ax.text(vals_em[i] * 1.15, i - h_bar / 2.0, f"{vals_em[i]:.2f} pp", va="center", ha="left", fontsize=5.8, color=BLUE, fontweight="bold")
-        ax.text(vals_cp[i] * 1.15, i + h_bar / 2.0, f"{vals_cp[i]:.2f} pp", va="center", ha="left", fontsize=5.8, color="#A83800", fontweight="bold")
+        ax.text(vals_em[i] * 1.15, y_a[i] - bar_off - 0.03, f"{vals_em[i]:.2f} pp", va="center", ha="left", fontsize=9.0, color=BLUE, fontweight="bold")
+        ax.text(vals_cp[i] * 1.15, y_a[i] + bar_off + 0.04, f"{vals_cp[i]:.2f} pp", va="center", ha="left", fontsize=9.0, color="#A83800", fontweight="bold")
     ax.set_xscale("log")
-    ax.set_xlim(0.15, 280.0)
+    ax.set_xlim(0.15, 290.0)
     ax.set_yticks(y_a)
-    ax.set_yticklabels([abl_labels[k] for k in abl_order], fontsize=6.5)
-    ax.invert_yaxis()
+    ax.set_yticklabels([abl_labels[k] for k in abl_order], fontsize=9.0, linespacing=0.94)
+    ax.set_ylim(y_a[-1] + 0.85, -0.72)
     ax.set_xlabel("Ablation Degradation Magnitude (pp, log)")
     ax.grid(axis="x", which="major", linestyle=":", alpha=0.45)
-    ax.legend(loc="lower right", frameon=True, framealpha=0.96, fontsize=6.0)
-    ax.set_title("(a) Single-Mechanism Ablations", loc="left", fontsize=8.2, pad=5)
+    ax.legend(loc="lower right", ncol=2, frameon=True, framealpha=0.96, fontsize=8.9, columnspacing=0.9, handlelength=1.4, borderpad=0.3)
+    ax.set_title("(a) Single-Mechanism Ablations", loc="left", fontsize=10.6, pad=4)
 
-    # Panel (b): Real Stim 1.16 + PyMatching 2.4 Surface Code (d=3,5,7) Guarded vs Unguarded Backlog
     ax = axes[1]
     d_colors = {3: SKY, 5: TEAL, 7: BLUE}
     d_markers = {3: "^", 5: "s", 7: "o"}
@@ -754,63 +993,86 @@ def generate_fig3_ablations_qec_distributed() -> dict[str, str]:
             yerr=[lo, hi],
             color=d_colors[d],
             marker=d_markers[d],
-            markersize=4.3,
-            lw=1.4,
-            capsize=2.0,
+            markersize=6.0 if d == 7 else 4.6,
+            lw=1.5,
+            capsize=2.3,
             label=f"Guarded d={d}",
             zorder=4,
         )
         if d == 7:
             py_ung = [max(float(r["unguarded_logical_error_rate"]), floor_y) for r in rows_d]
+            px_ung = [x * 1.07 if i == 0 else x for i, x in enumerate(px)]
             ax.plot(
-                px,
+                px_ung,
                 py_ung,
                 color=VERMILION,
                 marker="X",
-                markersize=4.5,
-                lw=1.25,
+                markersize=5.0,
+                lw=1.35,
                 ls="--",
                 label="Unguarded d=7 (backlog)",
                 zorder=5,
             )
 
-    # Shaded above-threshold breakdown zone
     ax.axvspan(0.009, 0.022, color="#FEF2F2", alpha=0.85, zorder=0)
-    ax.axvline(0.009, color=SLATE, linestyle="--", lw=0.95, zorder=2)
-    ax.text(0.0084, 0.0030, "p_th~0.009", fontsize=5.8, color=SLATE, ha="right", bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=0.6), zorder=5)
-    ax.text(0.0145, 0.78, "Above-Th.\n40/40 Quar.", fontsize=5.6, fontweight="bold", color="#991B1B", ha="center", va="bottom", zorder=5)
-
-    # CPU decode latency summary annotation
+    ax.axvline(0.009, color=SLATE, linestyle="--", lw=1.0, zorder=2)
     ax.text(
-        0.04,
-        0.97,
-        "Stim 1.16 + PyMatching 2.4\nCPU decode: 4.50–38.05 us\nd=7, p=0.001: 0/40960 (<2.4e-5)",
+        0.0112,
+        0.0014,
+        r"$p_{\mathrm{th}} \approx 0.009$",
+        ha="left",
+        va="center",
+        fontsize=8.9,
+        color=SLATE,
+        fontweight="bold",
+        bbox=dict(facecolor="#FFFFFF", edgecolor="#CCCCCC", pad=2.0),
+        zorder=5,
+    )
+    _simple_arrow(ax, (0.0110, 0.0014), (0.0091, 0.0014), color=SLATE, lw=0.9, head_length=4.2, head_width=2.4, zorder=5)
+    ax.text(0.0140, 1.55, "Above-Th.\n40/40 Quar.", fontsize=8.7, fontweight="bold", color="#991B1B", ha="center", va="bottom", linespacing=1.08, zorder=5)
+
+    ax.text(
+        0.022,
+        0.94,
+        "Stim 1.16 + PyMatching 2.4 | CPU: 4.50\u201338.05 \u03bcs\nd=7, p=0.001: 0/40960 (<2.4e-5)",
         transform=ax.transAxes,
         ha="left",
         va="top",
-        fontsize=5.5,
-        bbox=dict(facecolor="#FFFFFF", edgecolor="#CCCCCC", pad=1.6),
+        fontsize=8.5,
+        linespacing=1.18,
+        bbox=dict(facecolor="#FFFFFF", edgecolor="#CCCCCC", pad=2.2),
         zorder=6,
     )
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xticks([0.001, 0.003, 0.005, 0.008, 0.015])
-    ax.set_xticklabels(["0.001", "0.003", "0.005", "0.008", "0.015"], fontsize=6.4)
+    ax.set_xticklabels(["0.001", "0.003", "0.005", "0.008", "0.015"], fontsize=9.3)
     ax.xaxis.set_minor_formatter(mpl.ticker.NullFormatter())
     ax.set_xlim(0.0008, 0.020)
-    ax.set_ylim(1.5e-5, 2.3)
-    ax.set_xlabel("Circuit-Level Physical Error Rate p")
-    ax.set_ylabel("Logical Error Rate p_L (log)")
+    ax.set_ylim(7.5e-6, 28.0)
+    ax.set_xlabel(r"Circuit-Level Physical Error Rate $p$")
+    ax.set_ylabel(r"Logical Error Rate $p_L$ (log)")
     ax.grid(True, which="major", linestyle=":", alpha=0.45)
-    ax.legend(loc="lower right", frameon=True, framealpha=0.96, fontsize=5.4, borderpad=0.3)
-    ax.set_title("(b) Surface-Code Deadlines (Stim+MWPM)", loc="left", fontsize=8.0, pad=5)
+    ax.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.50, 1.015),
+        ncol=2,
+        frameon=True,
+        framealpha=0.96,
+        fontsize=8.6,
+        columnspacing=1.1,
+        handletextpad=0.4,
+        borderpad=0.28,
+        labelspacing=0.22,
+    )
+    ax.set_title("(b) Surface-Code Cycle Deadlines (Stim+MWPM)", loc="left", fontsize=10.6, pad=36)
 
-    # Panel (c): Non-Confounded 3-Condition Distributed Purification (Clean Tie vs Contention OS Gain)
     ax = axes[2]
     d_map = {(r["scenario"], float(r["p_link"]), r["method"]): r for r in dist_rows}
     groups = [
         ("clean_no_contention", 0.85, "Clean\n0.85"),
         ("clean_no_contention", 0.55, "Clean\n0.55"),
+        ("clean_no_contention", 0.20, "Clean\n0.20"),
         ("contention_and_adversarial", 0.85, "Cont.\n0.85"),
         ("contention_and_adversarial", 0.55, "Cont.\n0.55"),
         ("contention_and_adversarial", 0.20, "Cont.\n0.20"),
@@ -834,46 +1096,49 @@ def generate_fig3_ablations_qec_distributed() -> dict[str, str]:
             capsize=1.8,
             color=m_clr,
             edgecolor="#222222",
-            linewidth=0.55,
-            error_kw=dict(elinewidth=0.9, ecolor="#111111"),
+            linewidth=0.6,
+            error_kw=dict(elinewidth=0.95, ecolor="#111111"),
             label=m_lbl,
             zorder=3,
         )
 
-    ax.axvline(1.5, color="#888888", linestyle=":", lw=1.0, zorder=1)
-    ax.annotate(
-        "Exact Tie\n0.7559 == 0.7559",
-        xy=(0.125, 0.768),
-        xytext=(0.55, 0.895),
+    ax.axvline(2.5, color="#888888", linestyle=":", lw=1.1, zorder=1)
+    ax.text(
+        1.15,
+        0.97,
+        "Exact Tie: 0.7559 vs. 0.7559",
         ha="center",
-        fontsize=5.5,
+        va="center",
+        fontsize=8.5,
         fontweight="bold",
         color="#374151",
-        bbox=dict(facecolor="#FFFFFF", edgecolor="#CCCCCC", pad=1.2),
-        arrowprops=dict(arrowstyle="->", color="#555555", lw=0.8),
+        bbox=dict(facecolor="#FFFFFF", edgecolor="#CCCCCC", lw=0.8, pad=2.8),
         zorder=6,
     )
-    ax.annotate(
-        "+0.2745 OS Gain\n100% Lemma 4",
-        xy=(2.25, 0.762),
-        xytext=(3.35, 0.895),
+    _simple_arrow(ax, (0.72, 0.88), (0.20, 0.78), color="#555555", lw=0.95, head_length=4.5, head_width=2.5, zorder=6)
+
+    ax.text(
+        4.38,
+        0.97,
+        "+0.2745 OS Gain | 100% Block",
         ha="center",
-        fontsize=5.5,
+        va="center",
+        fontsize=8.5,
         fontweight="bold",
         color=BLUE,
-        bbox=dict(facecolor="#F0F7FC", edgecolor=BLUE, lw=0.7, pad=1.3),
-        arrowprops=dict(arrowstyle="->", color=BLUE, lw=0.9),
+        bbox=dict(facecolor="#F0F7FC", edgecolor=BLUE, lw=0.85, pad=2.8),
         zorder=6,
     )
+    _simple_arrow(ax, (3.85, 0.88), (3.28, 0.78), color=BLUE, lw=1.0, head_length=4.5, head_width=2.5, zorder=6)
 
     ax.set_xticks(x_g)
-    ax.set_xticklabels([g[2] for g in groups], fontsize=6.4)
-    ax.set_xlabel("Regime (Clean vs. Contention+Adv.) & p_link")
-    ax.set_ylabel("Distributed Fidelity (N = 40)")
-    ax.set_ylim(0.0, 1.15)
+    ax.set_xticklabels([g[2] for g in groups], fontsize=9.2)
+    ax.set_xlabel(r"Regime (Clean vs. Contention+Adv.) & Link $p_{\mathrm{link}}$")
+    ax.set_ylabel("Dist. Fidelity (N=40)")
+    ax.set_ylim(0.0, 1.44)
     ax.grid(axis="y", linestyle=":", alpha=0.45)
-    ax.legend(loc="upper center", ncol=3, frameon=True, framealpha=0.96, fontsize=5.3, columnspacing=0.6, handletextpad=0.3, borderpad=0.25)
-    ax.set_title("(c) Distributed Purification (3-Cond.)", loc="left", fontsize=8.0, pad=5)
+    ax.legend(loc="upper center", ncol=3, frameon=True, framealpha=0.96, fontsize=8.9, columnspacing=0.9, handletextpad=0.35, borderpad=0.28)
+    ax.set_title("(c) Distributed Purification (Non-Confounded 3-Condition)", loc="left", fontsize=10.6, pad=4)
 
     return _save_figure_all_formats(fig, "fig3_ablations_qec_distributed")
 
@@ -994,128 +1259,140 @@ def generate_fig4_qemu_overhead_and_apps(*, from_frozen_apps_csv: bool = False) 
     mono_row = next(r for r in axis5_rows if r["component"] == "B3_monolithic_python")
     g9b_map = {r["job_name"]: r for r in g9b_rows}
 
-    fig, axes = plt.subplots(1, 3, figsize=(9.4, 3.85), layout="constrained")
+    fig, axes = plt.subplots(3, 1, figsize=(5.86, 7.06), layout="constrained", gridspec_kw={"height_ratios": [1.08, 1.16, 1.00], "hspace": 0.14})
 
-    # Panel (a): Native QEMU Blocking-IPC Speedup (Before Spin-Poll vs After Blocking-IPC, log ms)
     ax = axes[0]
     metrics_a = [
-        ("warm_steady_state_rpc_ns", "Warm RPC\n(mean)", "mean", "148.1x"),
-        ("cancel_win_rpc_ns", "Cancel-Win\n(mean)", "mean", "48.9x"),
-        ("qhal_driver_roundtrip", "QHAL RT\n(median)", "median", "17.9x"),
-        ("app_qexecd_ipc_roundtrip", "Cold E2E\n(median)", "median", "11.2x"),
+        ("warm_steady_state_rpc_ns", "Warm RPC (mean)", "mean", "148.1x"),
+        ("cancel_win_rpc_ns", "Cancel-Win (mean)", "mean", "48.9x"),
+        ("qhal_driver_roundtrip", "QHAL RT (median)", "median", "17.9x"),
+        ("app_qexecd_ipc_roundtrip", "Cold E2E (median)", "median", "11.2x"),
     ]
-    y_a = np.arange(len(metrics_a))
-    h_b = 0.34
+    y_a = np.arange(len(metrics_a), dtype=float) * 1.38
+    h_b = 0.36
+    bar_off_a = 0.23
     before_ms = [float(ipc_map[m][f"before_{stat}"]) / 1e6 for m, _, stat, _ in metrics_a]
     after_ms = [float(ipc_map[m][f"after_{stat}"]) / 1e6 for m, _, stat, _ in metrics_a]
 
-    ax.barh(y_a - h_b / 2.0, before_ms, height=h_b, color=VERMILION, alpha=0.88, edgecolor="#222222", lw=0.6, label="Before (Spin-Poll)", zorder=3)
-    ax.barh(y_a + h_b / 2.0, after_ms, height=h_b, color=BLUE, alpha=0.92, edgecolor="#222222", lw=0.6, label="After (Blocking IPC)", zorder=3)
+    ax.barh(y_a - bar_off_a, before_ms, height=h_b, color=VERMILION, alpha=0.88, edgecolor="#222222", lw=0.65, label="Before (Spin-Poll)", zorder=3)
+    ax.barh(y_a + bar_off_a, after_ms, height=h_b, color=BLUE, alpha=0.92, edgecolor="#222222", lw=0.65, label="After (Blocking IPC)", zorder=3)
 
     mono_ms = float(mono_row["median_ns"]) / 1e6
     wake_ms = float(ipc_map["one_way_send_to_qexecd_wake_ns"]["after_median"]) / 1e6
-    ax.axvline(mono_ms, color=SLATE, linestyle=":", lw=1.0, zorder=2)
-    ax.text(mono_ms * 1.18, -0.58, f"Mono {mono_ms*1000:.0f} us", fontsize=5.4, color=SLATE, ha="left", va="center")
+    ax.axvline(mono_ms, color=SLATE, linestyle=":", lw=1.05, zorder=2)
+    ax.text(mono_ms * 1.22, -0.78, f"Monolithic {mono_ms*1000:.0f} \u03bcs", fontsize=8.6, color=SLATE, ha="left", va="center")
 
     for i, (_, _, _, sp) in enumerate(metrics_a):
-        ax.text(before_ms[i] * 1.15, i - h_b / 2.0, f"{before_ms[i]:.1f} ms", va="center", ha="left", fontsize=5.6, color="#A83800")
+        ax.text(before_ms[i] * 1.16, y_a[i] - bar_off_a, f"{before_ms[i]:.1f} ms", va="center", ha="left", fontsize=8.9, color="#A83800")
         ax.text(
-            after_ms[i] * 1.15,
-            i + h_b / 2.0,
+            after_ms[i] * 1.18,
+            y_a[i] + bar_off_a + 0.03,
             f"{after_ms[i]:.2f} ms ({sp})",
             va="center",
             ha="left",
-            fontsize=5.6,
+            fontsize=8.9,
             fontweight="bold",
             color=BLUE,
         )
 
     ax.set_xscale("log")
-    ax.set_xlim(0.03, 2200.0)
+    ax.set_xlim(0.03, 2800.0)
     ax.set_yticks(y_a)
-    ax.set_yticklabels([lbl for _, lbl, _, _ in metrics_a], fontsize=6.6)
+    ax.set_yticklabels([lbl for _, lbl, _, _ in metrics_a], fontsize=9.1)
     ax.invert_yaxis()
-    ax.set_ylim(4.15, -1.15)
+    ax.set_ylim(6.22, -1.18)
     ax.set_xlabel("Latency (ms, log scale; 100 MHz HPET)")
     ax.grid(axis="x", which="major", linestyle=":", alpha=0.45)
-    ax.legend(loc="upper right", ncol=2, frameon=True, framealpha=0.96, fontsize=5.3, columnspacing=0.6, handletextpad=0.3, borderpad=0.25)
+    ax.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.50, 1.015),
+        ncol=2,
+        frameon=True,
+        framealpha=0.96,
+        fontsize=8.8,
+        columnspacing=1.0,
+        handletextpad=0.35,
+        borderpad=0.25,
+    )
     ax.text(
         0.50,
-        0.02,
-        f"1-way wake: {wake_ms*1000:.1f} us | Syscalls: 16,608 -> 33 (503x)",
+        0.06,
+        f"1-way wake: {wake_ms*1000:.1f} \u03bcs | Syscalls: 16,608 \u2192 33 (503x)",
         transform=ax.transAxes,
         ha="center",
         va="bottom",
-        fontsize=5.4,
-        bbox=dict(facecolor="#FFFFFF", edgecolor="#CCCCCC", pad=1.4),
+        fontsize=8.7,
+        bbox=dict(facecolor="#FFFFFF", edgecolor="#CCCCCC", pad=2.2),
         zorder=6,
     )
-    ax.set_title("(a) Native QEMU Blocking-IPC Speedup", loc="left", fontsize=8.1, pad=5)
+    ax.set_title("(a) Native QEMU Blocking-IPC Speedup", loc="left", fontsize=10.6, pad=24)
 
-    # Panel (b): Real Physical QPU Verification (Rigetti Cepheus-1-108Q + IonQ Forte 36Q, 95% Wilson CIs)
     ax = axes[1]
     hw_items = [
-        ("QOSys-G9b-Rigetti-01-BestBell", "Cepheus Cal.\n(q104, q105)", BLUE),
-        ("QOSys-G9b-Rigetti-02-DegradedBell", "Cepheus Naive\n(q1, q2)", VERMILION),
-        ("QOSys-G9b-Rigetti-04-MTIsolated", "Cepheus MT Iso.\n(Vic. A q104,105)", TEAL),
-        ("QOSys-G9b-Rigetti-03-MTAdjacent", "Cepheus MT Adj.\n(Vic. A q104,105)", ORANGE),
-        ("QOSys-G9b-IonQ-01-PortableGHZ4", "IonQ Forte 36Q\n(GHZ-4)", DARK_PURPLE),
-        ("QOSys-G9b-Rigetti-05-BestGHZ4", "Cepheus 108Q\n(GHZ-4)", SKY),
+        ("QOSys-G9b-Rigetti-01-BestBell", "Cepheus Cal. (q104,105)", BLUE),
+        ("QOSys-G9b-Rigetti-02-DegradedBell", "Cepheus Naive (q1,q2)", VERMILION),
+        ("QOSys-G9b-Rigetti-04-MTIsolated", "Cepheus Isol. (Vic. A)", TEAL),
+        ("QOSys-G9b-Rigetti-03-MTAdjacent", "Cepheus Adj. (Vic. A)", ORANGE),
+        ("QOSys-G9b-IonQ-01-PortableGHZ4", "IonQ Forte Ent. (GHZ-4)", DARK_PURPLE),
+        ("QOSys-G9b-Rigetti-05-BestGHZ4", "Cepheus 108Q (GHZ-4)", SKY),
     ]
-    y_hw = np.array([0.0, 0.85, 2.05, 2.90, 4.10, 4.95])
+    y_hw = np.array([0.0, 0.88, 2.20, 3.08, 4.40, 5.28])
     vals_hw = [float(g9b_map[k]["primary_metric_value"]) for k, _, _ in hw_items]
     lo_hw = [vals_hw[i] - float(g9b_map[k]["ci95_low"]) for i, (k, _, _) in enumerate(hw_items)]
     hi_hw = [float(g9b_map[k]["ci95_high"]) - vals_hw[i] for i, (k, _, _) in enumerate(hw_items)]
     clrs_hw = [c for _, _, c in hw_items]
 
-    ax.barh(y_hw, vals_hw, height=0.62, color=clrs_hw, alpha=0.90, edgecolor="#222222", lw=0.6, zorder=3)
-    ax.errorbar(vals_hw, y_hw, xerr=[lo_hw, hi_hw], fmt="none", ecolor="#111111", elinewidth=1.1, capsize=2.4, zorder=4)
+    ax.barh(y_hw, vals_hw, height=0.62, color=clrs_hw, alpha=0.90, edgecolor="#222222", lw=0.65, zorder=3)
+    ax.errorbar(vals_hw, y_hw, xerr=[lo_hw, hi_hw], fmt="none", ecolor="#111111", elinewidth=1.2, capsize=2.6, zorder=4)
     for yv, val, hi in zip(y_hw, vals_hw, hi_hw):
-        ax.text(val + hi + 0.018, yv, f"{val:.3f}", va="center", ha="left", fontsize=5.8, fontweight="bold", color="#222222")
+        ax.text(val + hi + 0.02, yv, f"{val:.3f}", va="center", ha="left", fontsize=9.0, fontweight="bold", color="#222222")
 
-    # Pairwise hypothesis comparison callouts
     ht = g9b_analysis["hypothesis_tests"]
     pair_notes = [
-        (0.425, f"+{ht['rigetti_cal_aware_vs_naive_bell']['delta']*100:.1f} pp\np={ht['rigetti_cal_aware_vs_naive_bell']['fisher_exact_p']:.1e}"),
-        (2.475, f"+{ht['rigetti_mt_isolated_vs_adjacent_tenant_a']['delta']*100:.1f} pp\np={ht['rigetti_mt_isolated_vs_adjacent_tenant_a']['fisher_exact_p']:.1e}"),
-        (4.525, f"+{ht['ionq_vs_rigetti_portable_ghz4']['delta']*100:.1f} pp\np={ht['ionq_vs_rigetti_portable_ghz4']['fisher_exact_p']:.1e}"),
+        (0.0, 0.88, f"+{ht['rigetti_cal_aware_vs_naive_bell']['delta']*100:.1f} pp\n(p={ht['rigetti_cal_aware_vs_naive_bell']['fisher_exact_p']:.1e})"),
+        (2.20, 3.08, f"+{ht['rigetti_mt_isolated_vs_adjacent_tenant_a']['delta']*100:.1f} pp\n(p={ht['rigetti_mt_isolated_vs_adjacent_tenant_a']['fisher_exact_p']:.1e})"),
+        (4.40, 5.28, f"+{ht['ionq_vs_rigetti_portable_ghz4']['delta']*100:.1f} pp\n(p={ht['ionq_vs_rigetti_portable_ghz4']['fisher_exact_p']:.1e})"),
     ]
-    for y_mid, txt in pair_notes:
+    for y_top_p, y_bot_p, txt in pair_notes:
+        y_mid = 0.5 * (y_top_p + y_bot_p)
+        ax.plot([1.155, 1.185, 1.185, 1.155], [y_top_p, y_top_p, y_bot_p, y_bot_p], color="#475569", lw=0.95, zorder=4)
+        ax.plot([1.185, 1.215], [y_mid, y_mid], color="#475569", lw=0.95, zorder=4)
         ax.text(
-            0.03,
+            1.23,
             y_mid,
             txt,
             ha="left",
             va="center",
-            fontsize=5.3,
+            fontsize=8.5,
             fontweight="bold",
             color="#FFFFFF",
-            bbox=dict(facecolor="#1F2937", alpha=0.84, edgecolor="none", pad=1.3),
+            linespacing=1.10,
+            bbox=dict(facecolor="#1F2937", alpha=0.92, edgecolor="none", pad=2.0),
             zorder=5,
         )
 
     ax.set_yticks(y_hw)
-    ax.set_yticklabels([lbl for _, lbl, _ in hw_items], fontsize=6.0)
+    ax.set_yticklabels([lbl for _, lbl, _ in hw_items], fontsize=9.0)
     ax.invert_yaxis()
-    ax.set_xlim(0.0, 1.18)
-    ax.set_ylim(5.95, -0.55)
+    ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax.set_xlim(0.0, 1.56)
+    ax.set_ylim(6.92, -0.62)
     ax.set_xlabel("Measured State Parity (95% Wilson CI)")
     ax.grid(axis="x", linestyle=":", alpha=0.45)
     ax.text(
         0.50,
-        0.02,
-        "PORTAL_WEB_BRIDGED | 5,100 shots | Emerald 54Q: 5 queued",
+        0.045,
+        "Portal-bridged | 5,100 shots | Emerald 54Q: 5 queued",
         transform=ax.transAxes,
         ha="center",
         va="bottom",
-        fontsize=5.2,
+        fontsize=8.7,
         color="#4B5563",
-        bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=0.8),
+        bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=1.0),
         zorder=6,
     )
-    ax.set_title("(b) Real Physical QPU Validation", loc="left", fontsize=8.1, pad=5)
+    ax.set_title("(b) Real Physical QPU Validation", loc="left", fontsize=10.6, pad=4)
 
-    # Panel (c): QOS Studio Zero-Bypass Reference Apps (Apps 01, 02, 03)
     ax = axes[2]
     by_id = {r["app_id"]: r for r in app_rows}
     qaoa_nom = by_id["app01.qaoa_maxcut_nominal"]
@@ -1139,40 +1416,40 @@ def generate_fig4_qemu_overhead_and_apps(*, from_frozen_apps_csv: bool = False) 
     vqe_bar_hi = max(vqe_lo, vqe_hi)
 
     cats = [
-        "App 01: QAOA\n(Nominal)",
-        "App 01: QAOA\n(Drift=0.50)",
-        "App 02: QML\n(Apache-2.0)",
-        "App 03: VQE H2\n(Exec v1)",
+        "QAOA MaxCut (Nom.)",
+        "QAOA MaxCut (Drift 0.5)",
+        "Hybrid QML (Fallback)",
+        r"VQE H$_2$ (Parametric)",
     ]
     vals = [qaoa_pct, 0.0, qml_pct, vqe_pct]
     clrs = [BLUE, VERMILION, DARK_PURPLE, TEAL]
-    y_c = np.arange(len(cats))
-    ax.barh(y_c, vals, height=0.48, color=clrs, alpha=0.88, edgecolor="#222222", lw=0.65, zorder=3)
+    y_c = np.arange(len(cats), dtype=float) * 1.28
+    ax.barh(y_c, vals, height=0.40, color=clrs, alpha=0.88, edgecolor="#222222", lw=0.65, zorder=3)
     ax.errorbar(
         [qaoa_pct, vqe_pct],
-        [0, 3],
+        [y_c[0], y_c[3]],
         xerr=[[qaoa_pct - qaoa_lo, vqe_pct - vqe_bar_lo], [qaoa_hi - qaoa_pct, vqe_bar_hi - vqe_pct]],
         fmt="none",
         ecolor="#000000",
-        elinewidth=1.2,
+        elinewidth=1.25,
         capsize=2.8,
         zorder=4,
     )
-    ax.axvline(100.0, color="#333333", linestyle="--", lw=0.95, zorder=2)
+    ax.axvline(100.0, color="#333333", linestyle="--", lw=1.0, zorder=2)
 
-    ax.text(3.0, 0.39, f"Cut {float(qaoa_nom['measured_value']):.3f}/4.000 (CI [{float(qaoa_nom['ci95_low']):.2f}, {float(qaoa_nom['ci95_high']):.2f}])", fontsize=5.4, color="#004C78", bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=0.7), zorder=5)
-    ax.text(3.0, 1.00, f"{qaoa_rej['status']} (STALE_MANIFEST, 0 shots)", fontsize=5.6, fontweight="bold", color="#B33B00", bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=0.7), zorder=5)
-    ax.text(3.0, 2.39, f"Acc {float(qml_row['measured_value']):.3f} ({qml_circuits} circuits, BLQ slot)", fontsize=5.4, color=DARK_PURPLE, bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=0.7), zorder=5)
-    ax.text(3.0, 3.39, f"E={vqe_meas:.4f} vs {vqe_exact:.4f} Ha", fontsize=5.4, color="#00664B", bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=0.7), zorder=5)
+    ax.text(2.5, y_c[0] + 0.35, f"Cut {float(qaoa_nom['measured_value']):.3f}/4.000 (CI [{float(qaoa_nom['ci95_low']):.2f}, {float(qaoa_nom['ci95_high']):.2f}])", va="top", fontsize=8.7, color="#004C78", bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=0.35), zorder=5)
+    ax.text(2.5, y_c[1], "Rejected (Stale Manifest, 0 shots)", va="center", fontsize=9.0, fontweight="bold", color="#B33B00", bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=0.4), zorder=5)
+    ax.text(2.5, y_c[2] + 0.35, f"Acc. {float(qml_row['measured_value']):.3f} ({qml_circuits} circuits, bilinear plugin slot)", va="top", fontsize=8.7, color=DARK_PURPLE, bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=0.35), zorder=5)
+    ax.text(2.5, y_c[3] + 0.35, f"E={vqe_meas:.4f} vs {vqe_exact:.4f} Ha", va="top", fontsize=8.7, color="#00664B", bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=0.35), zorder=5)
 
     ax.set_yticks(y_c)
-    ax.set_yticklabels(cats, fontsize=6.3)
+    ax.set_yticklabels(cats, fontsize=9.0)
     ax.invert_yaxis()
     ax.set_xlim(0.0, 118.0)
-    ax.set_ylim(3.70, -0.45)
+    ax.set_ylim(y_c[-1] + 0.96, -0.52)
     ax.set_xlabel("Exact Reference Agreement / Accuracy (%)")
     ax.grid(axis="x", linestyle=":", alpha=0.45)
-    ax.set_title("(c) QOS Studio Zero-Bypass Apps", loc="left", fontsize=8.1, pad=5)
+    ax.set_title("(c) QOS Studio Zero-Bypass Apps", loc="left", fontsize=10.6, pad=4)
 
     return _save_figure_all_formats(fig, "fig4_qemu_overhead_and_apps"), app_rows
 
@@ -1271,7 +1548,7 @@ def write_provenance(fig_hashes: dict[str, dict[str, str]]) -> None:
         {
             "id": "tab_prior_art_boundary",
             "type": "table",
-            "filename": "paper/main.tex",
+            "filename": "paper/main_submit.tex",
             "latex_label": "tab:prior_art",
             "scientific_question": "How does QOSys compare structurally against closest primary quantum OS, middleware, and capability OS systems?",
             "claim_ids": ["C1", "C2"],
@@ -1289,7 +1566,7 @@ def write_provenance(fig_hashes: dict[str, dict[str, str]]) -> None:
         {
             "id": "tab_baselines_r1_r4",
             "type": "table",
-            "filename": "paper/main.tex",
+            "filename": "paper/main_submit.tex",
             "latex_label": "tab:multiregime_results",
             "scientific_question": "What are the exact paired metrics across R1-R4 on IQM Emerald 54q and Rigetti Cepheus 108q including fair TTL challengers?",
             "claim_ids": ["C2", "C3"],
@@ -1307,7 +1584,7 @@ def write_provenance(fig_hashes: dict[str, dict[str, str]]) -> None:
         {
             "id": "tab_ablations_qec_dist",
             "type": "table",
-            "filename": "paper/main.tex",
+            "filename": "paper/main_submit.tex",
             "latex_label": "tab:ablations_qec_dist",
             "scientific_question": "What exact metrics characterize single-mechanism ablations, Stim+PyMatching QEC deadlines, and 3-condition distributed purification?",
             "claim_ids": ["C1", "C5"],
@@ -1326,7 +1603,7 @@ def write_provenance(fig_hashes: dict[str, dict[str, str]]) -> None:
         {
             "id": "tab_qemu_overhead",
             "type": "table",
-            "filename": "paper/main.tex",
+            "filename": "paper/main_submit.tex",
             "latex_label": "tab:qemu_overhead",
             "scientific_question": "What are the exact nanosecond HPET before/after blocking-IPC latencies and monolithic Python comparisons?",
             "claim_ids": ["C4"],
@@ -1345,7 +1622,7 @@ def write_provenance(fig_hashes: dict[str, dict[str, str]]) -> None:
         {
             "id": "tab_physical_qpu",
             "type": "table",
-            "filename": "paper/main.tex",
+            "filename": "paper/main_submit.tex",
             "latex_label": "tab:physical_qpu",
             "scientific_question": "What are the exact counts, state parities, 95% Wilson CIs, and Fisher exact p-values across completed physical QPU executions?",
             "claim_ids": ["C7"],
