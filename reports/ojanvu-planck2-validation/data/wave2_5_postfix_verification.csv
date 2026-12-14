@@ -1,0 +1,9 @@
+probe,provider_job_id,shot_delta,wall_ms,metric,verdict
+P1_ising_sign,oj_job_38d5499cae27450a,20,448.0,E=-7; conv=H(s) = -s^T J s - h^T s (ferromagnetic minimization),CONFIRMED_FIXED_EXPLICIT_FERROMAGNETIC_CONVENTION
+P2_ising_upper,oj_job_7934554258254330,30,490.0,-16.7,SUBPROBE
+P2_ising_symmetric,oj_job_fd544651267e46dc,30,490.0,-16.7,SUBPROBE
+P2_ising_symmetric_verdict,oj_job_7934554258254330|oj_job_fd544651267e46dc,60,0,diff=0.0,CONFIRMED_FIXED_SYMMETRIC_J
+P3_qubo_hybrid_billing,oj_job_318f5fdbc7fc4aa5,10,2132.43,mult=1.00x,CONFIRMED_FIXED_1X_BILLING
+P4_linear_cond100,oj_job_8c8a97e9b325489f,100,914.4,"res=2.310e-02,xerr=4.286e-01",STILL_QUANTIZED_OR_DEGRADED
+P5_cut_k6_nonclifford,oj_job_f5ac076ae403463e,64,4114.88,"mode=NATIVE_BLOCH_FALLBACK,tvd=0.2931",NON_NULL
+P5_bell_2q_clifford,oj_job_399d9848543a44c6,32,2838.76,"mode=NATIVE_CLIFFORD_MBQC,tvd=0.0625",NON_NULL
