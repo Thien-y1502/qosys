@@ -29,6 +29,17 @@
    - **IonQ Forte Enterprise 1 (100 shots):** Portable 4-qubit GHZ (`0.9700`) vs. Rigetti (`0.7760`) → **+19.4 pp** (`p = 1.95e-7`) without application rewrite.
    - **Transparent Queue Boundary:** Five submitted **IQM Emerald 54Q** jobs remain transparently logged as `QUEUED_PENDING_WINDOW` (zero simulated/extrapolated counts), and physical FPGA open-controller HIL remains explicitly bounded as Tier-2 hardware.
 
+## Quick CPU Start (scikit-learn / NumPy / SciPy — No PyTorch Required)
+
+To verify all frozen QEMU IPC benchmarks, 4,160 hardware-anchored multi-tenant/drift episodes, 5,100 physical QPU shots, paired bootstrap 95% CIs, and `scikit-learn` standardized Ridge episode diagnostics in seconds on any standard CPU machine (without installing PyTorch, QEMU, or a Rust toolchain):
+
+```bash
+pip install -r requirements_cpu.txt
+python run_sklearn_repro.py
+```
+
+This writes verified JSON summaries and diagnostic vector/raster plots to `outputs_cpu/` while leaving all Rust `no_std` microkernel sources (`kernel/`, `userland/`) and frozen evidence archives intact.
+
 ## Quickstart & 1-Command Artifact Verification
 
 ```bash

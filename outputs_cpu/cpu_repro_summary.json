@@ -1,0 +1,51 @@
+{
+  "repo": "13_A_microkernel_operating_system (QOSys)",
+  "elapsed_seconds": 1.773,
+  "episodes_verified": 4160,
+  "max_episode_vs_summary_parity_error": 0.0,
+  "qemu_warm_rpc_speedup_x": 148.113,
+  "qemu_qdriver_alt_syscall_reduction_x": 2453.82,
+  "cepheus_drift_qosys_minus_b1": {
+    "mean_diff": 0.1604573563894223,
+    "ci95_lo": 0.11023305226406421,
+    "ci95_hi": 0.21434722844128262,
+    "n_pairs": 40
+  },
+  "cepheus_drift_qosys_minus_b5": {
+    "mean_diff": 0.15378824829575888,
+    "ci95_lo": 0.11482808399643618,
+    "ci95_hi": 0.19101715035249914,
+    "n_pairs": 40
+  },
+  "cepheus_drift_qosys_minus_b5ttl": {
+    "mean_diff": -0.0002278645793621581,
+    "ci95_lo": -0.0006835937380864742,
+    "ci95_hi": 0.0,
+    "n_pairs": 40
+  },
+  "cepheus_tamper_qosys_block_rate": 1.0,
+  "cepheus_tamper_qosys_contract_violation_rate": 0.0,
+  "sklearn_ridge_cv_r2": 0.71526,
+  "sklearn_ridge_cv_mae": 0.05347,
+  "sklearn_ridge_standardized_coefs": {
+    "crosstalk_fidelity_drop": -0.07658,
+    "stale_cal_violation_rate": -0.0341,
+    "unbuffered_lease_violation_rate": 0.01369,
+    "unverified_tamper_violation_rate": 0.02007,
+    "batch_utilization": 0.01054,
+    "chip_qubit_utilization": -0.01074,
+    "is_cepheus_108q": -0.0926
+  },
+  "physical_qpu_total_shots": 5100,
+  "physical_qpu_fisher_p_values": {
+    "rigetti_cal_aware_vs_naive_bell": 1.6067411998675394e-59,
+    "rigetti_mt_isolated_vs_adjacent": 1.0305171022283564e-06,
+    "ionq_vs_rigetti_ghz4": 1.9461207368132566e-07
+  },
+  "generated_files": [
+    "outputs_cpu\\qosys_ipc_and_drift_diagnostics.png",
+    "outputs_cpu\\qosys_ipc_and_drift_diagnostics.pdf",
+    "outputs_cpu\\qosys_physical_qpu_and_cv.png",
+    "outputs_cpu\\qosys_physical_qpu_and_cv.pdf"
+  ]
+}

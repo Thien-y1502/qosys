@@ -1,0 +1,641 @@
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs,array,multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\graphicspath{{./}}
+
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\theoremstyle{thmstylethree}
+\newtheorem{definition}{Definition}
+
+\raggedbottom
+
+\begin{document}
+
+\title[Capability-Enforced Hybrid Quantum OS]{Capability-Enforced, Trust-Verified Execution Contracts for Hybrid Quantum Operating Systems}
+
+\author[1]{\fnm{Bui Phi} \sur{Hung}}\email{n23dcat028@student.ptithcm.edu.vn}
+\author*[1]{\fnm{Nguyen Minh} \sur{Tuan}}\email{minhtuan@ptit.edu.vn}
+
+\affil*[1]{\orgdiv{Quantum Intelligence Algorithms Laboratory, Department of Information Security, Faculty of Information Technology}, \orgname{Posts and Telecommunications Institute of Technology}, \orgaddress{\city{Ho Chi Minh City}, \postcode{70000}, \country{Viet Nam}}}
+
+\abstract{Hybrid classical-quantum operating systems often decouple kernel privilege boundaries from quantum hardware abstractions. This gap exposes multi-tenant workloads to calibration drift, inter-tenant crosstalk, partial-fault leakage, driver report forgery, and transitive authority escalation across entangled registers. QOSys enforces an end-to-end, capability-enforced, trust-verified execution contract across native kernel emulation, hardware-anchored simulation, fault-tolerant decoding, distributed entanglement, and physical quantum processors. Three formal theorems and six executable counterexamples establish support-scoped non-escalation under entanglement, calibration-freshness and cryptographic receipt soundness, and zero-partial-leakage containment. Replacing spin-polling with kernel wait-queue blocking inter-process communication under x86-64 QEMU emulation delivers a 148.11-fold mean speedup on warm service round-trips (74.97 to 0.506~ms). The same kernel achieves a 149.5~$\mu$s median one-way wake latency and a 503-fold to 2454-fold driver system-call reduction. Multi-regime evaluation uses forty paired episodes per regime anchored on 54-qubit IQM Emerald and 108-qubit Rigetti Cepheus-1-108Q snapshots. On Cepheus, QOSys recovers 15.38 percentage points of drift fidelity over stale multiprogramming while confirming drift parity with time-to-live challengers. Results also expose a 54-qubit to 108-qubit buffer-capacity transition (0.50 to 1.00 utilization at zero crosstalk drop) and stand alone at 1.00 unauthorized blocking with zero contract violations. Circuit-level rotated surface-code decoding validates fail-closed cycle-deadline quarantine across 4.50 to 38.05~$\mu$s host latencies, while non-confounded distributed evaluation isolates a +0.2745 operating-system gain under contention. Finally, 5,100 portal-bridged physical shots across Cepheus and IonQ Forte Enterprise confirm +28.6 percentage points of calibration-aware gain ($p = 1.61 \times 10^{-59}$) and +7.8 percentage points of victim-qubit isolation ($p = 1.03 \times 10^{-6}$). Queued Emerald jobs, automated SDK attestation, and physical FPGA hardware-in-the-loop remain open operational boundaries.}
+
+\keywords{quantum operating system, microkernel, capability security, quantum error correction, calibration drift, multi-tenant QPU}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Quantum computing platforms have evolved from isolated laboratory pulse generators into shared multi-tenant accelerators integrated with classical high-performance computing stacks~\cite{delledonne2025qnodeos,giortamis2025qos,tao2025hyperq,khan2023slr}.
+In modern hybrid deployments, a single workflow coordinates classical control loops, unprivileged user applications, calibration telemetry services, untrusted device drivers, and real-time quantum error correction decoders~\cite{battistel2023decoding,nishio2025ftqc,burgholzer2026mqss}.
+Recent quantum operating systems and middleware stacks have advanced network-node execution~\cite{delledonne2025qnodeos}, fidelity-aware spatial multiprogramming~\cite{giortamis2025qos,niu2023qumc}, and buffer-isolated quantum virtual machines~\cite{tao2025hyperq}.
+Yet classical kernel privilege rings and quantum execution semantics remain loosely coupled across prevailing designs.
+
+A concrete technical obstruction emerges whenever untrusted hardware drivers, stale calibration snapshots, or entangled qubit references cross privilege boundaries without unified invariant enforcement.
+When a hardware driver resides inside the trusted computing base or returns unverified shot histograms, a faulty or compromised backend can forge physical execution flags. Such a driver can also leak truncated counts from failed runs or apply expired pulse calibrations.
+Likewise, suppose a scheduler propagates authority transitively over an entanglement graph or omits monotonic generation increments on ownership transfer. A local channel on one node can then compromise marginal invariance on a peer tenant's register.
+Hardware security investigations further establish that co-located superconducting workloads expose crosstalk-mediated side channels and active remote fault-injection vectors~\cite{tan2026qubithammer,choudhury2025crosstalk}.
+
+Addressing this obstruction motivates a central architectural question. How can a capability-enforced microkernel with blocking inter-process communication and a Zero-Trust quantum hardware abstraction boundary enforce end-to-end execution-contract soundness across simulation, circuit-level quantum error correction decoding, distributed entanglement, and real physical quantum processor workloads? At the same time, native kernel overhead and throughput trade-offs must be quantified against fair matched-budget schedulers.
+
+The core technical object introduced to answer this question is the Capability-Enforced, Trust-Verified Execution Contract Architecture implemented in QOSys and exposed to developers through QOS Studio under a strict Zero-Bypass invariant.
+Rather than relying on implicit middleware trust, QOSys combines hardware address-space isolation, wait-queue blocking capability channels, generation-pinned quantum leases, Zero-Trust driver report validation, and fail-closed admission quarantine around one monotonic contract tuple.
+Five scoped, evidence-backed contributions summarize the architecture and evaluation.
+First, QOSys establishes a formal execution-contract model mapping seven global state components one-to-one onto microkernel and executive code, backed by three invariants (Theorems~\ref{thm:lemma4}--\ref{thm:blast}) and six assumption-dropping counterexamples.
+Second, a freestanding x86-64 UEFI microkernel and unprivileged userland pipeline implement wait-queue blocking inter-process communication, yielding a 148.11-fold warm service speedup and a 503-fold to 2454-fold driver system-call collapse. The same kernel stack supports zero-rewrite driver substitution, hardware-timer telemetry, static and parametric execution contracts, emulated open-controller timing domains, and Ed25519 receipt gating.
+Third, a controlled forty-episode benchmark suite is anchored on live 54-qubit IQM Emerald and 108-qubit Rigetti Cepheus-1-108Q calibration snapshots. Evaluation compares QOSys against eight baselines (including fair one-line time-to-live challengers) alongside four single-mechanism ablations, circuit-level Stim and PyMatching surface-code cycle-deadline tests, and non-confounded three-condition distributed purification.
+Fourth, physical quantum hardware verification totals 5,100 real shots across Rigetti Cepheus-1-108Q and IonQ Forte Enterprise 1. Runs validate calibration-aware leases (+28.6 percentage points), buffer-isolated multi-tenant execution on identical victim qubits (+7.8 percentage points), and cross-architecture four-qubit GHZ portability. Transport and queue boundaries are reported explicitly throughout.
+Fifth, the Zero-Bypass QOS Studio developer platform unifies software development kits, hybrid routing, a REST gateway, and execution-record auditing. Three reproducible end-to-end applications run over this platform: QAOA MaxCut, hybrid quantum machine learning with an optional external bilinear plugin slot, and multi-basis variational quantum eigensolver simulation for molecular hydrogen.
+
+Evidence classes remain strictly separate throughout this article. Native QEMU kernel emulation, hardware-anchored noise-model simulation, circuit-level stabilizer decoding, remote protocol emulation, and portal-bridged physical quantum processor executions are never mixed. Direct automated SDK physical attestation, five queued IQM Emerald hardware jobs, and physical FPGA open-controller hardware-in-the-loop remain open operational boundaries.
+
+\section{Related Work and Novelty Boundary}\label{sec:related}
+
+Prior art across quantum operating systems, cloud and HPC orchestrators, open pulse controllers, fault-tolerant decoders, crosstalk security, and capability-based microkernels spans five axes.
+Structural differences across closest primary systems are summarized in Table~\ref{tab:prior_art} prior to axis-by-axis analysis.
+
+\begin{table}[ht!]
+\caption{Structural comparison of QOSys against closest primary quantum operating systems, orchestrators, and capability microkernels across documented search boundaries.}
+\label{tab:prior_art}
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.10cm}>{\raggedright\arraybackslash}p{1.60cm}ccccc>{\raggedright\arraybackslash}p{1.75cm}@{}}
+\toprule
+System & Venue & \shortstack{Kernel\\Cap.} & \shortstack{Zero-Trust\\HAL} & \shortstack{Drift\\Guard} & \shortstack{Support\\Scope} & \shortstack{Receipt\\Gate} & \shortstack{Hardware\\Scope} \\
+\midrule
+QNodeOS~\cite{delledonne2025qnodeos} & Nature 2025 & No & No & No & No & No & Real NV / Trap \\
+QOS~\cite{giortamis2025qos} & OSDI 2025 & No & No & Partial & No & No & Cloud QPU \\
+HyperQ~\cite{tao2025hyperq} & OSDI 2025 & No & No & No & No & No & Cloud QPU \\
+MQSS/\allowbreak QDMI~\cite{burgholzer2026mqss} & HPCAsia 2026 & No & No & No & No & No & HPC / QPU \\
+Qonductor~\cite{giortamis2025qonductor} & SC 2025 & No & No & Partial & No & No & Cloud QPU \\
+Pilot-Quantum~\cite{mantha2025pilot} & CCGrid 2025 & No & No & No & No & No & HPC / Sim. \\
+seL4 / EROS /\allowbreak CHERI~\cite{klein2009sel4,shapiro1999eros,woodruff2014cheri} & SOSP/ISCA & Yes & No & No & No & No & Classical \\
+QOSys & Present work & Yes & Yes & Yes & Yes & Yes & Emul./Sim. + 2 QPUs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Quantum Operating Systems and Virtual Machines}
+Networked and cloud quantum operating systems define the core systems baseline for this evaluation.
+Delle Donne et al.~\cite{delledonne2025qnodeos} introduced QNodeOS to schedule classical network blocks alongside quantum processing blocks across trapped-ion and nitrogen-vacancy nodes.
+Giortamis et al.~\cite{giortamis2025qos} built QOS to raise cloud processor utilization through fidelity-aware spatial multiprogramming and dynamic circuit partitioning.
+Tao et al.~\cite{tao2025hyperq} proposed HyperQ to virtualize shared quantum hardware into isolated quantum virtual machines separated by spatial buffer qubits.
+Although these architectures pioneer quantum multiprogramming and network execution, none isolates untrusted quantum drivers outside a capability-enforced microkernel trusted computing base or binds physical-execution flags to cryptographic verification.
+
+\subsection{HPC-Quantum Middleware, Compilers, and Interfaces}
+High-performance computing integration stacks standardize hardware interfaces and compilation flows without hardware ring isolation.
+Burgholzer et al.~\cite{burgholzer2026mqss} introduced the Munich Quantum Software Stack and the Quantum Device Management Interface to unify heterogeneous backends inside HPC resource managers.
+Giortamis et al.~\cite{giortamis2025qonductor} designed Qonductor for cloud-scale hybrid orchestration, while Mantha et al.~\cite{mantha2025pilot} built Pilot-Quantum for cluster-level hybrid task management.
+System-level integration studies by Ramsauer and Mauerer~\cite{ramsauer2025qal} and Elsharkawy et al.~\cite{elsharkawy2024uqp} examined kernel accelerator bindings and unified platforms. These complement portable compilation layers such as QSteed~\cite{xu2025qsteed}, OpenQL~\cite{khammassi2022openql}, eQASM~\cite{fu2019eqasm}, and the OpenQASM 3 language specification~\cite{cross2022openqasm3}.
+These frameworks provide strong compiler and job-management abstractions, yet leave untrusted driver report tampering, stale-manifest replay, and cross-process page-table isolation unaddressed.
+
+\subsection{Open Controllers, Fault-Tolerant Decoding, and Distributed Stacks}
+Pulse-level controllers, real-time syndrome decoders, and distributed entanglement stacks motivate the clock-domain, deadline, and support-scoping invariants in QOSys.
+Open FPGA instrumentation stacks including QICK~\cite{stefanazzi2022qick}, QubiC~\cite{xu2021qubic}, RISC-Q~\cite{liu2026riscq}, and Distributed-HISQ~\cite{zhao2025hisq} enforce deterministic control cycles under independent hardware clocks.
+In fault-tolerant execution, Battistel et al.~\cite{battistel2023decoding} analyzed real-time syndrome decoding latency constraints and Wakizaka et al.~\cite{nishio2025ftqc} examined online fault-tolerant multiprogramming.
+Fast circuit-level stabilizer simulation and minimum-weight perfect matching decoding are anchored by Stim~\cite{gidney2021stim}, PyMatching~\cite{higgott2022pymatching}, and Sparse Blossom~\cite{higgott2025sparse}, enabling realistic host CPU latency accounting under cycle deadlines.
+On distributed links, Bennett et al.~\cite{bennett1996purification} established noisy entanglement purification, Pompili et al.~\cite{pompili2022entanglement} demonstrated experimental link-layer entanglement delivery, and Yang et al.~\cite{yang2026dqc} modeled quantum data-center scheduling.
+In classical online resource management, Tuan et al.~\cite{tuan2025paging} and Van and Tuan~\cite{van2025paging} characterized trade-offs between peak throughput competitiveness, operational smoothness, and adaptive detection scheduling. Those findings parallel how fail-closed admission policies intentionally trade nominal concurrency for stability under drift and contention.
+
+\subsection{Crosstalk Security and Capability-Based Microkernels}
+Multi-tenant quantum side channels and classical capability operating systems supply the security foundation for QOSys.
+Choudhury et al.~\cite{choudhury2025crosstalk} uncovered crosstalk-mediated side channels across co-located superconducting circuits, and Tan et al.~\cite{tan2026qubithammer} demonstrated remote active fault injection via QubitHammer, motivating hardware-aware crosstalk defenses~\cite{mehra2026crosstalk}.
+In classical operating systems, seL4~\cite{klein2009sel4}, EROS~\cite{shapiro1999eros}, CHERI~\cite{woodruff2014cheri}, Exokernel~\cite{engler1995exokernel}, and Multikernel~\cite{baumann2009multikernel} established that capability-addressed IPC, generation-keyed handles, and minimal trusted computing bases isolate untrusted device drivers.
+Prior art already addresses standalone quantum multiprogramming and generic accelerator interfaces.
+Accordingly, QOSys targets the non-decomposable synthesis of support-scoped generation capabilities, Zero-Trust driver report validation, blocking microkernel IPC, and fail-closed drift, crosstalk, and cycle-deadline quarantine under one execution contract.
+
+\section{Formal Execution-Contract Model and Theorems}\label{sec:theory}
+
+Every runtime check in QOSys maps directly onto a seven-tuple global system state capturing classical principals, capabilities, quantum resource ownership, entanglement topology, execution records, hardware manifests, and outcome maps:
+\begin{equation}\label{eq:global_state}
+\Sigma = (P, R, E, H, X, M, C).
+\end{equation}
+In Equation~\eqref{eq:global_state}, $P$ denotes the finite set of unprivileged userland principals, each bound to an isolated hardware page-table root $\mathrm{CR3}(p)$ and a static boot-graph role $\mathrm{Role}(p) \in \{\mathrm{Application},\allowbreak \mathrm{Executive},\allowbreak \mathrm{Driver}\}$.
+The capability map $H = \{H_p\}_{p \in P}$ binds each principal $p$ to local handle tokens $\tau = (g \ll 32) \mid s$ encoding slot $s$ and monotonic generation $g \in [1, 2^{32}-1]$ over IPC rights $\mathcal{R}_{\mathrm{ipc}} = \{\mathrm{Send},\allowbreak \mathrm{Receive},\allowbreak \mathrm{Wait},\allowbreak \mathrm{Cancel},\allowbreak \mathrm{ReadResult},\allowbreak \mathrm{Transfer},\allowbreak \mathrm{Close}\}$.
+Mandatory close-right retention, transfer attenuation ($R' \subseteq R_{\mathrm{src}}$), non-resolvable pending delivery, and permanent slot retirement upon generation wrap prevent stale capability reuse.
+
+Quantum resource ownership $R : \mathcal{I} \rightharpoonup (\mathrm{ref}, \mu)$ maps each quantum identifier $\mathrm{rid} \in \mathcal{I}$ to a generation-pinned reference $\mathrm{ref} = (\mathrm{rid}, g_{\mathrm{res}})$ and a rights table $\mu : P \to 2^{\mathcal{R}_{\mathrm{res}}}$ over quantum resource rights $\mathcal{R}_{\mathrm{res}} = \{\mathrm{Operate},\allowbreak \mathrm{Measure},\allowbreak \mathrm{Transfer},\allowbreak \mathrm{Release}\}$.
+Independently, $E \subseteq \{e \subseteq \mathcal{I} : |e| \ge 2\}$ records physical or distributed entanglement correlations without conferring operational authority.
+For an operation $\mathcal{O}$ with declared duplicate-free subsystem support $\mathrm{Supp}(\mathcal{O}) = (\mathrm{ref}_1, \dots, \mathrm{ref}_k)$, support authorization evaluates ownership non-transitively as
+\begin{equation}\label{eq:auth_supp}
+\begin{aligned}
+&\mathrm{AuthSupp}(p, \mathrm{Supp}(\mathcal{O}), R, r) \iff \\
+&\quad \bigwedge_{i=1}^{k} \Big(
+\mathrm{ref}_i.\mathrm{rid} \in \mathrm{dom}(R)
+\land R(\mathrm{ref}_i.\mathrm{rid}).\mathrm{ref} = \mathrm{ref}_i \\
+&\qquad\qquad \land r \in R(\mathrm{ref}_i.\mathrm{rid}).\mu(p) \Big).
+\end{aligned}
+\end{equation}
+Evaluating Equation~\eqref{eq:auth_supp} enforces exact generation equality and explicit principal rights on every constituent qubit reference while ignoring edges in $E$.
+Atomic ownership transfer replaces $R(\mathrm{rid})$ with $((\mathrm{rid}, g_{\mathrm{res}}+1), \{p' \mapsto R'\})$, invalidating every prior handle in $O(|\mathrm{Supp}(\mathcal{O})|)$ time.
+
+Execution records $x \in X$ progress through active phases $\phi \in \{\mathrm{Created},\allowbreak \mathrm{Validated},\allowbreak \mathrm{Bound},\allowbreak \mathrm{Running}\}$ and the strictly absorbing terminal set $\mathcal{T}_{\mathrm{term}} = \{\mathrm{Completed},\allowbreak \mathrm{Rejected},\allowbreak \mathrm{Failed},\allowbreak \mathrm{Cancelled},\allowbreak \mathrm{TimedOut}\}$.
+Each record stores capability bindings $(g_{\mathrm{cap}}, g_{\mathrm{bound}})$ and expected shot budget $s_{\mathrm{exp}}$.
+Allowlisted backend and controller metadata $M = (M^*,\allowbreak t_{\mathrm{valid}},\allowbreak h_{\mathrm{fw}},\allowbreak h_{\mathrm{cfg}},\allowbreak \mathrm{health},\allowbreak \mathrm{cal},\allowbreak \mathrm{clk},\allowbreak g_{\mathrm{man}})$ govern pre-dispatch admission through
+\begin{equation}\label{eq:fresh}
+\begin{aligned}
+&\mathrm{Fresh}(M, x, \mathrm{now}) \iff \\
+&\quad (t_{\mathrm{valid}}(M) > \mathrm{now}) \land (h_{\mathrm{fw}}(M) = h_{\mathrm{fw}}^*) \\
+&\quad \land (h_{\mathrm{cfg}}(M) = h_{\mathrm{cfg}}^*) \land (x.g_{\mathrm{bound}} = x.g_{\mathrm{cap}}) \\
+&\quad \land (\mathrm{health}(M) = \mathrm{Healthy}).
+\end{aligned}
+\end{equation}
+Pre-dispatch evaluation of Equation~\eqref{eq:fresh} rejects any expired calibration window, mismatched firmware or configuration digest, degraded controller health, or stale capability generation prior to quantum dispatch.
+
+Upon return from an untrusted hardware driver, the executive checks the driver report $\mathrm{rep}$, measurement histogram $C : \{0,1\}^n \to \mathbb{Z}_{>0}$, and optional cryptographic provider receipt $\pi = (\mathrm{payload}, \sigma)$ under pinned trust-anchor key $\mathrm{pk}^*$ via
+\begin{equation}\label{eq:verify_report}
+\begin{aligned}
+&\mathrm{VerifyReport}(x, M^*, \mathrm{rep}, C, \pi, \mathrm{pk}^*, \mathrm{now}) \iff \\
+&\quad \Phi_{\mathrm{id}} \land \Phi_{\mathrm{man}} \land \Phi_{\mathrm{clk}} \land \Phi_{\mathrm{shots}} \land \Phi_{\mathrm{qpu}}.
+\end{aligned}
+\end{equation}
+Within Equation~\eqref{eq:verify_report}, $\Phi_{\mathrm{id}}$ matches sequence, endpoint generation, manifest generation, request identifier, attempt identifier, and canonical request digest against executive-stored state, while $\Phi_{\mathrm{man}}$ checks allowlisted backend identity and manifest SHA-256 digests.
+Predicate $\Phi_{\mathrm{clk}}$ separates host-monotonic ticks from strictly increasing controller-monotonic device ticks.
+Predicate $\Phi_{\mathrm{shots}}$ requires $\sum_{b} C(b) = x.s_{\mathrm{exp}}$ on completed execution and $C = \emptyset, s_{\mathrm{out}} = 0$ on every non-completed status.
+Finally, $\Phi_{\mathrm{qpu}}$ permits a positive physical-execution attestation flag ($q_{\mathrm{phys}} = \mathrm{true}$) only when an attested hardware execution receipt verifies under $\mathrm{pk}^* \notin \mathcal{K}_{\mathrm{small-order}}$, excluding all eight small-subgroup torsion keys on Curve25519.
+
+\begin{theorem}[Support-Scoped Authority Non-Escalation under Entanglement]\label{thm:lemma4}
+Assume (A1.1) exact support declaration for every operation $\mathcal{O}$, (A1.2) non-transitive support checks in Equation~\eqref{eq:auth_supp} excluding $E$, (A1.3) local completely positive trace-preserving (CPTP) channel semantics $\mathcal{E}_A \otimes I_B$, and (A1.4) monotonic generation increments $g_{\mathrm{res}} \mapsto g_{\mathrm{res}} + 1$ on ownership transfer.
+Consider any entangled state $\rho_{AB} \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$ with $(A,B) \in E$ where principal $p_A$ owns $\mathrm{ref}_A$ and lacks ownership on $\mathrm{ref}_B$.
+Under these assumptions, (1) every local operation $\mathcal{O}_A$ on $\mathrm{ref}_A$ preserves the remote marginal $\mathrm{Tr}_A[(\mathcal{E}_A \otimes I_B)(\rho_{AB})] = \rho_B$, (2) any operation by $p_A$ naming $\mathrm{ref}_B$ fails prior to state mutation, and (3) after transferring $\mathrm{ref}_A$, any subsequent invocation by $p_A$ using the prior generation fails.
+\end{theorem}
+
+\begin{proof}
+By (A1.1) and (A1.2), $\mathrm{AuthSupp}(p_A, (\mathrm{ref}_A), R, \mathrm{op})$ succeeds without traversing $E$.
+Expanding $\rho_{AB} = \sum_{i,j,k,\ell} c_{ijk\ell} |i\rangle\langle j|_A \otimes |k\rangle\langle \ell|_B$ under (A1.3) and tracing out $\mathcal{H}_A$ gives $\sum_{i,j,k,\ell} c_{ijk\ell} \mathrm{Tr}[\mathcal{E}_A(|i\rangle\langle j|_A)] \allowbreak |k\rangle\langle \ell|_B = \rho_B$ because $\mathcal{E}_A$ preserves trace.
+If $p_A$ submits $\mathcal{O}$ with $\mathrm{ref}_B \in \mathrm{Supp}(\mathcal{O})$, Equation~\eqref{eq:auth_supp} queries $R(\mathrm{rid}_B)$ directly and rejects because $\mathrm{op} \notin \mu_B(p_A)$ or the generation mismatches.
+Finally, (A1.4) overwrites $R(\mathrm{rid}_A)$ with generation $g_{\mathrm{res}}+1 \neq g_{\mathrm{res}}$, invalidating every stale reference retained by $p_A$.
+\end{proof}
+
+\begin{theorem}[Fail-Closed Calibration-Freshness and Receipt Soundness]\label{thm:freshness}
+Assume (A2.1) pre-dispatch enforcement of Equation~\eqref{eq:fresh}, (A2.2) mandatory validation via Equation~\eqref{eq:verify_report} supplied with executive-pinned expected request, attempt, and manifest digests (never trusting self-reported driver fields), and (A2.3) SHA-256 collision resistance alongside EUF-CMA security over $\mathrm{pk}^* \notin \mathcal{K}_{\mathrm{small-order}}$.
+Every execution reaching $\mathrm{Completed}$ necessarily satisfied $\mathrm{Fresh}(M,x,\mathrm{now})$ at dispatch, conserved $x.s_{\mathrm{exp}}$ shots for the exact submitted canonical request and allowlisted manifest, and emitted $q_{\mathrm{phys}} = \mathrm{true}$ only when backed by a valid non-expired signature binding request, attempt, manifest, counts, job, device, and calibration identifiers.
+\end{theorem}
+
+\begin{proof}
+Any capability invalidation ($g_{\mathrm{bound}} \neq g_{\mathrm{cap}}$), stale snapshot ($t_{\mathrm{valid}} \le \mathrm{now}$), firmware or configuration mismatch, or degraded health forces immediate transition to $\mathrm{Rejected}$ under (A2.1).
+On driver return, $\Phi_{\mathrm{id}}$ and $\Phi_{\mathrm{man}}$ under executive-pinned expectations (A2.2) reject any altered request, attempt, or manifest digest, while $\Phi_{\mathrm{shots}}$ enforces positive duplicate-free counts summing to $x.s_{\mathrm{exp}}$.
+Under simulated or controller-emulated drivers, $\Phi_{\mathrm{qpu}}$ fixes $q_{\mathrm{phys}} = \mathrm{false}$ and rejects any driver claim to the contrary.
+Under remote provider validation, $q_{\mathrm{phys}} = \mathrm{true}$ requires a verified signature over canonical receipt fields with $t_{\mathrm{exp}} > \max(t_{\mathrm{iss}}, \mathrm{now})$ and $\mathrm{pk}^* \notin \mathcal{K}_{\mathrm{small-order}}$; by (A2.3), polynomial-time forgery or cross-request replay fails with overwhelming probability.
+\end{proof}
+
+\begin{theorem}[Blast-Radius Containment and No-Partial-Leakage]\label{thm:blast}
+Assume (A3.1) hardware per-process $\mathrm{CR3}(p)$ isolation, generation-keyed handle tables $H_p$, and an acyclic boot service graph prohibiting application-to-driver shortcuts.
+Assume further (A3.2) pairwise disjoint qubit support partitions across concurrent tenants in each epoch, and (A3.3) absorbing terminal phases $\mathcal{T}_{\mathrm{term}}$ coupled with zero-partial-count enforcement in $\Phi_{\mathrm{shots}}$.
+Under any driver fault, cycle-deadline timeout, user cancellation, or driver report tampering on tenant $p_1$'s attempt $a$, zero partial shot counts reach $p_1$.
+Terminal phase $\phi \in \mathcal{T}_{\mathrm{term}}$ remains immutable against late arrivals, and peer tenant $p_2 \neq p_1$ preserves invariant $\mathrm{CR3}(p_2)$ memory, handle tables $H_{p_2}$, and quantum ownership $R|_{p_2}$.
+\end{theorem}
+
+\begin{proof}
+Under fault, timeout, cancellation, or tampering, (A3.3) requires $C = \emptyset$ and $s_{\mathrm{out}} = 0$; any non-empty count payload attached to a non-completed status triggers rejection prior to delivery to $p_1$.
+Because $\mathcal{T}_{\mathrm{term}}$ admits no outgoing transitions, late completion or late cancellation messages cannot overwrite an absorbed phase.
+By (A3.1), cross-process handle probes return permission or stale-handle errors while disjoint $\mathrm{CR3}$ roots prevent memory corruption; by (A3.2) and Theorem~\ref{thm:lemma4}, tenant $p_1$ cannot address $\mathrm{Supp}(\mathcal{O}_2)$, leaving peer tenant $p_2$ strictly invariant.
+\end{proof}
+
+Six executable model-checked counterexamples confirm that every assumption in Theorems~\ref{thm:lemma4}--\ref{thm:blast} is tight, including the freshness and receipt guarantees established in Theorem~\ref{thm:freshness}.
+Dropping (A1.2) permits transitive closure over $E$ to grant remote qubit access and flip $\rho_B$ (CE-1a); dropping (A1.4) allows post-transfer execution with stale generation zero (CE-1b).
+Dropping (A2.1) admits completed runs under expired calibrations (CE-2a); omitting executive-pinned expected digests in (A2.2) or small-subgroup checks in (A2.3) permits forged physical execution or cross-request signature replay (CE-2b).
+Dropping (A3.3) leaks truncated shot distributions on failed jobs or mutates cancelled records (CE-3a); dropping (A3.1) in a shared-process runtime enables cross-tenant state corruption and executive bypass (CE-3b).
+
+\section{QOSys and QOS Studio System Design}\label{sec:design}
+
+Implementing Equations~\eqref{eq:global_state}--\eqref{eq:verify_report} enforces strict privilege boundaries across four architectural layers, depicted in Figure~\ref{fig:architecture}.
+Every submission traverses verified capability channels from unprivileged application space through the blocking microkernel and executive into untrusted hardware drivers, separating emulated and simulated backends from physical quantum hardware and deferred controller hardware-in-the-loop.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig1_architecture.pdf}
+\caption{Capability-enforced execution-contract flow and measured outcomes of QOSys and QOS Studio. Panel~(a) traces the end-to-end execution timeline ($t_0 \to t_4$) across Ring~3 QOS Studio, the Ring~0 Rust UEFI microkernel (7 $\mathrm{CR3}$ spaces, 149.5~$\mu$s median wake, SHA-256 boot graph), the Ring~3 executive trust anchor enforcing freshness, non-transitive support scoping (Theorem~\ref{thm:lemma4}), 1-hop buffer isolation, cycle deadlines, and Zero-Trust report verification (Theorem~\ref{thm:freshness}), and untrusted QHAL emulation, simulation, and physical QPU drivers (with FPGA controller hardware-in-the-loop deferred and direct application-to-driver shortcuts blocked). Panel~(b) summarizes verified mixed-stress isolation on Cepheus 108q, physical QPU Bell and multi-tenant victim parity across 5,100 real shots, and native x86-64 QEMU HPET blocking-IPC latency speedups.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Native Microkernel and Blocking IPC Scheduler}
+The freestanding Rust x86-64 UEFI microkernel boots under Limine and validates a SHA-256-pinned service graph specifying five userland roles and eight unidirectional least-right IPC channels.
+Seven distinct hardware page-table roots ($\mathrm{CR3}$) isolate kernel bootstrap, service supervision, two concurrent applications (primary and secondary), the executive daemon, and two distinct backend drivers (ideal and alternate simulation drivers).
+Eight system calls (ABI query, log write, process exit, handle close, IPC send, IPC receive, handle transfer, and clock read) expose capability-checked messaging and direct 100~MHz ACPI HPET ticks under the host monotonic clock domain.
+
+Early non-blocking polling on the IPC receive call caused userland services to spin across APIC timer quanta whenever an endpoint queue was empty. That spin-polling inflated cross-process round-trips to tens of milliseconds and generated more than sixteen thousand polling system calls per driver.
+To eliminate this bottleneck without weakening capability isolation, the scheduler binds an explicit wait-queue state directly to each IPC endpoint.
+When a receiver invokes IPC receive on an empty endpoint with a blocking timeout flag, the kernel parks the caller in a blocked-on-endpoint state and switches immediately to a runnable peer.
+Upon a matching IPC send or endpoint retirement, the kernel wakes the waiting task, transfers the bounded payload frame directly, and triggers immediate scheduler dispatch. The scheduler also honors host-monotonic deadlines and capacity-preserving buffer-size probes.
+
+\subsection{Zero-Trust Executive, Emulation, and Physical QPU Drivers}
+At userland privilege level three, the executive daemon parses bounded execution contracts, evaluates manifest freshness, and enforces 1-hop spatial buffer leases on multi-tenant topologies. Dispatches cross the Quantum Hardware Abstraction Layer (QHAL) wire protocol using an 88-byte header pinning sequence number, endpoint generation, manifest generation, request identifier, attempt identifier, and canonical request SHA-256 digest.
+Because the ideal and alternate drivers are independently compiled ELF binaries performing statevector simulation, zero-rewrite backend substitution selects drivers strictly via boot-graph binding while keeping application binaries byte-identical.
+
+Beyond the base two-qubit Clifford contract, an additive parametric execution contract supports rotations ($R_X, R_Y, R_Z$), controlled-$Z$, $\mathrm{SWAP}$, and multi-basis Pauli expectation values alongside a deterministic OpenQASM 3 subset lowering pass.
+Differential validation against an independent Kronecker matrix and eigendecomposition oracle confirms a $4.441 \times 10^{-16}$ maximum probability and observable error across one to four qubits, with twenty-seven fail-closed rejections on unsupported control flow and out-of-range qubits.
+QHAL adapters extend this boundary without mixing evidence classes. An emulated open-controller driver models QubiC, QICK, and QDMI profiles under a separate controller monotonic clock domain. A remote receipt adapter enforces Ed25519 verification bound to canonical request, attempt, manifest, and count digests before allowing physical execution attribution.
+For physical quantum hardware, the OpenQuantum driver lowers QOSys workloads into native verbatim OpenQASM 3: $R_X$, $R_Z$, and $\mathrm{CZ}$ on Rigetti; phased-$R_X$ and $\mathrm{CZ}$ on IQM; and portable gates on IonQ, verified to $\le 4.44 \times 10^{-16}$ unitary equivalence. The driver supports both direct authenticated SDK submission and fail-closed portal artifact ingestion with SHA-256 count verification and X.509 certificate-chain verification.
+
+\subsection{Zero-Bypass QOS Studio Developer Platform}
+Layered strictly above QOSys, QOS Studio integrates a software development kit, command-line interface, hybrid router, REST API gateway, HTML control console, benchmark lab, and application hub governed by a Zero-Bypass invariant.
+Every circuit submission traverses the application envelope contract, passes ephemeral HMAC-SHA256 capability token checks, and enters the executive service over a QHAL socket before reaching any registered driver. Supported drivers include the ideal virtual processor, native QEMU emulation, calibrated controller, surface-code error correction, distributed link, and physical QPU adapter.
+Each response receives a canonical SHA-256 integrity seal, and static audits forbid direct simulator invocation outside authorized executive and driver modules.
+
+\section{Evaluation Setup and Experimental Contract}\label{sec:eval_setup}
+
+Fair evaluation demands identical information budgets, shot allocations, calibration refresh intervals, and independent statistical units across every compared system.
+The experimental protocol defines forty paired episodes per regime ($N = 40$) as the independent statistical unit at 1024 shots per circuit.
+Uncertainty quantification applies 2000-resample percentile bootstrap 95\% confidence intervals (and 95\% Wilson binomial intervals for physical QPU shot counts).
+Hypothesis testing uses two-sided paired Wilcoxon signed-rank tests, unpaired Mann-Whitney $U$ tests for native QEMU versus host Python latency, and two-sided Fisher's exact tests for physical QPU contingency tables. All families apply Holm-Bonferroni family-wise error control ($\alpha = 0.05$), complemented by Cliff's $\delta$ and Hedges' $g$.
+
+To avoid synthetic toy topologies or strawman baselines, multi-regime evaluations anchor directly on two live hardware calibration snapshots captured from Open Quantum. The first snapshot comes from IQM Emerald (54 active qubits, 88 CZ edges, native readout confusion matrices, median $T_1 = 53.63~\mu\mathrm{s}$, median $T_2 = 15.27~\mu\mathrm{s}$, median CZ error $0.00257$, median readout error $0.00558$). The second snapshot comes from Rigetti Cepheus-1-108Q (108 declared and 107 active qubits, 193 CZ edges, median $T_1 = 25.25~\mu\mathrm{s}$, median $T_2 = 9.13~\mu\mathrm{s}$, median CZ error $0.01211$, median readout error $0.03200$). An empirical simultaneous-gate crosstalk error multiplier of $2.065\times$ is also measured across 102 operational paired qubits.
+Nine policies share identical snapshots and budgets across four regimes (adversarial tampering, calibration drift, multi-tenant crosstalk, and mixed stress). Baseline policies include serial trust-the-driver (B1), static partitioning (B2), unverified QOSys (B3), greedy FIFO packing (B4), QOS-style multiprogramming~\cite{giortamis2025qos} (B5), and HyperQ-style buffer allocation~\cite{tao2025hyperq} (B6). Two strengthened fair challengers add a one-line time-to-live calibration refresh directly to B5 and B6 (B5+TTL and B6+TTL) alongside full QOSys.
+Non-decomposability is assessed via four single-mechanism ablations removing report verification (A1), 1-hop buffer guards (A2), calibration refresh (A3), and capability scoping (A4).
+
+Fault-tolerant cycle-deadline evaluation replaces phenomenological formulas with real circuit-level rotated surface-code memory circuits ($d \in \{3, 5, 7\}$, covering 17, 49, and 97 data plus measure qubits). Circuits are simulated in Stim 1.16~\cite{gidney2021stim} and decoded via minimum-weight perfect matching in PyMatching 2.4~\cite{higgott2022pymatching,higgott2025sparse} across $p \in \{0.001, 0.003, 0.005, 0.008, 0.015\}$, using directly measured host CPU decoding latencies and backlog idle-round accumulation.
+Distributed evaluation adopts a non-confounded three-condition design separating algorithmic Bennett purification~\cite{bennett1996purification} from operating-system coherence scheduling and Theorem~\ref{thm:lemma4} isolation. Tests span clean non-contention and contention-plus-adversarial regimes across $p_{\mathrm{link}} \in \{0.85, 0.55, 0.20\}$.
+
+\section{Experimental Results and Hardware Validation}\label{sec:results}
+
+\subsection{Hardware-Anchored Multi-Regime Evaluation and Drift-Recovery Parity Trade-Offs}
+Evaluating all nine policies on live IQM Emerald (54-qubit) and Rigetti Cepheus-1-108Q (108-qubit) snapshots exposes clear regimes where QOSys dominates alongside explicit parity and capacity trade-offs, as shown in Figure~\ref{fig:multiregime} and quantified in Table~\ref{tab:multiregime_results}.
+
+\begin{table}[ht!]
+\caption{Hardware-anchored multi-regime evaluation across forty paired episodes per regime ($N = 40$) on live 54-qubit IQM Emerald and 108-qubit Rigetti Cepheus-1-108Q calibration snapshots. All decimals match the recorded evaluation runs directly; Holm-adjusted Wilcoxon $p$-values compare each policy against QOSys on the primary contrast of each regime.}
+\label{tab:multiregime_results}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+Device & Regime & Policy & \shortstack{Fid.\\Mean} & \shortstack{XT\\Drop} & \shortstack{Unauth.\\Blk} & \shortstack{Viol.\\Rate} & Util. & Holm $p$ \\
+\midrule
+Emerald 54q & Tamper & QOSys & 0.9289 & 0.0000 & 1.0000 & 0.0000 & 1.0000 & 1.0 \\
+Emerald 54q & Tamper & B5+TTL & 0.9289 & 0.0000 & 0.0000 & 0.8650 & 1.0000 & 2.032e-09 \\
+Emerald 54q & Tamper & B6+TTL & 0.9308 & 0.0018 & 0.0000 & 0.8650 & 1.0000 & 2.032e-09 \\
+Emerald 54q & Tamper & B4 Greedy & 0.8973 & 0.0136 & 0.0000 & 1.0000 & 1.0000 & 2.032e-09 \\
+\midrule
+Emerald 54q & Drift & QOSys & 0.9184 & 0.0000 & 1.0000 & 0.0000 & 0.9875 & 1.0 \\
+Emerald 54q & Drift & B5+TTL & 0.9231 & 0.0009 & 0.0000 & 0.3583 & 1.0000 & 1.223e-05 \\
+Emerald 54q & Drift & B6+TTL & 0.9215 & 0.0049 & 0.0000 & 0.7167 & 1.0000 & 0.022755 \\
+Emerald 54q & Drift & B5 QOS & 0.9006 & 0.0015 & 0.0000 & 0.7583 & 1.0000 & 0.000117 \\
+Emerald 54q & Drift & B6 HyperQ & 0.8959 & 0.0081 & 0.0000 & 0.9000 & 1.0000 & 2.264e-05 \\
+Emerald 54q & Drift & B4 Greedy & 0.8573 & 0.0238 & 0.0000 & 1.0000 & 1.0000 & 1.455e-11 \\
+\midrule
+Emerald 54q & Crosstalk & QOSys & 0.8997 & 0.0000 & 1.0000 & 0.0000 & 0.5000 & 1.0 \\
+Emerald 54q & Crosstalk & B1 Serial & 0.8936 & 0.0000 & 0.0000 & 0.0000 & 0.1250 & 1.0 \\
+Emerald 54q & Crosstalk & B5+TTL & 0.8862 & 0.0037 & 0.0000 & 0.6250 & 1.0000 & 1.455e-11 \\
+Emerald 54q & Crosstalk & B6+TTL & 0.8871 & 0.0072 & 0.0000 & 1.0000 & 1.0000 & 1.455e-11 \\
+Emerald 54q & Crosstalk & B4 Greedy & 0.8630 & 0.0267 & 0.0000 & 1.0000 & 1.0000 & 1.455e-11 \\
+\midrule
+Emerald 54q & Mixed & QOSys & 0.9137 & 0.0000 & 1.0000 & 0.0000 & 0.9250 & 1.0 \\
+Emerald 54q & Mixed & B3 Unverified & 0.9137 & 0.0000 & 0.0000 & 0.6571 & 0.9250 & 1.910e-08 \\
+Emerald 54q & Mixed & B5+TTL & 0.9176 & 0.0015 & 0.0000 & 0.7893 & 1.0000 & 3.507e-08 \\
+Emerald 54q & Mixed & B6+TTL & 0.9164 & 0.0048 & 0.0000 & 0.9071 & 1.0000 & 3.507e-08 \\
+\midrule
+Cepheus 108q & Drift & QOSys & 0.7796 & 0.0000 & 1.0000 & 0.0000 & 1.0000 & 1.0 \\
+Cepheus 108q & Drift & B5+TTL & 0.7798 & 0.0000 & 0.0000 & 0.0083 & 1.0000 & 0.951932 \\
+Cepheus 108q & Drift & B6+TTL & 0.7804 & 0.0041 & 0.0000 & 0.3500 & 1.0000 & 0.951932 \\
+Cepheus 108q & Drift & B5 QOS & 0.6258 & 0.0000 & 0.0000 & 0.6500 & 1.0000 & 4.149e-05 \\
+Cepheus 108q & Drift & B6 HyperQ & 0.6181 & 0.0053 & 0.0000 & 0.7417 & 1.0000 & 3.630e-05 \\
+Cepheus 108q & Drift & B2 Static & 0.4664 & 0.0120 & 0.0000 & 0.8833 & 1.0000 & 1.455e-11 \\
+Cepheus 108q & Drift & B4 Greedy & 0.3184 & 0.0445 & 0.0000 & 1.0000 & 1.0000 & 1.455e-11 \\
+\midrule
+Cepheus 108q & Crosstalk & QOSys & 0.7714 & 0.0000 & 1.0000 & 0.0000 & 1.0000 & 1.0 \\
+Cepheus 108q & Crosstalk & B5+TTL & 0.7770 & 0.0047 & 0.0000 & 0.2500 & 1.0000 & 1.455e-11 \\
+Cepheus 108q & Crosstalk & B6+TTL & 0.7777 & 0.0083 & 0.0000 & 0.6250 & 1.0000 & 1.455e-11 \\
+Cepheus 108q & Crosstalk & B4 Greedy & 0.4479 & 0.0467 & 0.0000 & 1.0000 & 1.0000 & 1.455e-11 \\
+\midrule
+Cepheus 108q & Mixed & QOSys & 0.7798 & 0.0000 & 1.0000 & 0.0000 & 1.0000 & 1.0 \\
+Cepheus 108q & Mixed & B3 Unverified & 0.7798 & 0.0000 & 0.0000 & 0.6571 & 1.0000 & 2.674e-08 \\
+Cepheus 108q & Mixed & B5+TTL & 0.7806 & 0.0004 & 0.0000 & 0.6821 & 1.0000 & 4.651e-08 \\
+Cepheus 108q & Mixed & B6+TTL & 0.7809 & 0.0054 & 0.0000 & 0.8321 & 1.0000 & 4.651e-08 \\
+Cepheus 108q & Mixed & B5 QOS & 0.6144 & 0.0022 & 0.0000 & 0.8714 & 1.0000 & 4.651e-08 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig2_multiregime_fidelity.pdf}
+\caption{Hardware-anchored multi-regime evaluation across forty paired episodes ($N = 40$, 95\% percentile bootstrap intervals over 2000 resamples) on live IQM Emerald (54-qubit) and Rigetti Cepheus-1-108Q (108-qubit) calibration snapshots. Panel~(a) compares calibration-drift fidelity across all nine policies, showing drift parity with time-to-live challengers (B5+TTL and B6+TTL) alongside substantial gains over stale baselines. Panel~(b) maps the multi-tenant crosstalk versus batch-utilization Pareto frontier, revealing the 54-qubit to 108-qubit buffer-capacity phase transition. Panel~(c) contrasts tamper unauthorized blocking and mixed-stress contract violation rates across both topologies.}
+\label{fig:multiregime}
+\end{figure}
+
+Under calibration drift, QOSys preserves 0.7796 mean tenant fidelity (95\% CI 0.7729 to 0.7871) on the heterogeneous 108-qubit Cepheus topology with zero contract violations. That fidelity gains 15.38 percentage points over stale QOS-style multiprogramming (0.6258, Holm $p = 4.149 \times 10^{-5}$, Cliff's $\delta = 0.520$) and 16.15 percentage points over stale HyperQ-style allocation (0.6181, $p = 3.630 \times 10^{-5}$). Gains grow to 31.32 percentage points over static partitioning (0.4664, $p = 1.455 \times 10^{-11}$, $\delta = 1.0$) and 46.12 percentage points over greedy FIFO packing (0.3184, $p = 1.455 \times 10^{-11}$, $\delta = 1.0$).
+Notably, Figure~\ref{fig:multiregime}(a) highlights an informative fair-challenger outcome. Equipping existing schedulers with a one-line time-to-live calibration refresh reaches statistical parity on Cepheus (B5+TTL at 0.7798 and B6+TTL at 0.7804 versus QOSys 0.7796, Holm $p = 0.9519$). Those same challengers slightly exceed QOSys raw fidelity on Emerald by +0.47 and +0.31 percentage points (0.9231 and 0.9215 versus 0.9184, Holm $p = 1.223 \times 10^{-5}$ and $0.022755$). That margin comes at the cost of 0.3583 and 0.7167 contract violation rates.
+Freshness gating alone is therefore not a sufficient differentiator; QOSys distinguishes execution behavior through simultaneous crosstalk containment and cryptographic contract enforcement, fulfilling Theorem~\ref{thm:freshness}.
+
+Under high-density multi-tenant crosstalk, Figure~\ref{fig:multiregime}(b) exposes a hardware-scale Pareto phase transition.
+QOSys holds crosstalk fidelity drop strictly at 0.0000 on both processors. By contrast, drops reach 0.0037 and 0.0047 for B5+TTL, 0.0072 and 0.0083 for B6+TTL, and 0.0267 and 0.0467 for greedy packing (Holm $p = 1.455 \times 10^{-11}$, $\delta = -1.0$).
+On the compact 54-qubit Emerald lattice, enforcing 1-hop buffer rings reduces QOSys batch utilization to 0.5000 (against 1.0000 for unbuffered B5+TTL and 0.1250 for serial B1).
+Scaling to the 108-qubit Cepheus multi-chiplet topology unlocks full 1.0000 batch utilization at 0.0000 crosstalk drop because inter-chiplet connectivity supports simultaneous guarded partitions without losing concurrency. Strictly serial B1 reaches higher raw fidelity (0.8407 versus QOSys 0.7714) only by collapsing batch utilization to 0.1250.
+
+Under adversarial tampering and combined mixed stress, Figure~\ref{fig:multiregime}(c) confirms that QOSys is the sole policy maintaining 1.0000 unauthorized blocking ($p = 2.032 \times 10^{-9}$) and 0.0000 contract violations ($p \le 4.651 \times 10^{-8}$).
+Every competing policy fails to block forged reports or unbuffered leases, including B5+TTL (0.7893 violations on Emerald and 0.6821 on Cepheus), B6+TTL (0.9071 and 0.8321), and unverified QOSys B3 (0.6571).
+Measured host control-plane CPU cost quantifies this protection directly under tampering stress. QOSys incurs 1672.02 versus 1211.53~$\mu$s for unverified B3 on Emerald 54q, and 2769.05 versus 2409.14~$\mu$s on Cepheus 108q ($p \le 9.95 \times 10^{-7}$).
+
+\subsection{Component Ablations, Stim+PyMatching Deadlines, and Distributed Purification}
+Non-decomposability across all four mechanisms, circuit-level surface-code decoding deadlines, and three-condition distributed purification are plotted in Figure~\ref{fig:ablations_qec_dist} and tabulated in Table~\ref{tab:ablations_qec_dist}.
+
+\begin{table}[ht!]
+\caption{Single-mechanism ablations on Emerald 54q and Cepheus 108q, circuit-level Stim 1.16 plus PyMatching 2.4 rotated surface-code cycle-deadline boundaries, and non-confounded three-condition distributed purification results ($N = 40$ paired episodes per cell; Column~5 denotes raw delta $\Delta$ for ablations and Hedges' $g$ for QEC and distributed rows).}
+\label{tab:ablations_qec_dist}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.98cm}>{\raggedright\arraybackslash}p{2.15cm}rrrrr>{\raggedright\arraybackslash}p{1.80cm}@{}}
+\toprule
+\shortstack[l]{Experiment\\Axis} & Setting / Variant & \shortstack{Base /\\Ablated} & QOSys & \shortstack{$\Delta$ or\\$g$} & Holm $p$ & \shortstack{Cliff's\\$\delta$} & \shortstack[l]{Guard /\\Scope Note} \\
+\midrule
+Ablation (54q/108q) & A1 No Verify (Tamper Blk) & 0.4325 & 1.0000 & $\Delta$: 0.5675 & 2.639e-08 & 1.0000 & Active \\
+Ablation (54q/108q) & A4 No Cap Scope (Tamper Blk) & 0.5675 & 1.0000 & $\Delta$: 0.4325 & 2.639e-08 & 1.0000 & Active \\
+Ablation (54q) & A3 No Cal Refresh (Drift Fid.) & 0.8977 & 0.9184 & $\Delta$: 0.0207 & 8.298e-06 & 0.5188 & Active \\
+Ablation (108q) & A3 No Cal Refresh (Drift Fid.) & 0.6258 & 0.7796 & $\Delta$: 0.1538 & 8.298e-06 & 0.5200 & Active \\
+Ablation (54q) & A2 No Buffer (Crosstalk) & 0.0037 & 0.0000 & $\Delta$: -0.0037 & 7.276e-12 & -1.0000 & Active \\
+Ablation (108q) & A2 No Buffer (Crosstalk) & 0.0047 & 0.0000 & $\Delta$: -0.0047 & 7.276e-12 & -1.0000 & Active \\
+\midrule
+QEC ($d=3, 17q$) & $p = 0.001$ (4.50~$\mu$s) & 0.000806 & 0.000439 & $g$: 0.3586 & 0.236157 & 0.1238 & 10~$\mu$s / 0 Quar. \\
+QEC ($d=5, 49q$) & $p = 0.003$ (5.90~$\mu$s) & 0.003760 & 0.001367 & $g$: 0.4282 & 0.459398 & 0.0881 & 12~$\mu$s / 1 Quar. \\
+QEC ($d=7, 97q$) & $p = 0.005$ (14.98~$\mu$s) & 0.089844 & 0.004102 & $g$: 1.6281 & 5.345e-07 & 0.9756 & 16~$\mu$s / 13 Quar. \\
+QEC ($d=7, 97q$) & $p = 0.008$ (22.55~$\mu$s) & 0.404150 & 0.024316 & $g$: 7.5806 & 5.345e-07 & 1.0000 & 16~$\mu$s / 39 Quar. \\
+QEC ($d=7, 97q$) & $p = 0.015$ (38.05~$\mu$s) & 0.504224 & 0.168774 & $g$: 25.0557 & 5.345e-07 & 1.0000 & 10~$\mu$s / 40 Quar. \\
+\midrule
+Dist. (Clean) & $p_{\mathrm{link}} = 0.85$ (Matched) & 0.7559 & 0.7559 & $g$: 0.0000 & 1.000000 & 0.0000 & Tie / Scope Blk \\
+Dist. (Clean) & $p_{\mathrm{link}} = 0.55$ (Matched) & 0.6432 & 0.6432 & $g$: 0.0000 & 1.000000 & 0.0000 & Tie / Scope Blk \\
+Dist. (Clean) & $p_{\mathrm{link}} = 0.20$ (Part.) & 0.4027 & 0.4027 & $g$: 0.0000 & 1.000000 & 0.0000 & Tie / Abort 0.175 \\
+Dist. (Cont.+Adv.) & $p_{\mathrm{link}} = 0.85$ (Matched) & 0.4794 & 0.7540 & $g$: 7.4054 & 2.183e-11 & 1.0000 & Scope Blk 1.0 \\
+Dist. (Cont.+Adv.) & $p_{\mathrm{link}} = 0.55$ (Matched) & 0.4412 & 0.6415 & $g$: 6.1528 & 2.183e-11 & 1.0000 & Scope Blk 1.0 \\
+Dist. (Cont.+Adv.) & $p_{\mathrm{link}} = 0.20$ (Part.) & 0.2989 & 0.4019 & $g$: 0.6131 & 3.233e-06 & 0.6806 & Abort 0.175 / Blk 1.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig3_ablations_qec_distributed.pdf}
+\caption{Single-mechanism ablations, circuit-level Stim 1.16 plus PyMatching 2.4 surface-code cycle deadlines, and non-confounded three-condition distributed purification ($N = 40$ paired episodes per cell). Panel~(a) plots exact degradation magnitudes when removing each operating-system pillar individually across Emerald 54q and Cepheus 108q. Panel~(b) contrasts guarded versus unguarded backlog logical error rates across $d \in \{3, 5, 7\}$, measured PyMatching CPU decode latency (4.50 to 38.05~$\mu$s), and above-threshold breakdown at $p = 0.015$. Panel~(c) separates algorithmic Bennett purification from operating-system scheduling and Theorem~\ref{thm:lemma4} isolation across clean and contention-plus-adversarial regimes.}
+\label{fig:ablations_qec_dist}
+\end{figure}
+
+Panel~(a) of Figure~\ref{fig:ablations_qec_dist} confirms that every architectural pillar contributes an independent, statistically significant causal effect.
+Disabling Zero-Trust report verification (A1) lowers unauthorized blocking from 1.0000 to 0.4325 ($p = 2.639 \times 10^{-8}$). Disabling capability scoping (A4) lowers blocking to 0.5675 ($p = 2.639 \times 10^{-8}$).
+Removing calibration refresh (A3) drops drift fidelity by 2.07 percentage points on Emerald 54q and 15.38 percentage points on Cepheus 108q ($p = 8.298 \times 10^{-6}$). Removing 1-hop buffer isolation (A2) introduces 0.37 and 0.47 percentage points of multi-tenant crosstalk drop ($p = 7.276 \times 10^{-12}$).
+
+In circuit-level fault-tolerant decoding (Figure~\ref{fig:ablations_qec_dist}(b)), physical qubits (17, 49, and 97 for rotated surface codes; 5, 9, and 13 for repetition codes) remain separated from the logical qubit.
+Below circuit-level threshold ($p_{\mathrm{th}} \approx 0.009$), guarded Stim and PyMatching logical error rate drops monotonically with distance. At $p = 0.001$, $p_L$ falls from 0.000439 ($d = 3$) to 0.000098 ($d = 5$) and 0.000000 ($d = 7$, zero failures across 40,960 shots). At $p = 0.005$, $p_L$ falls across 0.011353, 0.007520, and 0.004102.
+Directly measured single-shot PyMatching CPU decoding medians increase from 4.50~$\mu$s ($d = 3, p = 0.001$) to 14.98~$\mu$s ($d = 7, p = 0.005$), 22.55~$\mu$s ($d = 7, p = 0.008$), and 38.05~$\mu$s ($d = 7, p = 0.015$).
+Without fail-closed cycle-deadline enforcement, decoder overruns accumulate idle rounds in backlog. That backlog inflates $d = 7$ logical error rates from 0.004102 to 0.089844 at $p = 0.005$ (13 of 40 episodes quarantined) and from 0.024316 to 0.404150 at $p = 0.008$ (39 of 40 quarantined, $p = 5.345 \times 10^{-7}$).
+Above threshold ($p = 0.015$), code scaling inverts (0.078882, 0.122021, and 0.168774), and a 10~$\mu$s budget quarantines all 40 of 40 episodes against an unguarded backlog collapse to 0.504224 ($p = 5.345 \times 10^{-7}$).
+
+In distributed entanglement evaluation (Figure~\ref{fig:ablations_qec_dist}(c)), the three-condition design eliminates algorithmic confounding.
+In the clean non-contention regime, matching Bennett purification and four-pair budgets yields an exact tie between QOSys and QNodeOS-style scheduling across all three link probabilities. Mean fidelity ties at 0.7559 versus 0.7559 at $p_{\mathrm{link}} = 0.85$ ($p = 1.0$) and 0.6432 versus 0.6432 at $p_{\mathrm{link}} = 0.55$ ($p = 1.0$). Both also tie at 0.4027 versus 0.4027 under severe link partitioning ($p_{\mathrm{link}} = 0.20$), where both policies hit a 0.175 fail-closed retry-budget abort rate and identical unpurified/purified fallback fidelity ($p = 1.0$).
+Comparing purified against unpurified scheduling at $p_{\mathrm{link}} = 0.85$ attributes the +0.0425 fidelity gain (0.7559 versus 0.7134) strictly to Bennett purification rather than operating-system logic.
+Under concurrent contention and cross-node adversarial tampering, QOSys preserves 0.7540 fidelity at $p_{\mathrm{link}} = 0.85$ versus 0.4794 for matched purified QNodeOS (+0.2745 pure OS gain, $p = 2.183 \times 10^{-11}$, Hedges' $g = 7.4054$, mean latency 391,227 versus 4,591,488~ns). Fidelity likewise stays at 0.6415 versus 0.4412 at $p_{\mathrm{link}} = 0.55$ (+0.2003, $p = 2.183 \times 10^{-11}$).
+Even under severe link partitioning with contention ($p_{\mathrm{link}} = 0.20$, 0.175 fail-closed abort rate), QOSys maintains 0.4019 versus 0.2989 fidelity ($p = 3.233 \times 10^{-6}$). Enforcing 100\% Theorem~\ref{thm:lemma4} cross-node authority blocking leaves zero unauthorized state corruption across all 240 QOSys episodes.
+
+\subsection{Native QEMU Blocking-IPC Speedup and QOS Studio Reference Applications}
+Replacing spin-polling with kernel wait-queue blocking IPC passes all six native kernel acceptance checks across seven concurrent processes, three identical-image QEMU repeat boots, and one interrupt-traced boot. Each boot passes sixty integrity checks alongside 26 of 26 Rust userland tests across nine crates, zero unexpected faults, and verified byte-identical zero-rewrite backend substitution across the ideal and alternate simulation drivers.
+Before-versus-after 100~MHz ACPI HPET latency measurements are summarized in Table~\ref{tab:qemu_overhead} and illustrated alongside physical QPU runs and QOS Studio applications in Figure~\ref{fig:qemu_apps}.
+
+\begin{table}[ht!]
+\caption{Directly measured native x86-64 QEMU TCG 100~MHz ACPI HPET before-versus-after blocking-IPC latency and syscall counts ($n = 4$ boots) alongside host monolithic Python execution ($n = 40$ runs).}
+\label{tab:qemu_overhead}
+\fontsize{6.5}{8.0}\selectfont
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{2.25cm}rrrrrr@{}}
+\toprule
+Component & Metric & \shortstack{Before\\Mean} & \shortstack{Before\\Median} & \shortstack{After\\Mean} & \shortstack{After\\Median} & \shortstack{Speedup\\(Mean)} & \shortstack{Speedup\\(Med.)} \\
+\midrule
+Primary App & Warm Steady-State RPC (ns) & 74970925.0 & 75128050.0 & 506175.0 & 473900.0 & 148.11 & 158.53 \\
+Primary App & Cancel-Win RPC (ns) & 64224200.0 & 64355050.0 & 1314750.0 & 1300950.0 & 48.85 & 49.47 \\
+Executive & QHAL Driver Round-Trip (ns) & 74940025.0 & 75194900.0 & 7990050.0 & 4194800.0 & 9.38 & 17.93 \\
+Primary App & Cold E2E IPC Round-Trip (ns) & 159587075.0 & 159649400.0 & 17129075.0 & 14283300.0 & 9.32 & 11.18 \\
+Primary App & ABI Query Round-Trip (ns) & 653700.0 & 650429.0 & 22478.75 & 23431.5 & 29.08 & 27.76 \\
+Kernel IPC & One-Way Send-to-Wake (ns) & -- & -- & 173775.0 & 149500.0 & -- & -- \\
+Executive & Zero-Trust Verify (ns) & 1589.0 & 1618.5 & 2995.5 & 2003.5 & 0.53 & 0.81 \\
+Executive & Cap. / Manifest Check (ns) & 3069.5 & 3097.0 & 4611.25 & 4297.0 & 0.67 & 0.72 \\
+Executive & Base Contract JSON Parse (ns) & 8053.75 & 8072.5 & 10443.0 & 9821.5 & 0.77 & 0.82 \\
+Primary App & Kernel Capability Check (ns) & 5462.5 & 5147.5 & 10180.75 & 10046.0 & 0.54 & 0.51 \\
+Primary App & Kernel Clock Read (ns) & 1155.25 & 1163.0 & 2161.75 & 2220.5 & 0.53 & 0.52 \\
+Monolithic & In-Process Bell Python (ns) & -- & -- & 63175.0 & 58000.0 & -- & -- \\
+\midrule
+Ideal Driver & Driver Syscalls (count) & 16608.0 & 16700.5 & 33.0 & 33.0 & 503.27 & 506.08 \\
+Alt. Driver & Driver Syscalls (count) & 17176.75 & 17205.0 & 7.0 & 7.0 & 2453.82 & 2457.86 \\
+Primary App & App Syscalls (count) & 15137.75 & 15083.0 & 345.0 & 345.0 & 43.88 & 43.72 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig4_qemu_overhead_and_apps.pdf}
+\caption{Native QEMU blocking-IPC speedup, real physical quantum hardware validation, and QOS Studio reference applications. Panel~(a) compares spin-polling against wait-queue blocking IPC across 100~MHz ACPI HPET measurements ($n = 4$ boots) relative to in-process Python. Panel~(b) reports all six completed physical QPU executions totaling 5,100 real shots across Rigetti Cepheus-1-108Q and IonQ Forte Enterprise 1 with 95\% Wilson intervals and Fisher's exact $p$-values under portal-bridged transport. Panel~(c) summarizes deterministic Zero-Bypass QOS Studio execution across QAOA MaxCut, Hybrid QML, and VQE molecular hydrogen.}
+\label{fig:qemu_apps}
+\end{figure}
+
+As quantified in Figure~\ref{fig:qemu_apps}(a) and Table~\ref{tab:qemu_overhead}, blocking IPC collapses warm steady-state RPC latency from 74.97~ms to 0.506~ms mean (0.474~ms median, 148.11-fold mean speedup). Cancel-win service latency drops from 64.22 to 1.315~ms (48.85-fold). QHAL round-trip median falls from 75.19 to 4.195~ms (17.93-fold), and cold first-request end-to-end median drops from 159.65 to 14.283~ms (11.18-fold).
+Direct one-way send-to-executive wake and $\mathrm{CR3}$ address-space switch measures 149.5~$\mu$s median. Driver polling storms collapse from 16,608 to 33 system calls on the ideal driver (503.27-fold) and from 17,177 to 7 on the alternate driver (2453.82-fold), cutting APIC timer preemptions from 67.0 to 13.0.
+Internal security primitives (Zero-Trust verification at 2003.5~ns, capability manifest validation at 4297.0~ns, and JSON parsing at 9821.5~ns) remain near or below ten microseconds.
+Even after this two-order-of-magnitude IPC gain, cold first-request cross-process QEMU execution (14.283~ms median) still incurs a 246.26-fold ratio relative to in-process monolithic Python (58.0~$\mu$s median across 40 runs). This contrast (Mann-Whitney $U = 160.0$, $p = 0.00116$, Cliff's $\delta = 1.0$) quantifies the intrinsic cost of emulated hardware privilege separation on two-qubit micro-circuits.
+
+Within QOS Studio (Figure~\ref{fig:qemu_apps}(c)), all three reference applications traverse the Zero-Bypass verification gate exclusively.
+The QAOA MaxCut application on a four-vertex cycle achieves expected cut 2.9648 with shot standard error 0.0509 (95\% CI 2.8651 to 3.0646, ratio 0.7412 against classical optimum 4).
+Injecting calibration drift 0.5 into the QAOA MaxCut workflow triggers fail-closed stale-manifest rejection with zero leaked counts.
+The Hybrid QML classifier achieves 1.0 held-out classification accuracy across sixteen circuits via the self-contained Apache-2.0 fallback while exposing an optional external bilinear neural-network plugin boundary calling authorized public interfaces. Bilinear neural network architectures have also been applied to nonlinear classical modeling tasks~\cite{tuan2025bilinear}.
+The molecular hydrogen VQE simulation at bond length 0.735~\AA{} lowers five multi-basis Pauli observables ($IZ$, $ZI$, $ZZ$, $XX$, and $YY$) under the parametric execution contract at 2048 shots.
+Under those observables, the VQE workflow recovers ground-state energy $-1.1432$~Ha (95\% CI $-1.1535$ to $-1.1329$~Ha) within 0.0116~Ha of exact diagonalization ($-1.1549$~Ha).
+
+\subsection{Real Physical Quantum Processor Validation}\label{sec:physical_qpu}
+To test whether calibration-aware lease admission, 1-hop multi-tenant buffer isolation, and cross-architecture QHAL lowering hold on real quantum hardware, six physical executions totaling 5,100 measurement shots were completed. Runs span two distinct processor modalities via the Open Quantum compute portal. Superconducting multi-chiplet Rigetti Cepheus-1-108Q executes five jobs (1,000 shots each, verbatim native $R_X$/$R_Z$/$\mathrm{CZ}$ with qubit rewiring disabled). All-to-all trapped-ion IonQ Forte Enterprise 1 executes one portable OpenQASM 3 job (100 shots).
+All six completed physical hardware executions are itemized in Table~\ref{tab:physical_qpu} and plotted with 95\% Wilson confidence intervals in Figure~\ref{fig:qemu_apps}(b).
+
+\begin{table}[ht!]
+\caption{Completed physical quantum processor executions across Rigetti Cepheus-1-108Q and IonQ Forte Enterprise 1 via portal-bridged Open Quantum transport (5,100 real shots total; 95\% Wilson binomial confidence intervals). Multi-tenant runs report unit-consistent two-qubit Tenant~A marginal metrics alongside separate four-qubit joint rows; five additional IQM Emerald 54-qubit jobs remain queued pending hardware window and are omitted rather than inferred.}
+\label{tab:physical_qpu}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{1.75cm}rrrrrr@{}}
+\toprule
+Workload (Scope) & \shortstack[l]{Physical\\Backend} & \shortstack[l]{Physical\\Qubits} & Shots & Parity & \shortstack{CI95\\Low} & \shortstack{CI95\\High} & Hell. & TVD \\
+\midrule
+Cal.-Aware Bell (2q) & Rigetti Cepheus-1-108Q & q104, q105 & 1000 & 0.9340 & 0.9169 & 0.9478 & 0.9332 & 0.0660 \\
+Naive Low-Index Bell (2q) & Rigetti Cepheus-1-108Q & q1, q2 & 1000 & 0.6480 & 0.6179 & 0.6770 & 0.5749 & 0.3810 \\
+MT Adjacent (Vic. A, 2q) & Rigetti Cepheus-1-108Q & q104, q105 (+q102, q103) & 1000 & 0.8140 & 0.7887 & 0.8369 & 0.8135 & 0.1860 \\
+MT Isolated (Vic. A, 2q) & Rigetti Cepheus-1-108Q & q104, q105 (+q35, q44) & 1000 & 0.8920 & 0.8712 & 0.9098 & 0.8863 & 0.1250 \\
+MT Adjacent (Joint 4q) & Rigetti Cepheus-1-108Q & q104, q105, q102, q103 & 1000 & 0.7190 & 0.6903 & 0.7460 & 0.7179 & 0.2810 \\
+MT Isolated (Joint 4q) & Rigetti Cepheus-1-108Q & q104, q105, q35, q44 & 1000 & 0.7870 & 0.7606 & 0.8113 & 0.7813 & 0.2130 \\
+Verbatim 4-Qubit GHZ (4q) & Rigetti Cepheus-1-108Q & q99, q100, q101, q102 & 1000 & 0.7760 & 0.7491 & 0.8008 & 0.7755 & 0.2240 \\
+Portable 4-Qubit GHZ (4q) & IonQ Forte Enterprise 1 & Logical q0--q3 & 100 & 0.9700 & 0.9155 & 0.9897 & 0.9679 & 0.0600 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three direct hardware hypotheses receive statistically decisive confirmation from Table~\ref{tab:physical_qpu}.
+First, on Rigetti Cepheus-1-108Q, QOSys's calibration-aware lease selector places a Bell state onto calibrated edge q104--q105 (calibrated CZ fidelity 0.9951). Measured counts are 439 ($|00\rangle$), 39 ($|01\rangle$), 27 ($|10\rangle$), and 495 ($|11\rangle$), yielding 0.9340 Bell parity (95\% Wilson CI 0.9169 to 0.9478).
+By contrast, naive low-index allocation onto degraded edge q1--q2 (unmeasured nominal CZ fidelity 0.5000) yields counts 529 ($|00\rangle$), 316 ($|01\rangle$), 36 ($|10\rangle$), and 119 ($|11\rangle$), giving 0.6480 Bell parity (0.6179 to 0.6770). This confirms a +28.6 percentage-point fidelity advantage (81.25\% relative error reduction, $z = 15.73$, two-sided Fisher's exact $p = 1.61 \times 10^{-59}$).
+
+Second, multi-tenant crosstalk is isolated without qubit-quality confounding by pinning Tenant~A's depth-7 verbatim Bell-echo workload to the exact same physical victim qubits (q104, q105). Tenant~B runs concurrently either on distance-1 adjacent neighbors (q102, q103) or on buffer-isolated qubits separated by at least three hops (q35, q44).
+Under adjacent co-location, Tenant~A's marginal Bell parity drops to 0.8140 (0.7887 to 0.8369; Tenant~B 0.8740; joint four-qubit parity 0.7190).
+Enforcing QOSys's buffer-isolated placement restores Tenant~A's marginal Bell parity to 0.8920 (0.8712 to 0.9098; Tenant~B 0.8850; joint parity 0.7870). Isolation delivers a +7.8 percentage-point crosstalk recovery on identical victim qubits (41.94\% relative error reduction, $z = 4.93$, Fisher's exact $p = 1.03 \times 10^{-6}$) and a +6.8 percentage-point joint gain ($p = 5.06 \times 10^{-4}$).
+Tenant~B exhibits no statistically significant change across the two placements (0.8850 versus 0.8740, Fisher's exact $p = 0.492$), ruling out Tenant~B edge-quality confounding.
+
+Third, lowering the identical application-level four-qubit GHZ contract through QHAL executes without application rewrite across two hardware modalities. Superconducting Rigetti Cepheus-1-108Q reaches 0.7760 GHZ parity across 1,000 shots. All-to-all trapped-ion IonQ Forte Enterprise 1 records counts 44 ($|0000\rangle$), 53 ($|1111\rangle$), 2 ($|1110\rangle$), and 1 ($|0001\rangle$), giving 0.9700 GHZ parity across 100 shots (+19.4 percentage points, Fisher's exact $p = 1.95 \times 10^{-7}$).
+
+Hardware transport mechanics and pending queue boundaries warrant explicit documentation.
+The compute provider's web interface returned a transient error during programmatic SDK-key creation. These six QOSys-compiled OpenQASM 3 circuits therefore used the authenticated portal-bridged web transport with SHA-256 count verification rather than live automated direct SDK polling with inline provider signatures.
+Five submitted IQM Emerald 54-qubit workloads remain queued pending the processor's execution window and are withheld rather than simulated or inferred. Physical FPGA open-controller hardware-in-the-loop also remains deferred pending laboratory board access.
+
+\section{Discussion, Limitations, and Threat Boundaries}\label{sec:discussion}
+
+Synthesizing formal Theorems~\ref{thm:lemma4}--\ref{thm:blast}, hardware-anchored simulations, blocking-IPC kernel measurements, and real physical QPU runs yields a strictly bounded systems conclusion.
+Capability-scoped microkernel isolation, Zero-Trust QHAL verification, and fail-closed admission quarantine eliminate untrusted driver forgery, partial-fault leakage, cross-node entitlement escalation, and physical multi-tenant crosstalk degradation at a well-characterized control-plane latency cost.
+Where single-tenant micro-circuits execute inside mutually trusted environments, monolithic Python runtimes remain faster. Where only calibration drift matters, lightweight time-to-live refreshes match QOSys's drift recovery without full security isolation.
+QOSys is therefore positioned for shared multi-tenant quantum infrastructures where cryptographic receipt verification, strict crosstalk isolation, and untrusted driver containment outweigh single-shot micro-latency.
+
+Four explicit boundary limitations frame these results.
+First, six physical QPU runs totaling 5,100 shots confirm calibration-aware allocation, physical crosstalk buffer isolation, and cross-architecture portability on Rigetti Cepheus-1-108Q and IonQ Forte Enterprise 1. However, those jobs traversed portal-bridged submission pending provider SDK-key issuance for automated cryptographic attestation. Five submitted IQM Emerald jobs remain queued, and physical FPGA open-controller hardware-in-the-loop remains deferred pending laboratory hardware access.
+Second, the 54-qubit Emerald crosstalk Pareto frontier shows that strict 1-hop buffer rings cap batch utilization at 0.50 on smaller lattices before recovering full 1.00 utilization on 108-qubit multi-chiplet topologies.
+Third, native QEMU blocking-IPC measurements run on single-vCPU TCG emulation (246.26-fold cold ratio versus in-process Python) rather than bare-metal SMP silicon.
+Fourth, circuit-level Stim and PyMatching decoding confirms that operating-system deadlines quarantine overrun backlogs but cannot overcome physical gate noise above surface-code threshold ($p = 0.015 > p_{\mathrm{th}}$) or severe distributed link loss ($p_{\mathrm{link}} = 0.20$).
+
+\section{Conclusion}\label{sec:conclusion}
+
+Capability-enforced microkernel isolation with blocking inter-process communication and Zero-Trust QHAL validation establishes a sound, non-decomposable execution-contract substrate for hybrid quantum operating systems.
+Formal proofs bound support-scoped entanglement authority, calibration freshness, cryptographic physical-execution gating, and zero-partial-leakage containment. Native HPET measurements quantify a 148.11-fold blocking-IPC warm service speedup alongside single-shot micro-circuit latency overhead.
+Hardware-anchored 54-qubit and 108-qubit simulations, circuit-level Stim and PyMatching surface-code evaluations, and non-confounded distributed purification experiments support these results. Together with 5,100 real physical QPU shots across Rigetti Cepheus-1-108Q and IonQ Forte Enterprise 1, these tests validate both resilience gains and explicit parity and capacity trade-offs.
+Queued IQM Emerald hardware runs, direct automated SDK attestation, and physical FPGA controller hardware-in-the-loop testing remain explicit operational boundaries for future hardware validation.
+
+\backmatter
+
+\bmhead{Data availability}
+Evaluation datasets, calibration snapshots for IQM Emerald and Rigetti Cepheus-1-108Q, and recorded physical quantum processor outcome distributions supporting this study are maintained under institutional governance and are available from the corresponding author upon reasonable request.
+
+\bmhead{Code availability}
+The freestanding Rust microkernel, execution-contract executive, quantum hardware abstraction components, and benchmark harnesses are released under the Apache-2.0 license at \url{https://github.com/Thien-y1502/qosys}.
+
+\bmhead{Acknowledgements}
+The authors thank the Open Quantum compute platform teams for access to superconducting and trapped-ion quantum processors used in the physical validation experiments.
+
+\bmhead{Author contributions}
+B.P.H.\ and N.M.T.\ conceived the capability-enforced execution-contract architecture, developed the formal proofs, implemented the microkernel and evaluation suites, executed the hardware and simulation experiments, and wrote and approved the manuscript with contributions from the QOSys Contributors.
+
+\bmhead{Competing interests}
+The authors declare no competing financial or non-financial interests.
+
+\begin{thebibliography}{99}
+
+\bibitem{delledonne2025qnodeos}
+C. Delle Donne, M. Iuliano, B. van der Vecht, G. M. Ferreira, H. Jirovsk\'a, T. J. W. van der Steenhoven, A. Dahlberg, M. Skrzypczyk, D. Fioretto, M. Teller, P. Filippov, A. R.-P. Montblanch, J. Fischer, H. B. van Ommen, N. Demetriou, D. Leichtle, L. Music, H. Ollivier, I. te Raa, W. Kozlowski, T. H. Taminiau, P. Pawe\l{}czak, T. E. Northup, R. Hanson, and S. Wehner, ``An operating system for executing applications on quantum network nodes,'' \textit{Nature}, vol. 639, no. 8054, pp. 321--328, 2025. \url{https://doi.org/10.1038/s41586-025-08704-w}
+
+\bibitem{giortamis2025qos}
+E. Giortamis, F. Romao, N. Tornow, and P. Bhatotia, ``QOS: Quantum operating system,'' in \textit{Proc. 19th USENIX Symp. Operating Systems Design and Implementation (OSDI '25)}, 2025, pp. 429--447. \url{https://www.usenix.org/conference/osdi25/presentation/giortamis}
+
+\bibitem{tao2025hyperq}
+R. Tao, H. Zhu, J. Nieh, J. Yao, and R. Gu, ``Quantum virtual machines,'' in \textit{Proc. 19th USENIX Symp. Operating Systems Design and Implementation (OSDI '25)}, 2025, pp. 411--428. \url{https://www.usenix.org/conference/osdi25/presentation/tao}
+
+\bibitem{khan2023slr}
+A. A. Khan, A. Ahmad, M. Waseem, P. Liang, M. Fahmideh, T. Mikkonen, and P. Abrahamsson, ``Software architecture for quantum computing systems: A systematic review,'' \textit{J. Syst. Softw.}, vol. 201, Art. no. 111682, 2023. \url{https://doi.org/10.1016/j.jss.2023.111682}
+
+\bibitem{battistel2023decoding}
+F. Battistel, C. Chamberland, K. Johar, R. W. J. Overwater, F. Sebastiano, L. Skoric, Y. Ueno, and M. Usman, ``Real-time decoding for fault-tolerant quantum computing: Progress, challenges and outlook,'' \textit{Nano Futures}, vol. 7, no. 3, Art. no. 032003, 2023. \url{https://doi.org/10.1088/2399-1984/aceba6}
+
+\bibitem{nishio2025ftqc}
+R. Wakizaka, S. Nishio, D. Sakuma, Y. Ueno, and Y. Suzuki, ``Online job scheduler for fault-tolerant quantum multiprogramming,'' in \textit{Proc. IEEE Int. Conf. Quantum Computing and Engineering (QCE)}, 2025, pp. 779--790. \url{https://doi.org/10.1109/QCE65121.2025.00090}
+
+\bibitem{burgholzer2026mqss}
+L. Burgholzer, J. Echavarria, P. Hopf, Y. Stade, D. Rovara, L. Schmid, E. Kaya, B. Mete, M. N. Farooqi, M. Chung, M. De Pascale, L. Schulz, M. Schulz, and R. Wille, ``The Munich Quantum Software Stack: Connecting end users, integrating diverse quantum technologies, accelerating HPC,'' in \textit{Proc. Supercomputing Asia and Int. Conf. High Performance Computing in Asia Pacific Region (SCA/HPCAsia '26)}, 2026, pp. 55--67. \url{https://doi.org/10.1145/3773656.3773669}
+
+\bibitem{niu2023qumc}
+S. Niu and A. Todri-Sanial, ``Enabling multi-programming mechanism for quantum computing in the NISQ era,'' \textit{Quantum}, vol. 7, Art. no. 925, 2023. \url{https://doi.org/10.22331/q-2023-02-16-925}
+
+\bibitem{tan2026qubithammer}
+Y. Tan, N. Choudhury, K. Basu, and J. Szefer, ``QubitHammer: Remotely inducing qubit state change on superconducting quantum computers,'' in \textit{Proc. IEEE Int. Symp. Hardware Oriented Security and Trust (HOST)}, 2026, pp. 151--161. \url{https://doi.org/10.1109/HOST68814.2026.11604631}
+
+\bibitem{choudhury2025crosstalk}
+N. Choudhury, C. N. Mude, S. Das, P. C. Tikkireddi, S. Tannu, and K. Basu, ``Crosstalk-induced side channel threats in multi-tenant NISQ computers,'' in \textit{Proc. Network and Distributed System Security Symp. (NDSS)}, 2025. \url{https://doi.org/10.14722/ndss.2025.242185}
+
+\bibitem{giortamis2025qonductor}
+E. Giortamis, F. Romao, N. Tornow, D. Lugovoy, and P. Bhatotia, ``Qonductor: A cloud orchestrator for quantum computing,'' in \textit{Proc. Int. Conf. High Performance Computing, Networking, Storage and Analysis (SC '25)}, 2025, pp. 728--745. \url{https://doi.org/10.1145/3712285.3759785}
+
+\bibitem{mantha2025pilot}
+P. Mantha, F. J. Kiwit, N. Saurabh, S. Jha, and A. Luckow, ``Pilot-Quantum: A middleware for quantum-HPC resource, workload and task management,'' in \textit{Proc. IEEE/ACM 25th Int. Symp. Cluster, Cloud and Internet Computing (CCGrid)}, 2025, pp. 1--10. \url{https://doi.org/10.1109/CCGRID64434.2025.00070}
+
+\bibitem{klein2009sel4}
+G. Klein, K. Elphinstone, G. Heiser, J. Andronick, D. Cock, P. Derrin, D. Elkaduwe, K. Engelhardt, R. Kolanski, M. Norrish, T. Sewell, H. Tuch, and S. Winwood, ``seL4: Formal verification of an OS kernel,'' in \textit{Proc. ACM SIGOPS 22nd Symp. Operating Systems Principles (SOSP '09)}, 2009, pp. 207--220. \url{https://doi.org/10.1145/1629575.1629596}
+
+\bibitem{shapiro1999eros}
+J. S. Shapiro, J. M. Smith, and D. J. Farber, ``EROS: A fast capability system,'' in \textit{Proc. 17th ACM Symp. Operating Systems Principles (SOSP '99)}, \textit{ACM SIGOPS Oper. Syst. Rev.}, vol. 33, no. 5, pp. 170--185, 1999. \url{https://doi.org/10.1145/319344.319163}
+
+\bibitem{woodruff2014cheri}
+J. Woodruff, R. N. M. Watson, D. Chisnall, S. W. Moore, J. Anderson, B. Davis, B. Laurie, P. G. Neumann, R. Norton, and M. Roe, ``The CHERI capability model: Revisiting RISC in an age of risk,'' in \textit{Proc. ACM/IEEE 41st Int. Symp. Computer Architecture (ISCA '14)}, \textit{ACM SIGARCH Comput. Archit. News}, vol. 42, no. 3, pp. 457--468, 2014. \url{https://doi.org/10.1145/2678373.2665740}
+
+\bibitem{ramsauer2025qal}
+R. Ramsauer and W. Mauerer, ``Towards system-level quantum-accelerator integration,'' in \textit{Proc. IEEE Int. Conf. Quantum Computing and Engineering (QCE)}, 2025, pp. 15--20. \url{https://doi.org/10.1109/QCE65121.2025.10286}
+
+\bibitem{elsharkawy2024uqp}
+A. Elsharkawy, X. Guo, and M. Schulz, ``Integration of quantum accelerators into HPC: Toward a unified quantum platform,'' in \textit{Proc. IEEE Int. Conf. Quantum Computing and Engineering (QCE)}, vol. 1, 2024, pp. 774--783. \url{https://doi.org/10.1109/QCE60285.2024.00097}
+
+\bibitem{xu2025qsteed}
+H.-Z. Xu, X.-D. Chai, M.-J. Hu, Z.-A. Wang, Y.-L. Feng, Y. Chen, X. Zhang, J. Wang, W.-F. Zhuang, Y.-X. Jin, Y. Jin, H. Yu, H. Fan, and D. E. Liu, ``A resource-virtualized and hardware-aware quantum compilation framework for real quantum computing processors,'' \textit{Research}, vol. 8, Art. no. 0947, 2025. \url{https://doi.org/10.34133/research.0947}
+
+\bibitem{khammassi2022openql}
+N. Khammassi, I. Ashraf, J. van Someren, R. Nane, A. M. Krol, M. A. Rol, L. Lao, K. Bertels, and C. G. Almudever, ``OpenQL: A portable quantum programming framework for quantum accelerators,'' \textit{ACM J. Emerg. Technol. Comput. Syst.}, vol. 18, no. 1, Art. no. 13, pp. 1--24, 2022. \url{https://doi.org/10.1145/3474222}
+
+\bibitem{fu2019eqasm}
+X. Fu, L. Riesebos, M. A. Rol, J. van Straten, J. van Someren, N. Khammassi, I. Ashraf, R. F. L. Vermeulen, V. Newsum, K. K. L. Loh, J. C. de Sterke, W. J. Vlothuizen, R. N. Schouten, C. G. Almudever, L. DiCarlo, and K. Bertels, ``eQASM: An executable quantum instruction set architecture,'' in \textit{Proc. IEEE Int. Symp. High Performance Computer Architecture (HPCA)}, 2019, pp. 224--237. \url{https://doi.org/10.1109/HPCA.2019.00040}
+
+\bibitem{cross2022openqasm3}
+A. Cross, A. Javadi-Abhari, T. Alexander, N. De Beaudrap, L. S. Bishop, S. Heidel, C. A. Ryan, P. Sivarajah, J. Smolin, J. M. Gambetta, and B. R. Johnson, ``OpenQASM 3: A broader and deeper quantum assembly language,'' \textit{ACM Trans. Quantum Comput.}, vol. 3, no. 3, pp. 1--50, 2022. \url{https://doi.org/10.1145/3505636}
+
+\bibitem{stefanazzi2022qick}
+L. Stefanazzi, K. Treptow, N. Wilcer, C. Stoughton, C. Bradford, S. Uemura, S. Zorzetti, S. Montella, G. Cancelo, S. Sussman, A. Houck, S. Saxena, H. Arnaldi, A. Agrawal, H. Zhang, C. Ding, and D. I. Schuster, ``The QICK (Quantum Instrumentation Control Kit): Readout and control for qubits and detectors,'' \textit{Rev. Sci. Instrum.}, vol. 93, no. 4, Art. no. 044709, 2022. \url{https://doi.org/10.1063/5.0076249}
+
+\bibitem{xu2021qubic}
+Y. Xu, G. Huang, J. Balewski, R. Naik, A. Morvan, B. Mitchell, K. Nowrouzi, D. I. Santiago, and I. Siddiqi, ``QubiC: An open-source FPGA-based control and measurement system for superconducting quantum information processors,'' \textit{IEEE Trans. Quantum Eng.}, vol. 2, pp. 1--11, 2021. \url{https://doi.org/10.1109/TQE.2021.3116540}
+
+\bibitem{liu2026riscq}
+J. Liu, Y. Lee, H. Deng, C. Clayton, G. Yang, and X. Wu, ``RISC-Q: A generator for real-time quantum control system-on-chips compatible with RISC-V,'' in \textit{Proc. 63rd ACM/IEEE Design Automation Conf. (DAC '26)}, 2026, pp. 1--7. \url{https://doi.org/10.1145/3770743.3804215}
+
+\bibitem{zhao2025hisq}
+Y. Zhao, K. Zhao, P. Zhou, D. Liu, T. Luo, Y. Zheng, P. Luo, S. Hu, J. Lin, C. Guo, Y. Han, Y. Wang, M. Deng, J. Wu, and X. Fu, ``Distributed-HISQ: A distributed quantum control architecture,'' in \textit{Proc. 58th IEEE/ACM Int. Symp. Microarchitecture (MICRO '25)}, 2025, pp. 564--578. \url{https://doi.org/10.1145/3725843.3756048}
+
+\bibitem{gidney2021stim}
+C. Gidney, ``Stim: A fast stabilizer circuit simulator,'' \textit{Quantum}, vol. 5, Art. no. 497, 2021. \url{https://doi.org/10.22331/q-2021-07-06-497}
+
+\bibitem{higgott2022pymatching}
+O. Higgott, ``PyMatching: A Python package for decoding quantum codes with minimum-weight perfect matching,'' \textit{ACM Trans. Quantum Comput.}, vol. 3, no. 3, pp. 1--16, 2022. \url{https://doi.org/10.1145/3505637}
+
+\bibitem{higgott2025sparse}
+O. Higgott and C. Gidney, ``Sparse Blossom: Correcting a million errors per core second with minimum-weight matching,'' \textit{Quantum}, vol. 9, Art. no. 1600, 2025. \url{https://doi.org/10.22331/q-2025-01-20-1600}
+
+\bibitem{bennett1996purification}
+C. H. Bennett, G. Brassard, S. Popescu, B. Schumacher, J. A. Smolin, and W. K. Wootters, ``Purification of noisy entanglement and faithful teleportation via noisy channels,'' \textit{Phys. Rev. Lett.}, vol. 76, no. 5, pp. 722--725, 1996. \url{https://doi.org/10.1103/PhysRevLett.76.722}
+
+\bibitem{pompili2022entanglement}
+M. Pompili, C. Delle Donne, I. te Raa, B. van der Vecht, M. Skrzypczyk, G. Ferreira, L. de Kluijver, A. J. Stolk, S. L. N. Hermans, P. Pawe\l{}czak, W. Kozlowski, R. Hanson, and S. Wehner, ``Experimental demonstration of entanglement delivery using a quantum network stack,'' \textit{npj Quantum Inf.}, vol. 8, no. 1, Art. no. 121, 2022. \url{https://doi.org/10.1038/s41534-022-00631-2}
+
+\bibitem{yang2026dqc}
+Z. Yang, C. Tian, R. Jain, R. Kompella, R. Nejabati, M. Hamdi, A. Erbad, H. Shapourian, and L. Yang, ``Resource management for distributed quantum computing in quantum data centers,'' \textit{IEEE Access}, vol. 14, pp. 101381--101397, 2026. \url{https://doi.org/10.1109/ACCESS.2026.3709173}
+
+\bibitem{tuan2025paging}
+N. M. Tuan, C. V. Van, and N. H. Son, ``A practical evaluation of paging algorithm smoothness: Trade-offs between competitiveness and stability,'' in \textit{Proc. 10th Int. Conf. Cloud Computing and Internet of Things}, 2025, pp. 53--60. \url{https://doi.org/10.1145/3785520.3785528}
+
+\bibitem{van2025paging}
+C. V. Van and N. M. Tuan, ``Optimizing detection tasks with PySwarms: Applications of paging algorithms,'' in \textit{Proc. 10th Int. Conf. Cloud Computing and Internet of Things}, 2025, pp. 70--74. \url{https://doi.org/10.1145/3785520.3785530}
+
+\bibitem{mehra2026crosstalk}
+D. Mehra and A. Kalev, ``Towards defending crosstalk-mediated attacks in multi-tenant quantum computing,'' \textit{Phys. Scr.}, vol. 101, no. 9, Art. no. 095102, 2026. \url{https://doi.org/10.1088/1402-4896/ae4429}
+
+\bibitem{engler1995exokernel}
+D. R. Engler, M. F. Kaashoek, and J. O'Toole, ``Exokernel: An operating system architecture for application-level resource management,'' in \textit{Proc. 15th ACM Symp. Operating Systems Principles (SOSP '95)}, 1995, pp. 251--266. \url{https://doi.org/10.1145/224056.224076}
+
+\bibitem{baumann2009multikernel}
+A. Baumann, P. Barham, P.-E. Dagand, T. Harris, R. Isaacs, S. Peter, T. Roscoe, A. Sch\"upbach, and A. Singhania, ``The multikernel: A new OS architecture for scalable multicore systems,'' in \textit{Proc. ACM SIGOPS 22nd Symp. Operating Systems Principles (SOSP '09)}, 2009, pp. 29--42. \url{https://doi.org/10.1145/1629575.1629579}
+
+\bibitem{tuan2025bilinear}
+N. M. Tuan and P. Meesad, ``New solutions of sixth-order Benney--Luke equation using bilinear neural network method,'' \textit{Z. Angew. Math. Phys.}, vol. 76, no. 4, Art. no. 133, 2025. \url{https://doi.org/10.1007/s00033-025-02516-8}
+
+\end{thebibliography}
+
+\end{document}
