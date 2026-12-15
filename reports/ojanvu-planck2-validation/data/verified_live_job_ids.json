@@ -1,13 +1,25 @@
 {
-  "report_title": "Ojanvu Planck 2 (alpha) Hardware Validation & QOSys Integration Report",
+  "report_title": "Ojanvu Planck 2 (Room-Temperature Quantum Computer) — Hardware Validation & QOSys Integration Report",
+  "organization": "Ojanvu Quantum Labs",
+  "organization_url": "https://www.ojanvu.com",
+  "cloud_platform": "Ojanvu Quantum Cloud",
+  "cloud_url": "https://cloud.ojanvu.com",
+  "verify_base_url": "https://cloud.ojanvu.com/verify",
+  "featured_validation_url": "https://www.ojanvu.com/research/validations/bui-phi-hung-qosys-planck2-validation/",
   "author": "Bui Phi Hung",
   "role": "Young Researcher & Creator of QOSys (Vietnam)",
   "project_url": "https://github.com/Thien-y1502/qosys",
   "website_url": "https://albuspotter.vercel.app/",
   "device_id": "qpu_254f9eac3455",
   "device_name": "alpha",
-  "processor": "Ojanvu Planck 2 (336Q Optical QPU)",
-  "verified_public_job_count": 78,
+  "processor": "Ojanvu Planck 2 (Room-Temperature Quantum Computer)",
+  "total_campaign_jobs_all_waves": 126,
+  "verified_public_job_count": 119,
+  "wave_public_counts": {
+    "wave1": 41,
+    "wave2": 71,
+    "wave2_5_postfix": 7
+  },
   "wave2_5_postfix_summary": {
     "total_shots": 286,
     "confirmed_fixed_count": 4,
@@ -22,472 +34,837 @@
   },
   "verified_live_jobs": [
     {
+      "wave": "wave1",
+      "suite": "chsh_baseline",
+      "label": "(a, b)",
+      "provider_job_id": "oj_job_e31a7fbfcd3d431a",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_e31a7fbfcd3d431a"
+    },
+    {
+      "wave": "wave1",
+      "suite": "chsh_baseline",
+      "label": "(a, b')",
+      "provider_job_id": "oj_job_9a9a9f24dbc94ba3",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_9a9a9f24dbc94ba3"
+    },
+    {
+      "wave": "wave1",
+      "suite": "chsh_baseline",
+      "label": "(a', b)",
+      "provider_job_id": "oj_job_c3d5427be09e4048",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_c3d5427be09e4048"
+    },
+    {
+      "wave": "wave1",
+      "suite": "chsh_baseline",
+      "label": "(a', b')",
+      "provider_job_id": "oj_job_f668c3ac6ece4cd5",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_f668c3ac6ece4cd5"
+    },
+    {
+      "wave": "wave1",
+      "suite": "ghz_scaling",
+      "label": "ghz_2q",
+      "provider_job_id": "oj_job_c390b00317b74139",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_c390b00317b74139"
+    },
+    {
+      "wave": "wave1",
+      "suite": "ghz_scaling",
+      "label": "ghz_4q",
+      "provider_job_id": "oj_job_0abff4c269124d62",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_0abff4c269124d62"
+    },
+    {
+      "wave": "wave1",
+      "suite": "ghz_scaling",
+      "label": "ghz_8q",
+      "provider_job_id": "oj_job_11b51c348d034cc9",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_11b51c348d034cc9"
+    },
+    {
+      "wave": "wave1",
+      "suite": "ghz_scaling",
+      "label": "ghz_12q",
+      "provider_job_id": "oj_job_d1c7a98aa4354b1c",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_d1c7a98aa4354b1c"
+    },
+    {
+      "wave": "wave1",
+      "suite": "ghz_scaling",
+      "label": "ghz_16q",
+      "provider_job_id": "oj_job_af2e315572a046d1",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_af2e315572a046d1"
+    },
+    {
+      "wave": "wave1",
+      "suite": "ghz_scaling",
+      "label": "ghz_24q",
+      "provider_job_id": "oj_job_4b1367ef39e8469f",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_4b1367ef39e8469f"
+    },
+    {
+      "wave": "wave1",
+      "suite": "ghz_scaling",
+      "label": "ghz_32q",
+      "provider_job_id": "oj_job_cf8f212d5be74d22",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_cf8f212d5be74d22"
+    },
+    {
+      "wave": "wave1",
+      "suite": "mirror_depth",
+      "label": "mirror_d2",
+      "provider_job_id": "oj_job_73a5055865464439",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_73a5055865464439"
+    },
+    {
+      "wave": "wave1",
+      "suite": "mirror_depth",
+      "label": "mirror_d4",
+      "provider_job_id": "oj_job_1514df3f23b349f9",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_1514df3f23b349f9"
+    },
+    {
+      "wave": "wave1",
+      "suite": "mirror_depth",
+      "label": "mirror_d8",
+      "provider_job_id": "oj_job_9744f1926bc048a2",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_9744f1926bc048a2"
+    },
+    {
+      "wave": "wave1",
+      "suite": "mirror_depth",
+      "label": "mirror_d16",
+      "provider_job_id": "oj_job_61a9cdb1d67a4bb5",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_61a9cdb1d67a4bb5"
+    },
+    {
+      "wave": "wave1",
+      "suite": "mirror_depth",
+      "label": "mirror_d32",
+      "provider_job_id": "oj_job_b45c88a4e1d049b9",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_b45c88a4e1d049b9"
+    },
+    {
+      "wave": "wave1",
+      "suite": "mirror_depth",
+      "label": "mirror_d64",
+      "provider_job_id": "oj_job_57b7d3ec419d43d7",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_57b7d3ec419d43d7"
+    },
+    {
+      "wave": "wave1",
+      "suite": "qec_codes",
+      "label": "[[4,2,2]]",
+      "provider_job_id": "oj_job_fe68e9e2beda4dce",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_fe68e9e2beda4dce"
+    },
+    {
+      "wave": "wave1",
+      "suite": "qec_codes",
+      "label": "Rep d=3",
+      "provider_job_id": "oj_job_b354e66ac5e44d4e",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_b354e66ac5e44d4e"
+    },
+    {
+      "wave": "wave1",
+      "suite": "qec_codes",
+      "label": "Rep d=5",
+      "provider_job_id": "oj_job_88c7bcc3bd3c4d6a",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_88c7bcc3bd3c4d6a"
+    },
+    {
+      "wave": "wave1",
+      "suite": "qec_codes",
+      "label": "Rep d=7",
+      "provider_job_id": "oj_job_961ceb4921de4949",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_961ceb4921de4949"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "qaoa_maxcut_4node",
+      "provider_job_id": "oj_job_28bb436a324b4089",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_28bb436a324b4089"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "qaoa_maxcut_4node",
+      "provider_job_id": "oj_job_a1fde5c1d1e0406c",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_a1fde5c1d1e0406c"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "qaoa_maxcut_4node",
+      "provider_job_id": "oj_job_934ac7d078c941a7",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_934ac7d078c941a7"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "qaoa_maxcut_4node",
+      "provider_job_id": "oj_job_96a5a86af3db443d",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_96a5a86af3db443d"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "qaoa_maxcut_4node",
+      "provider_job_id": "oj_job_c6c9bfd0e3484068",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_c6c9bfd0e3484068"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "qaoa_maxcut_4node",
+      "provider_job_id": "oj_job_44ba104f26874c6f",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_44ba104f26874c6f"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "vqe_h2_2q",
+      "provider_job_id": "oj_job_680a3a5b6c16474a",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_680a3a5b6c16474a"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "vqe_h2_2q",
+      "provider_job_id": "oj_job_4cc892096bd34413",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_4cc892096bd34413"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "vqe_h2_2q",
+      "provider_job_id": "oj_job_655ed41b99894420",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_655ed41b99894420"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "vqe_h2_2q",
+      "provider_job_id": "oj_job_a108a45c70ee4420",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_a108a45c70ee4420"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "vqe_h2_2q",
+      "provider_job_id": "oj_job_076f59a4b57049c9",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_076f59a4b57049c9"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "vqe_h2_2q",
+      "provider_job_id": "oj_job_cc6a621806fe4d38",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_cc6a621806fe4d38"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "vqe_h2_2q",
+      "provider_job_id": "oj_job_9b7245111766494a",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_9b7245111766494a"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "vqe_h2_2q",
+      "provider_job_id": "oj_job_5a18ea36aaed421d",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_5a18ea36aaed421d"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "vqe_h2_2q",
+      "provider_job_id": "oj_job_d5c99349eaae4356",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_d5c99349eaae4356"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "vqe_h2_2q",
+      "provider_job_id": "oj_job_9f21ac85ec51474a",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_9f21ac85ec51474a"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "grover_3q",
+      "provider_job_id": "oj_job_7c81dcd79a5a4f5a",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_7c81dcd79a5a4f5a"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "grover_4q",
+      "provider_job_id": "oj_job_6719db956fc94c5e",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_6719db956fc94c5e"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "qft_4q_roundtrip",
+      "provider_job_id": "oj_job_b04e10d847d2493d",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_b04e10d847d2493d"
+    },
+    {
+      "wave": "wave1",
+      "suite": "algorithm_benchmarks",
+      "label": "bell_2q_calibration_probe",
+      "provider_job_id": "oj_job_5aca2a64cd3c4e19",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_5aca2a64cd3c4e19"
+    },
+    {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "(a, b)",
-      "provider_job_id": "oj_job_c96a3ac405d848e2"
+      "provider_job_id": "oj_job_c96a3ac405d848e2",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_c96a3ac405d848e2"
     },
     {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "(a, b')",
-      "provider_job_id": "oj_job_92a99d7147844042"
+      "provider_job_id": "oj_job_92a99d7147844042",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_92a99d7147844042"
     },
     {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "(a', b)",
-      "provider_job_id": "oj_job_1044380902074924"
+      "provider_job_id": "oj_job_1044380902074924",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_1044380902074924"
     },
     {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "(a', b')",
-      "provider_job_id": "oj_job_edae781ce19e4ab3"
+      "provider_job_id": "oj_job_edae781ce19e4ab3",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_edae781ce19e4ab3"
     },
     {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "cut_k1",
-      "provider_job_id": "oj_job_1b717fa0899a4873"
+      "provider_job_id": "oj_job_1b717fa0899a4873",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_1b717fa0899a4873"
     },
     {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "cut_k2",
-      "provider_job_id": "oj_job_4945a68568d44375"
+      "provider_job_id": "oj_job_4945a68568d44375",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_4945a68568d44375"
     },
     {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "cut_k3",
-      "provider_job_id": "oj_job_e084c5dc4eeb4d33"
+      "provider_job_id": "oj_job_e084c5dc4eeb4d33",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_e084c5dc4eeb4d33"
     },
     {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "cut_k4",
-      "provider_job_id": "oj_job_100199f419334b71"
+      "provider_job_id": "oj_job_100199f419334b71",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_100199f419334b71"
     },
     {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "cut_k5",
-      "provider_job_id": "oj_job_a685ff5f20c2469d"
+      "provider_job_id": "oj_job_a685ff5f20c2469d",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_a685ff5f20c2469d"
     },
     {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "cut_k6",
-      "provider_job_id": "oj_job_964151f0a5ba48b7"
+      "provider_job_id": "oj_job_964151f0a5ba48b7",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_964151f0a5ba48b7"
     },
     {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "zz_3blocks_6cx",
-      "provider_job_id": "oj_job_5a549597ba0d4a55"
+      "provider_job_id": "oj_job_5a549597ba0d4a55",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_5a549597ba0d4a55"
     },
     {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "grover_3q",
-      "provider_job_id": "oj_job_d01459304ac04a46"
+      "provider_job_id": "oj_job_d01459304ac04a46",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_d01459304ac04a46"
     },
     {
       "wave": "wave2",
       "suite": "chsh_and_cutting",
       "label": "grover_4q",
-      "provider_job_id": "oj_job_8d55e3ca90e747f8"
+      "provider_job_id": "oj_job_8d55e3ca90e747f8",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_8d55e3ca90e747f8"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "upper_triangular",
-      "provider_job_id": "oj_job_feee180ff1a54dc0"
+      "provider_job_id": "oj_job_feee180ff1a54dc0",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_feee180ff1a54dc0"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "symmetric",
-      "provider_job_id": "oj_job_e1156c9013bc46f3"
+      "provider_job_id": "oj_job_e1156c9013bc46f3",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_e1156c9013bc46f3"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "SK_N8",
-      "provider_job_id": "oj_job_d9fb7fec2f5247b5"
+      "provider_job_id": "oj_job_d9fb7fec2f5247b5",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_d9fb7fec2f5247b5"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "SK_N16",
-      "provider_job_id": "oj_job_ccaef9f875d5414f"
+      "provider_job_id": "oj_job_ccaef9f875d5414f",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_ccaef9f875d5414f"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "SK_N64",
-      "provider_job_id": "oj_job_92796beeae174429"
+      "provider_job_id": "oj_job_92796beeae174429",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_92796beeae174429"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "SK_N128",
-      "provider_job_id": "oj_job_050892d5174f4a62"
+      "provider_job_id": "oj_job_050892d5174f4a62",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_050892d5174f4a62"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "SK_N256",
-      "provider_job_id": "oj_job_a1dcc9047e544b5b"
+      "provider_job_id": "oj_job_a1dcc9047e544b5b",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_a1dcc9047e544b5b"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "SK_N512",
-      "provider_job_id": "oj_job_9e896175f8ae417d"
+      "provider_job_id": "oj_job_9e896175f8ae417d",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_9e896175f8ae417d"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "Portfolio_N32_K8",
-      "provider_job_id": "oj_job_9481552d1882486d"
+      "provider_job_id": "oj_job_9481552d1882486d",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_9481552d1882486d"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "ising_n8_upper",
-      "provider_job_id": "oj_job_e82174f0405340a4"
+      "provider_job_id": "oj_job_e82174f0405340a4",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_e82174f0405340a4"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "ising_n8_sym",
-      "provider_job_id": "oj_job_a7118d6d2e4e4e58"
+      "provider_job_id": "oj_job_a7118d6d2e4e4e58",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_a7118d6d2e4e4e58"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "ising_n32",
-      "provider_job_id": "oj_job_74719ae774fe44a6"
+      "provider_job_id": "oj_job_74719ae774fe44a6",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_74719ae774fe44a6"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "ising_n64",
-      "provider_job_id": "oj_job_d8339d0b51214064"
+      "provider_job_id": "oj_job_d8339d0b51214064",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_d8339d0b51214064"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "BQM_3Reg_N200",
-      "provider_job_id": "oj_job_d6ef1a2ba4e64c1a"
+      "provider_job_id": "oj_job_d6ef1a2ba4e64c1a",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_d6ef1a2ba4e64c1a"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "BQM_3Reg_N1000",
-      "provider_job_id": "oj_job_47a67ae46cab411b"
+      "provider_job_id": "oj_job_47a67ae46cab411b",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_47a67ae46cab411b"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "BQM_3Reg_N5000",
-      "provider_job_id": "oj_job_d2eb817f78ed45c9"
+      "provider_job_id": "oj_job_d2eb817f78ed45c9",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_d2eb817f78ed45c9"
     },
     {
       "wave": "wave2",
       "suite": "optical_solvers",
       "label": "BQM_3Reg_N10000",
-      "provider_job_id": "oj_job_bfe25ed9d50c4375"
+      "provider_job_id": "oj_job_bfe25ed9d50c4375",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_bfe25ed9d50c4375"
     },
     {
       "wave": "wave2",
       "suite": "linear_solver",
       "label": "poisson_n4",
-      "provider_job_id": "oj_job_7ac213bbd5c14fa5"
+      "provider_job_id": "oj_job_7ac213bbd5c14fa5",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_7ac213bbd5c14fa5"
     },
     {
       "wave": "wave2",
       "suite": "linear_solver",
       "label": "poisson_n8",
-      "provider_job_id": "oj_job_20937740cd3845b1"
+      "provider_job_id": "oj_job_20937740cd3845b1",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_20937740cd3845b1"
     },
     {
       "wave": "wave2",
       "suite": "linear_solver",
       "label": "poisson_n16",
-      "provider_job_id": "oj_job_37b5001130ad4b04"
+      "provider_job_id": "oj_job_37b5001130ad4b04",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_37b5001130ad4b04"
     },
     {
       "wave": "wave2",
       "suite": "linear_solver",
       "label": "poisson_n26",
-      "provider_job_id": "oj_job_97c947e1bce04fde"
+      "provider_job_id": "oj_job_97c947e1bce04fde",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_97c947e1bce04fde"
     },
     {
       "wave": "wave2",
       "suite": "linear_solver",
       "label": "cond_n16_k2",
-      "provider_job_id": "oj_job_9bfa2ee407f74802"
+      "provider_job_id": "oj_job_9bfa2ee407f74802",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_9bfa2ee407f74802"
     },
     {
       "wave": "wave2",
       "suite": "linear_solver",
       "label": "cond_n16_k10",
-      "provider_job_id": "oj_job_178f06b4e49c466f"
+      "provider_job_id": "oj_job_178f06b4e49c466f",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_178f06b4e49c466f"
     },
     {
       "wave": "wave2",
       "suite": "linear_solver",
       "label": "cond_n16_k100",
-      "provider_job_id": "oj_job_288d8975c3a14d73"
+      "provider_job_id": "oj_job_288d8975c3a14d73",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_288d8975c3a14d73"
     },
     {
       "wave": "wave2",
       "suite": "linear_solver",
       "label": "cond_n16_k10000",
-      "provider_job_id": "oj_job_791d4beb5017496f"
+      "provider_job_id": "oj_job_791d4beb5017496f",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_791d4beb5017496f"
     },
     {
       "wave": "wave2",
       "suite": "linear_solver",
       "label": "asym_n16_k10",
-      "provider_job_id": "oj_job_ec5654d47dd24066"
+      "provider_job_id": "oj_job_ec5654d47dd24066",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_ec5654d47dd24066"
     },
     {
       "wave": "wave2",
       "suite": "linear_solver",
       "label": "near_singular_n16_k1e8",
-      "provider_job_id": "oj_job_3c009dc1a4ac4ec9"
+      "provider_job_id": "oj_job_3c009dc1a4ac4ec9",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_3c009dc1a4ac4ec9"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "cold_bell_1",
-      "provider_job_id": "oj_job_26b4114a9002484e"
+      "provider_job_id": "oj_job_26b4114a9002484e",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_26b4114a9002484e"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "cold_bell_2",
-      "provider_job_id": "oj_job_16228af35a734f3e"
+      "provider_job_id": "oj_job_16228af35a734f3e",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_16228af35a734f3e"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "cold_bell_3",
-      "provider_job_id": "oj_job_a73a44e605804024"
+      "provider_job_id": "oj_job_a73a44e605804024",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_a73a44e605804024"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "cold_bell_4",
-      "provider_job_id": "oj_job_c3fd96f34e514e15"
+      "provider_job_id": "oj_job_c3fd96f34e514e15",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_c3fd96f34e514e15"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "cold_bell_5",
-      "provider_job_id": "oj_job_a61911aa623d4db2"
+      "provider_job_id": "oj_job_a61911aa623d4db2",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_a61911aa623d4db2"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "warm_h2_bell_1",
-      "provider_job_id": "oj_job_7bee0523a33742ef"
+      "provider_job_id": "oj_job_7bee0523a33742ef",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_7bee0523a33742ef"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "warm_h2_bell_2",
-      "provider_job_id": "oj_job_50d7f4f160204340"
+      "provider_job_id": "oj_job_50d7f4f160204340",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_50d7f4f160204340"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "warm_h2_bell_3",
-      "provider_job_id": "oj_job_427db9e8f7df40e5"
+      "provider_job_id": "oj_job_427db9e8f7df40e5",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_427db9e8f7df40e5"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "warm_h2_bell_4",
-      "provider_job_id": "oj_job_3985cbdc1ef2437d"
+      "provider_job_id": "oj_job_3985cbdc1ef2437d",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_3985cbdc1ef2437d"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "warm_h2_bell_5",
-      "provider_job_id": "oj_job_90237c5883334b2d"
+      "provider_job_id": "oj_job_90237c5883334b2d",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_90237c5883334b2d"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "sequential_3x128",
-      "provider_job_id": "oj_job_ed925a02858342a5"
+      "provider_job_id": "oj_job_ed925a02858342a5",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_ed925a02858342a5"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "sequential_3x128",
-      "provider_job_id": "oj_job_6c46d8ba581744cc"
+      "provider_job_id": "oj_job_6c46d8ba581744cc",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_6c46d8ba581744cc"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "sequential_3x128",
-      "provider_job_id": "oj_job_b435919b952141cc"
+      "provider_job_id": "oj_job_b435919b952141cc",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_b435919b952141cc"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "concurrent_3x128",
-      "provider_job_id": "oj_job_4532bdb2ee8c44a0"
+      "provider_job_id": "oj_job_4532bdb2ee8c44a0",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_4532bdb2ee8c44a0"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "concurrent_3x128",
-      "provider_job_id": "oj_job_c00755c57baa4da1"
+      "provider_job_id": "oj_job_c00755c57baa4da1",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_c00755c57baa4da1"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "concurrent_3x128",
-      "provider_job_id": "oj_job_75623245439b47a2"
+      "provider_job_id": "oj_job_75623245439b47a2",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_75623245439b47a2"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "Workload-A",
-      "provider_job_id": "oj_job_9ad0376549a5433d"
+      "provider_job_id": "oj_job_9ad0376549a5433d",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_9ad0376549a5433d"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "Workload-B",
-      "provider_job_id": "oj_job_5e22429f85db4537"
+      "provider_job_id": "oj_job_5e22429f85db4537",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_5e22429f85db4537"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "Workload-C",
-      "provider_job_id": "oj_job_3bd05ea37f214bc4"
+      "provider_job_id": "oj_job_3bd05ea37f214bc4",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_3bd05ea37f214bc4"
     },
     {
       "wave": "wave2",
       "suite": "cloud_latency",
       "label": "Workload-D",
-      "provider_job_id": "oj_job_522e5609a67d4519"
+      "provider_job_id": "oj_job_522e5609a67d4519",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_522e5609a67d4519"
     },
     {
       "wave": "wave2",
       "suite": "hybrid_benchmark",
       "label": "feature_selection_qubo32",
-      "provider_job_id": "oj_job_7fb0a4b9c48a44a6"
+      "provider_job_id": "oj_job_7fb0a4b9c48a44a6",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_7fb0a4b9c48a44a6"
     },
     {
       "wave": "wave2",
       "suite": "hybrid_benchmark",
       "label": "hybrid_eval_sample_1",
-      "provider_job_id": "oj_job_fc8f023d477d4720"
+      "provider_job_id": "oj_job_fc8f023d477d4720",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_fc8f023d477d4720"
     },
     {
       "wave": "wave2",
       "suite": "hybrid_benchmark",
       "label": "hybrid_eval_sample_2",
-      "provider_job_id": "oj_job_f4acb28a3ad1408e"
+      "provider_job_id": "oj_job_f4acb28a3ad1408e",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_f4acb28a3ad1408e"
     },
     {
       "wave": "wave2",
       "suite": "hybrid_benchmark",
       "label": "hybrid_eval_sample_3",
-      "provider_job_id": "oj_job_6320d5dd7a694890"
+      "provider_job_id": "oj_job_6320d5dd7a694890",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_6320d5dd7a694890"
     },
     {
       "wave": "wave2",
       "suite": "hybrid_benchmark",
       "label": "hybrid_eval_sample_4",
-      "provider_job_id": "oj_job_1aa2803f3bca4b6c"
+      "provider_job_id": "oj_job_1aa2803f3bca4b6c",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_1aa2803f3bca4b6c"
     },
     {
       "wave": "wave2",
       "suite": "hybrid_benchmark",
       "label": "hybrid_eval_sample_5",
-      "provider_job_id": "oj_job_85f058543ff24ff5"
+      "provider_job_id": "oj_job_85f058543ff24ff5",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_85f058543ff24ff5"
     },
     {
       "wave": "wave2",
       "suite": "hybrid_benchmark",
       "label": "hybrid_eval_sample_6",
-      "provider_job_id": "oj_job_7530ef380cc94d5e"
+      "provider_job_id": "oj_job_7530ef380cc94d5e",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_7530ef380cc94d5e"
     },
     {
       "wave": "wave2",
       "suite": "hybrid_benchmark",
       "label": "hybrid_eval_sample_7",
-      "provider_job_id": "oj_job_067649809f104731"
+      "provider_job_id": "oj_job_067649809f104731",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_067649809f104731"
     },
     {
       "wave": "wave2",
       "suite": "hybrid_benchmark",
       "label": "hybrid_eval_sample_8",
-      "provider_job_id": "oj_job_4472506097374ee6"
+      "provider_job_id": "oj_job_4472506097374ee6",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_4472506097374ee6"
     },
     {
       "wave": "wave2",
       "suite": "hybrid_benchmark",
       "label": "hybrid_eval_sample_9",
-      "provider_job_id": "oj_job_5955c9c343954c37"
+      "provider_job_id": "oj_job_5955c9c343954c37",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_5955c9c343954c37"
     },
     {
       "wave": "wave2",
       "suite": "hybrid_benchmark",
       "label": "hybrid_eval_sample_10",
-      "provider_job_id": "oj_job_c4a534dd1d7e4a04"
+      "provider_job_id": "oj_job_c4a534dd1d7e4a04",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_c4a534dd1d7e4a04"
     },
     {
       "wave": "wave2_5_postfix",
       "suite": "api_postfix_verification",
       "label": "P1_ising_sign",
-      "provider_job_id": "oj_job_38d5499cae27450a"
+      "provider_job_id": "oj_job_38d5499cae27450a",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_38d5499cae27450a"
     },
     {
       "wave": "wave2_5_postfix",
       "suite": "api_postfix_verification",
       "label": "P2_ising_upper",
-      "provider_job_id": "oj_job_7934554258254330"
+      "provider_job_id": "oj_job_7934554258254330",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_7934554258254330"
     },
     {
       "wave": "wave2_5_postfix",
       "suite": "api_postfix_verification",
       "label": "P2_ising_symmetric",
-      "provider_job_id": "oj_job_fd544651267e46dc"
+      "provider_job_id": "oj_job_fd544651267e46dc",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_fd544651267e46dc"
     },
     {
       "wave": "wave2_5_postfix",
       "suite": "api_postfix_verification",
       "label": "P3_qubo_hybrid_billing",
-      "provider_job_id": "oj_job_318f5fdbc7fc4aa5"
+      "provider_job_id": "oj_job_318f5fdbc7fc4aa5",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_318f5fdbc7fc4aa5"
     },
     {
       "wave": "wave2_5_postfix",
       "suite": "api_postfix_verification",
       "label": "P4_linear_cond100",
-      "provider_job_id": "oj_job_8c8a97e9b325489f"
+      "provider_job_id": "oj_job_8c8a97e9b325489f",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_8c8a97e9b325489f"
     },
     {
       "wave": "wave2_5_postfix",
       "suite": "api_postfix_verification",
       "label": "P5_cut_k6_nonclifford",
-      "provider_job_id": "oj_job_f5ac076ae403463e"
+      "provider_job_id": "oj_job_f5ac076ae403463e",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_f5ac076ae403463e"
     },
     {
       "wave": "wave2_5_postfix",
       "suite": "api_postfix_verification",
       "label": "P5_bell_2q_clifford",
-      "provider_job_id": "oj_job_399d9848543a44c6"
+      "provider_job_id": "oj_job_399d9848543a44c6",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_399d9848543a44c6"
     }
   ]
 }

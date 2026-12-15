@@ -1,0 +1,5 @@
+code,n_qubits,distance,shots,logical_survival,ci_95_low,ci_95_high,syndrome_detection_rate,raw_exact_rate,provider_job_id,physical_qpu_executed
+"[[4,2,2]]",4,2,200,1.0,0.9811546736227335,1.0,0.0,1.0,oj_job_fe68e9e2beda4dce,True
+Rep d=3,3,3,200,1.0,0.9811546736227335,1.0,0.01,0.99,oj_job_b354e66ac5e44d4e,True
+Rep d=5,5,5,200,1.0,0.9811546736227335,1.0,0.005,0.995,oj_job_88c7bcc3bd3c4d6a,True
+Rep d=7,7,7,200,1.0,0.9811546736227335,1.0,0.015,0.985,oj_job_961ceb4921de4949,True

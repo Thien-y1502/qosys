@@ -1,0 +1,7 @@
+depth,n_layers_half,status,shots,survival_prob,sem,ci_95_low,ci_95_high,tvd_vs_ideal,execution_time_s,wall_time_s,provider_job_id,physical_qpu_executed
+2,1,COMPLETED,200,1.0,0.0,0.9811546736227335,1.0,0.0,1.873,0.0,oj_job_73a5055865464439,True
+4,2,COMPLETED,200,1.0,0.0,0.9811546736227335,1.0,0.0,1.883,0.0,oj_job_1514df3f23b349f9,True
+8,4,COMPLETED,200,1.0,0.0,0.9811546736227335,1.0,0.0,1.899,0.0,oj_job_9744f1926bc048a2,True
+16,8,COMPLETED,200,1.0,0.0,0.9811546736227335,1.0,0.0,1.936,0.0,oj_job_61a9cdb1d67a4bb5,True
+32,16,COMPLETED,200,1.0,0.0,0.9811546736227335,1.0,0.0,2.004,0.0,oj_job_b45c88a4e1d049b9,True
+64,32,COMPLETED,200,1.0,0.0,0.9811546736227335,1.0,0.0,2.149,0.0,oj_job_57b7d3ec419d43d7,True

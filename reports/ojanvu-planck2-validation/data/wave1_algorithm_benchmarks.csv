@@ -1,0 +1,7 @@
+benchmark,metric_name,metric_value,notes,provider_job_ids
+qaoa_maxcut_4node,best_sampled_cut_vs_exact,4.0 / 4.0,"expected_cut=1.750, approx_ratio=0.4375",oj_job_28bb436a324b4089|oj_job_a1fde5c1d1e0406c|oj_job_934ac7d078c941a7|oj_job_96a5a86af3db443d|oj_job_c6c9bfd0e3484068|oj_job_44ba104f26874c6f
+vqe_h2_2q,ground_energy_ha,-1.1345 +/- 0.0226,"exact=-1.1549 Ha, abs_err=0.0204 Ha",oj_job_680a3a5b6c16474a|oj_job_4cc892096bd34413|oj_job_655ed41b99894420|oj_job_a108a45c70ee4420|oj_job_076f59a4b57049c9|oj_job_cc6a621806fe4d38|oj_job_9b7245111766494a|oj_job_5a18ea36aaed421d|oj_job_d5c99349eaae4356|oj_job_9f21ac85ec51474a
+grover_3q,target_prob,0.234375,Wave 1 pre-patch non-Clifford multi-controlled baseline,oj_job_7c81dcd79a5a4f5a
+grover_4q,target_prob,0.046875,Wave 1 pre-patch non-Clifford multi-controlled baseline,oj_job_6719db956fc94c5e
+qft_4q_roundtrip,target_prob,1.0000,tvd_vs_mps=0.0000 (100% exact roundtrip),oj_job_b04e10d847d2493d
+bell_2q_calibration_probe,bell_correlation,1.0000,"100 shots, parity_err=0.0000, classical_fidelity=0.9995",oj_job_5aca2a64cd3c4e19
