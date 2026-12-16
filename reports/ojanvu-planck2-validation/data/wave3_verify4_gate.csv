@@ -1,0 +1,5 @@
+label,n_qubits,gate_count,shots,execution_mode,execution_time_s,metric,value,threshold,gate_passed,provider_job_id
+verify4_192q_bell_xx,192,384,24,NATIVE_CLIFFORD_MBQC,2.36,mean_xx,1.000000,mean_xx > +0.90,1,oj_job_211092b406074b72
+verify4_336q_bell_xx,336,672,24,NATIVE_CLIFFORD_MBQC,3.501,mean_xx,0.999008,mean_xx > +0.90,1,oj_job_afd0accfc16f4ab6
+verify4_336q_bell_yy_sdg_h,336,1008,24,NATIVE_CLIFFORD_MBQC,4.283,mean_yy,-1.000000,mean_yy < -0.90,1,oj_job_83fc0f44f7b94276
+verify4_336q_cluster_2d_16x21_cz,336,1139,24,NATIVE_CLIFFORD_MBQC,12.766,mean_kv_a,1.000000,mean_kv_a > +0.90,1,oj_job_31a5a20ea8e24e16

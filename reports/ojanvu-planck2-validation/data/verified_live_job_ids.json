@@ -1,5 +1,5 @@
 {
-  "report_title": "Ojanvu Planck 2 (Room-Temperature Quantum Computer) — Hardware Validation & QOSys Integration Report",
+  "report_title": "Ojanvu Planck 2 (Room-Temperature Quantum Computer) \u2014 Hardware Validation & QOSys Integration Report",
   "organization": "Ojanvu Quantum Labs",
   "organization_url": "https://www.ojanvu.com",
   "cloud_platform": "Ojanvu Quantum Cloud",
@@ -13,12 +13,13 @@
   "device_id": "qpu_254f9eac3455",
   "device_name": "alpha",
   "processor": "Ojanvu Planck 2 (Room-Temperature Quantum Computer)",
-  "total_campaign_jobs_all_waves": 126,
-  "verified_public_job_count": 119,
+  "total_campaign_jobs_all_waves": 186,
+  "verified_public_job_count": 179,
   "wave_public_counts": {
     "wave1": 41,
     "wave2": 71,
-    "wave2_5_postfix": 7
+    "wave2_5_postfix": 7,
+    "wave3_336q_certification": 60
   },
   "wave2_5_postfix_summary": {
     "total_shots": 286,
@@ -865,6 +866,630 @@
       "label": "P5_bell_2q_clifford",
       "provider_job_id": "oj_job_399d9848543a44c6",
       "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_399d9848543a44c6"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "phase3b_verify4",
+      "label": "verify4_192q_bell_xx",
+      "n_qubits": 192,
+      "shots": 24,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_211092b406074b72",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_211092b406074b72"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "phase3b_verify4",
+      "label": "verify4_336q_bell_xx",
+      "n_qubits": 336,
+      "shots": 24,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_afd0accfc16f4ab6",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_afd0accfc16f4ab6"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "phase3b_verify4",
+      "label": "verify4_336q_bell_yy_sdg_h",
+      "n_qubits": 336,
+      "shots": 24,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_83fc0f44f7b94276",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_83fc0f44f7b94276"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "phase3b_verify4",
+      "label": "verify4_336q_cluster_2d_16x21_cz",
+      "n_qubits": 336,
+      "shots": 24,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_31a5a20ea8e24e16",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_31a5a20ea8e24e16"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S1",
+      "label": "s1_all_0",
+      "n_qubits": 336,
+      "shots": 128,
+      "execution_mode": "NATIVE_OPTICAL_1Q",
+      "provider_job_id": "oj_job_dc6423ba617849cc",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_dc6423ba617849cc"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S1",
+      "label": "s1_all_1",
+      "n_qubits": 336,
+      "shots": 128,
+      "execution_mode": "NATIVE_OPTICAL_1Q",
+      "provider_job_id": "oj_job_60ab3750caba49a1",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_60ab3750caba49a1"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S1",
+      "label": "s1_alt_0101",
+      "n_qubits": 336,
+      "shots": 128,
+      "execution_mode": "NATIVE_OPTICAL_1Q",
+      "provider_job_id": "oj_job_8206b8ddc3b94209",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_8206b8ddc3b94209"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S1",
+      "label": "s1_alt_1010",
+      "n_qubits": 336,
+      "shots": 128,
+      "execution_mode": "NATIVE_OPTICAL_1Q",
+      "provider_job_id": "oj_job_ed67efa09c94441a",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_ed67efa09c94441a"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S1",
+      "label": "s1_prng_seed42",
+      "n_qubits": 336,
+      "shots": 128,
+      "execution_mode": "NATIVE_OPTICAL_1Q",
+      "provider_job_id": "oj_job_bd57a93cf78e4fb6",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_bd57a93cf78e4fb6"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S1",
+      "label": "s1_x_plus",
+      "n_qubits": 336,
+      "shots": 128,
+      "execution_mode": "NATIVE_OPTICAL_1Q",
+      "provider_job_id": "oj_job_943df46841614472",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_943df46841614472"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_64_even_zz",
+      "n_qubits": 64,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_3766c6b793cb46d7",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_3766c6b793cb46d7"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_64_even_xx",
+      "n_qubits": 64,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_ae9e487ec25d4048",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_ae9e487ec25d4048"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_64_even_yy",
+      "n_qubits": 64,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_f348ddfaf193411c",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_f348ddfaf193411c"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_128_even_zz",
+      "n_qubits": 128,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_c7318fb1b4c04cf3",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_c7318fb1b4c04cf3"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_128_even_xx",
+      "n_qubits": 128,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_1725df9f92794b0f",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_1725df9f92794b0f"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_128_even_yy",
+      "n_qubits": 128,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_c4f035c2ea754c0c",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_c4f035c2ea754c0c"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_256_even_zz",
+      "n_qubits": 256,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_b001c5d222784391",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_b001c5d222784391"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_256_even_xx",
+      "n_qubits": 256,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_eda8b3d1b54c4259",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_eda8b3d1b54c4259"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_256_even_yy",
+      "n_qubits": 256,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_779d0a911c2745d5",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_779d0a911c2745d5"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_336_even_zz",
+      "n_qubits": 336,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_0a6b943247194d4c",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_0a6b943247194d4c"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_336_even_xx",
+      "n_qubits": 336,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_0de060dfc37146e0",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_0de060dfc37146e0"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_336_even_yy",
+      "n_qubits": 336,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_7aa37eebe7874319",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_7aa37eebe7874319"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_336_odd_shifted_zz",
+      "n_qubits": 336,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_2883119bee7b4eba",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_2883119bee7b4eba"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_336_odd_shifted_xx",
+      "n_qubits": 336,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_70375c22b1574706",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_70375c22b1574706"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_336_odd_shifted_yy",
+      "n_qubits": 336,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_cc2130aed49f42f5",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_cc2130aed49f42f5"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_32_isolated_zz",
+      "n_qubits": 32,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_8715186368b8447e",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_8715186368b8447e"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_32_isolated_xx",
+      "n_qubits": 32,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_fca3dbf85e9744ce",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_fca3dbf85e9744ce"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S2",
+      "label": "s2_32_isolated_yy",
+      "n_qubits": 32,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_7e43b57095354a08",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_7e43b57095354a08"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_1d_64_a_x_b_z",
+      "n_qubits": 64,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_e246fd6782984428",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_e246fd6782984428"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_1d_64_a_z_b_x",
+      "n_qubits": 64,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_5a1f3fc46a534dca",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_5a1f3fc46a534dca"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_1d_128_a_x_b_z",
+      "n_qubits": 128,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_82a5e9692e0b43d8",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_82a5e9692e0b43d8"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_1d_128_a_z_b_x",
+      "n_qubits": 128,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_9304a6a588ef4f84",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_9304a6a588ef4f84"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_1d_256_a_x_b_z",
+      "n_qubits": 256,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_b6050e3b1c6c4a82",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_b6050e3b1c6c4a82"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_1d_256_a_z_b_x",
+      "n_qubits": 256,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_c7d07121ad094f2a",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_c7d07121ad094f2a"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_1d_336_a_x_b_z",
+      "n_qubits": 336,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_1bbf5c52f90247b8",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_1bbf5c52f90247b8"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_1d_336_a_z_b_x",
+      "n_qubits": 336,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_9bc312571e7348e6",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_9bc312571e7348e6"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_2d_8x8_a_x_b_z",
+      "n_qubits": 64,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_2cd487a66d034b59",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_2cd487a66d034b59"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_2d_8x8_a_z_b_x",
+      "n_qubits": 64,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_e36a98bb27b94a0f",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_e36a98bb27b94a0f"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_2d_8x16_a_x_b_z",
+      "n_qubits": 128,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_95b85d639eaa49d8",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_95b85d639eaa49d8"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_2d_8x16_a_z_b_x",
+      "n_qubits": 128,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_5a14f612a5fa4ec1",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_5a14f612a5fa4ec1"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_2d_16x16_a_x_b_z",
+      "n_qubits": 256,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_57d362e687884102",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_57d362e687884102"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_2d_16x16_a_z_b_x",
+      "n_qubits": 256,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_a64a4af579364d72",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_a64a4af579364d72"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_2d_16x21_a_x_b_z",
+      "n_qubits": 336,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_b4ec2131ec7f4029",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_b4ec2131ec7f4029"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S3",
+      "label": "s3_2d_16x21_a_z_b_x",
+      "n_qubits": 336,
+      "shots": 128,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_1e10a821efe648b0",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_1e10a821efe648b0"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_pos_32_z",
+      "n_qubits": 32,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_6ee3b4f2c7734c7a",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_6ee3b4f2c7734c7a"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_pos_32_x",
+      "n_qubits": 32,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_a9ee9dbcfb354d34",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_a9ee9dbcfb354d34"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_pos_64_z",
+      "n_qubits": 64,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_1bbf720082bc46ee",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_1bbf720082bc46ee"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_pos_64_x",
+      "n_qubits": 64,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_39ec3047f6884aa4",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_39ec3047f6884aa4"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_pos_128_z",
+      "n_qubits": 128,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_b792bd1649494115",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_b792bd1649494115"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_pos_128_x",
+      "n_qubits": 128,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_4623c141e63949cd",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_4623c141e63949cd"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_pos_256_z",
+      "n_qubits": 256,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_2f1ad308647a45ec",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_2f1ad308647a45ec"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_pos_256_x",
+      "n_qubits": 256,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_340ffe1b87cb46ba",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_340ffe1b87cb46ba"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_pos_336_z",
+      "n_qubits": 336,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_f63fe5f98304427b",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_f63fe5f98304427b"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_pos_336_x",
+      "n_qubits": 336,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_c79b48e679c14c85",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_c79b48e679c14c85"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_neg_64_x",
+      "n_qubits": 64,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_4bc4aeccc16e4906",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_4bc4aeccc16e4906"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_neg_128_x",
+      "n_qubits": 128,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_1df9efa9fe4d4361",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_1df9efa9fe4d4361"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_neg_256_x",
+      "n_qubits": 256,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_86af4affda724fda",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_86af4affda724fda"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S4",
+      "label": "s4_ghz_neg_336_x",
+      "n_qubits": 336,
+      "shots": 256,
+      "execution_mode": "NATIVE_CLIFFORD_MBQC",
+      "provider_job_id": "oj_job_13d7d945c3db46c6",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_13d7d945c3db46c6"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S5_PHYSICS",
+      "label": "p4_linear_cond_n16_k100",
+      "n_qubits": 16,
+      "shots": 100,
+      "execution_mode": "OPTICAL_LINEAR_SOLVER",
+      "provider_job_id": "oj_job_093c109a1bad4e1f",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_093c109a1bad4e1f"
+    },
+    {
+      "wave": "wave3_336q_certification",
+      "suite": "S5_PHYSICS",
+      "label": "nonclifford_7q_k2_rz03",
+      "n_qubits": 7,
+      "shots": 32,
+      "execution_mode": "HYBRID_CIRCUIT_CUTTING",
+      "provider_job_id": "oj_job_87efdd5abb0d4a64",
+      "verify_url": "https://cloud.ojanvu.com/verify?job=oj_job_87efdd5abb0d4a64"
     }
-  ]
+  ],
+  "wave3_336q_certification_summary": {
+    "verify4_gate_passed": true,
+    "verify4_shots": 96,
+    "phase3b_shots": 11008,
+    "s5_physics_shots": 132,
+    "total_wave3_live_shots": 11236,
+    "verified_wave3_live_job_count": 60,
+    "healthy_qubits": 336,
+    "certified_gme_width": {
+      "ghz_max_n": 336,
+      "cluster_1d_max_n": 336,
+      "cluster_2d_max_n": 336
+    },
+    "crosstalk": {
+      "f_32q_isolated_mean": 0.99755859375,
+      "f_336q_simultaneous_mean": 0.9981980096726191,
+      "delta_f_xtalk": -0.0006394159226190688,
+      "welch_p_value": 0.1670091341562527,
+      "mwu_p_value": 0.08655701811349702
+    },
+    "s5_telemetry_passed": true,
+    "p4_linear_status": "STILL_QUANTIZED_OR_DEGRADED",
+    "hybrid_circuit_cutting_intact": true
+  }
 }
