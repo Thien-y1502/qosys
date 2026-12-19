@@ -107,95 +107,97 @@ def _load_blocking_ipc_comparison(
     task_switches = derived.get("task_switches", {})
     cpl3_preempts = derived.get("cpl3_timer_preemptions", {})
 
-    warm_before_med = float(warm_rpc.get("before", {}).get("median", 0.0))
-    warm_after_med = float(warm_rpc.get("after", {}).get("median", 0.0))
-    warm_speedup_med = round(warm_before_med / warm_after_med, 3) if warm_after_med > 0.0 else 0.0
+    warm_before_med = float(warm_rpc["before"]["median"])
+    warm_after_med = float(warm_rpc["after"]["median"])
+    if warm_after_med <= 0.0:
+        raise ValueError(f"warm_after_med must be > 0, got {warm_after_med}")
+    warm_speedup_med = round(warm_before_med / warm_after_med, 3)
 
     rel_ba = str(ba_path.relative_to(REPO_ROOT)).replace("\\", "/") if ba_path.is_relative_to(REPO_ROOT) else str(ba_path)
     summary_block: dict[str, Any] = {
         "source_json": rel_ba,
-        "date": str(raw.get("date", "2026-12-02")),
-        "workstream": str(raw.get("workstream", "H1_BLOCKING_IPC_SCHEDULER_UPGRADE")),
-        "clock_source": str(raw.get("clock_source", "ACPI_HPET_100MHZ_DIRECT")),
-        "evidence_class": str(raw.get("evidence_class", "QEMU_TCG_NATIVE_KERNEL")),
-        "physical_qpu_executed": bool(raw.get("physical_qpu_executed", False)),
-        "g7_acceptance_status": str(raw.get("g7_acceptance_status", "")),
-        "substitution_pair_status": str(raw.get("substitution_pair_status", "")),
+        "date": str(raw["date"]),
+        "workstream": str(raw["workstream"]),
+        "clock_source": str(raw["clock_source"]),
+        "evidence_class": str(raw["evidence_class"]),
+        "physical_qpu_executed": bool(raw["physical_qpu_executed"]),
+        "g7_acceptance_status": str(raw["g7_acceptance_status"]),
+        "substitution_pair_status": str(raw["substitution_pair_status"]),
         "warm_steady_state_rpc": {
-            "before_mean_ns": float(warm_rpc.get("before", {}).get("mean", 0.0)),
+            "before_mean_ns": float(warm_rpc["before"]["mean"]),
             "before_median_ns": warm_before_med,
-            "before_min_ns": float(warm_rpc.get("before", {}).get("min", 0.0)),
-            "before_max_ns": float(warm_rpc.get("before", {}).get("max", 0.0)),
-            "after_mean_ns": float(warm_rpc.get("after", {}).get("mean", 0.0)),
+            "before_min_ns": float(warm_rpc["before"]["min"]),
+            "before_max_ns": float(warm_rpc["before"]["max"]),
+            "after_mean_ns": float(warm_rpc["after"]["mean"]),
             "after_median_ns": warm_after_med,
-            "after_min_ns": float(warm_rpc.get("after", {}).get("min", 0.0)),
-            "after_max_ns": float(warm_rpc.get("after", {}).get("max", 0.0)),
-            "speedup_mean_x": float(warm_rpc.get("speedup_mean_x", 0.0)),
+            "after_min_ns": float(warm_rpc["after"]["min"]),
+            "after_max_ns": float(warm_rpc["after"]["max"]),
+            "speedup_mean_x": float(warm_rpc["speedup_mean_x"]),
             "speedup_median_x": warm_speedup_med,
         },
         "cold_first_request_rpc": {
-            "before_mean_ns": float(cold_rpc.get("before_mean_per_call_ns", 0.0)),
-            "before_median_ns": float(cold_rpc.get("before_median_per_call_ns", 0.0)),
-            "before_min_ns": float(cold_rpc.get("before_min_per_call_ns", 0.0)),
-            "before_max_ns": float(cold_rpc.get("before_max_per_call_ns", 0.0)),
-            "after_mean_ns": float(cold_rpc.get("after_mean_per_call_ns", 0.0)),
-            "after_median_ns": float(cold_rpc.get("after_median_per_call_ns", 0.0)),
-            "after_min_ns": float(cold_rpc.get("after_min_per_call_ns", 0.0)),
-            "after_max_ns": float(cold_rpc.get("after_max_per_call_ns", 0.0)),
-            "speedup_mean_x": float(cold_rpc.get("speedup_mean_x", 0.0)),
-            "speedup_median_x": float(cold_rpc.get("speedup_median_x", 0.0)),
-            "speedup_min_to_min_x": float(cold_rpc.get("speedup_min_to_min_x", 0.0)),
+            "before_mean_ns": float(cold_rpc["before_mean_per_call_ns"]),
+            "before_median_ns": float(cold_rpc["before_median_per_call_ns"]),
+            "before_min_ns": float(cold_rpc["before_min_per_call_ns"]),
+            "before_max_ns": float(cold_rpc["before_max_per_call_ns"]),
+            "after_mean_ns": float(cold_rpc["after_mean_per_call_ns"]),
+            "after_median_ns": float(cold_rpc["after_median_per_call_ns"]),
+            "after_min_ns": float(cold_rpc["after_min_per_call_ns"]),
+            "after_max_ns": float(cold_rpc["after_max_per_call_ns"]),
+            "speedup_mean_x": float(cold_rpc["speedup_mean_x"]),
+            "speedup_median_x": float(cold_rpc["speedup_median_x"]),
+            "speedup_min_to_min_x": float(cold_rpc["speedup_min_to_min_x"]),
         },
         "qhal_driver_roundtrip": {
-            "before_mean_ns": float(qhal_rt.get("before_mean_per_call_ns", 0.0)),
-            "before_median_ns": float(qhal_rt.get("before_median_per_call_ns", 0.0)),
-            "after_mean_ns": float(qhal_rt.get("after_mean_per_call_ns", 0.0)),
-            "after_median_ns": float(qhal_rt.get("after_median_per_call_ns", 0.0)),
-            "speedup_mean_x": float(qhal_rt.get("speedup_mean_x", 0.0)),
-            "speedup_median_x": float(qhal_rt.get("speedup_median_x", 0.0)),
-            "speedup_min_to_min_x": float(qhal_rt.get("speedup_min_to_min_x", 0.0)),
+            "before_mean_ns": float(qhal_rt["before_mean_per_call_ns"]),
+            "before_median_ns": float(qhal_rt["before_median_per_call_ns"]),
+            "after_mean_ns": float(qhal_rt["after_mean_per_call_ns"]),
+            "after_median_ns": float(qhal_rt["after_median_per_call_ns"]),
+            "speedup_mean_x": float(qhal_rt["speedup_mean_x"]),
+            "speedup_median_x": float(qhal_rt["speedup_median_x"]),
+            "speedup_min_to_min_x": float(qhal_rt["speedup_min_to_min_x"]),
         },
         "cancel_win_rpc": {
-            "before_mean_ns": float(cancel_rpc.get("before", {}).get("mean", 0.0)),
-            "before_median_ns": float(cancel_rpc.get("before", {}).get("median", 0.0)),
-            "after_mean_ns": float(cancel_rpc.get("after", {}).get("mean", 0.0)),
-            "after_median_ns": float(cancel_rpc.get("after", {}).get("median", 0.0)),
-            "speedup_mean_x": float(cancel_rpc.get("speedup_mean_x", 0.0)),
+            "before_mean_ns": float(cancel_rpc["before"]["mean"]),
+            "before_median_ns": float(cancel_rpc["before"]["median"]),
+            "after_mean_ns": float(cancel_rpc["after"]["mean"]),
+            "after_median_ns": float(cancel_rpc["after"]["median"]),
+            "speedup_mean_x": float(cancel_rpc["speedup_mean_x"]),
         },
         "one_way_ipc_wake_cr3_switch": {
-            "send_to_qexecd_wake_mean_ns": float(send_wake.get("mean", 0.0)),
-            "send_to_qexecd_wake_median_ns": float(send_wake.get("median", 0.0)),
-            "send_to_qexecd_wake_min_ns": float(send_wake.get("min", 0.0)),
-            "send_to_qexecd_wake_max_ns": float(send_wake.get("max", 0.0)),
-            "reply_to_app_wake_mean_ns": float(reply_wake.get("mean", 0.0)),
-            "reply_to_app_wake_median_ns": float(reply_wake.get("median", 0.0)),
-            "pure_app_ipc_overhead_mean_ns": float(pure_ipc.get("mean", 0.0)),
-            "pure_app_ipc_overhead_median_ns": float(pure_ipc.get("median", 0.0)),
+            "send_to_qexecd_wake_mean_ns": float(send_wake["mean"]),
+            "send_to_qexecd_wake_median_ns": float(send_wake["median"]),
+            "send_to_qexecd_wake_min_ns": float(send_wake["min"]),
+            "send_to_qexecd_wake_max_ns": float(send_wake["max"]),
+            "reply_to_app_wake_mean_ns": float(reply_wake["mean"]),
+            "reply_to_app_wake_median_ns": float(reply_wake["median"]),
+            "pure_app_ipc_overhead_mean_ns": float(pure_ipc["mean"]),
+            "pure_app_ipc_overhead_median_ns": float(pure_ipc["median"]),
         },
         "spin_poll_syscall_reductions": {
             "app_primary": {
-                "before_mean": float(app_sys.get("before", {}).get("mean", 0.0)),
-                "after_mean": float(app_sys.get("after", {}).get("mean", 0.0)),
-                "reduction_x": float(app_sys.get("reduction_x", 0.0)),
+                "before_mean": float(app_sys["before"]["mean"]),
+                "after_mean": float(app_sys["after"]["mean"]),
+                "reduction_x": float(app_sys["reduction_x"]),
             },
             "qdriver_ideal": {
-                "before_mean": float(ideal_sys.get("before", {}).get("mean", 0.0)),
-                "after_mean": float(ideal_sys.get("after", {}).get("mean", 0.0)),
-                "reduction_x": float(ideal_sys.get("reduction_x", 0.0)),
+                "before_mean": float(ideal_sys["before"]["mean"]),
+                "after_mean": float(ideal_sys["after"]["mean"]),
+                "reduction_x": float(ideal_sys["reduction_x"]),
             },
             "qdriver_alternate": {
-                "before_mean": float(alt_sys.get("before", {}).get("mean", 0.0)),
-                "after_mean": float(alt_sys.get("after", {}).get("mean", 0.0)),
-                "reduction_x": float(alt_sys.get("reduction_x", 0.0)),
+                "before_mean": float(alt_sys["before"]["mean"]),
+                "after_mean": float(alt_sys["after"]["mean"]),
+                "reduction_x": float(alt_sys["reduction_x"]),
             },
         },
         "scheduler_counters": {
-            "timer_ticks_before_mean": float(timer_ticks.get("before", {}).get("mean", 0.0)),
-            "timer_ticks_after_mean": float(timer_ticks.get("after", {}).get("mean", 0.0)),
-            "task_switches_before_mean": float(task_switches.get("before", {}).get("mean", 0.0)),
-            "task_switches_after_mean": float(task_switches.get("after", {}).get("mean", 0.0)),
-            "cpl3_timer_preemptions_before_mean": float(cpl3_preempts.get("before", {}).get("mean", 0.0)),
-            "cpl3_timer_preemptions_after_mean": float(cpl3_preempts.get("after", {}).get("mean", 0.0)),
+            "timer_ticks_before_mean": float(timer_ticks["before"]["mean"]),
+            "timer_ticks_after_mean": float(timer_ticks["after"]["mean"]),
+            "task_switches_before_mean": float(task_switches["before"]["mean"]),
+            "task_switches_after_mean": float(task_switches["after"]["mean"]),
+            "cpl3_timer_preemptions_before_mean": float(cpl3_preempts["before"]["mean"]),
+            "cpl3_timer_preemptions_after_mean": float(cpl3_preempts["after"]["mean"]),
         },
         "official_8_metrics": official,
     }
@@ -221,20 +223,22 @@ def _load_blocking_ipc_comparison(
         ("warm_steady_state_rpc_ns", "app.primary", warm_rpc, "ns"),
         ("cancel_win_rpc_ns", "app.primary", cancel_rpc, "ns"),
     ):
-        b_med = float(obj.get("before", {}).get("median", 0.0))
-        a_med = float(obj.get("after", {}).get("median", 0.0))
+        b_med = float(obj["before"]["median"])
+        a_med = float(obj["after"]["median"])
+        if a_med <= 0.0:
+            raise ValueError(f"{label} after median must be > 0, got {a_med}")
         csv_rows.append(
             {
                 "category": "derived_ipc_ns",
                 "component": comp,
                 "metric": label,
                 "unit": unit,
-                "before_mean": float(obj.get("before", {}).get("mean", 0.0)),
+                "before_mean": float(obj["before"]["mean"]),
                 "before_median": b_med,
-                "after_mean": float(obj.get("after", {}).get("mean", 0.0)),
+                "after_mean": float(obj["after"]["mean"]),
                 "after_median": a_med,
-                "improvement_mean_x": float(obj.get("speedup_mean_x", 0.0)),
-                "improvement_median_x": round(b_med / a_med, 3) if a_med > 0.0 else 0.0,
+                "improvement_mean_x": float(obj["speedup_mean_x"]),
+                "improvement_median_x": round(b_med / a_med, 3),
                 "evidence_class": "QEMU_TCG_NATIVE_KERNEL",
             }
         )
@@ -251,8 +255,8 @@ def _load_blocking_ipc_comparison(
                 "unit": "ns",
                 "before_mean": "",
                 "before_median": "",
-                "after_mean": float(obj.get("mean", 0.0)),
-                "after_median": float(obj.get("median", 0.0)),
+                "after_mean": float(obj["mean"]),
+                "after_median": float(obj["median"]),
                 "improvement_mean_x": "",
                 "improvement_median_x": "",
                 "evidence_class": "QEMU_TCG_NATIVE_KERNEL",
@@ -263,20 +267,22 @@ def _load_blocking_ipc_comparison(
         ("qdriver_ideal_syscalls", "qdriver.ideal", ideal_sys),
         ("qdriver_alternate_syscalls", "qdriver.alternate", alt_sys),
     ):
-        b_med = float(obj.get("before", {}).get("median", 0.0))
-        a_med = float(obj.get("after", {}).get("median", 0.0))
+        b_med = float(obj["before"]["median"])
+        a_med = float(obj["after"]["median"])
+        if a_med <= 0.0:
+            raise ValueError(f"{label} after median must be > 0, got {a_med}")
         csv_rows.append(
             {
                 "category": "syscall_count_reduction",
                 "component": comp,
                 "metric": label,
                 "unit": "syscalls",
-                "before_mean": float(obj.get("before", {}).get("mean", 0.0)),
+                "before_mean": float(obj["before"]["mean"]),
                 "before_median": b_med,
-                "after_mean": float(obj.get("after", {}).get("mean", 0.0)),
+                "after_mean": float(obj["after"]["mean"]),
                 "after_median": a_med,
-                "improvement_mean_x": float(obj.get("reduction_x", 0.0)),
-                "improvement_median_x": round(b_med / a_med, 3) if a_med > 0.0 else 0.0,
+                "improvement_mean_x": float(obj["reduction_x"]),
+                "improvement_median_x": round(b_med / a_med, 3),
                 "evidence_class": "QEMU_TCG_NATIVE_KERNEL",
             }
         )
@@ -285,10 +291,12 @@ def _load_blocking_ipc_comparison(
         ("task_switches", task_switches),
         ("cpl3_timer_preemptions", cpl3_preempts),
     ):
-        b_mean = float(obj.get("before", {}).get("mean", 0.0))
-        a_mean = float(obj.get("after", {}).get("mean", 0.0))
-        b_med = float(obj.get("before", {}).get("median", 0.0))
-        a_med = float(obj.get("after", {}).get("median", 0.0))
+        b_mean = float(obj["before"]["mean"])
+        a_mean = float(obj["after"]["mean"])
+        b_med = float(obj["before"]["median"])
+        a_med = float(obj["after"]["median"])
+        if a_mean <= 0.0 or a_med <= 0.0:
+            raise ValueError(f"{label} after counter must be > 0, got mean={a_mean}, med={a_med}")
         csv_rows.append(
             {
                 "category": "scheduler_counter",
@@ -299,8 +307,8 @@ def _load_blocking_ipc_comparison(
                 "before_median": b_med,
                 "after_mean": a_mean,
                 "after_median": a_med,
-                "improvement_mean_x": round(b_mean / a_mean, 3) if a_mean > 0.0 else 0.0,
-                "improvement_median_x": round(b_med / a_med, 3) if a_med > 0.0 else 0.0,
+                "improvement_mean_x": round(b_mean / a_mean, 3),
+                "improvement_median_x": round(b_med / a_med, 3),
                 "evidence_class": "QEMU_TCG_NATIVE_KERNEL",
             }
         )

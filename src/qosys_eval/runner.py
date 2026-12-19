@@ -89,9 +89,9 @@ def _execute_evaluation_to_dir(out: Path, *, quick: bool) -> dict[str, Any]:
                 {
                     "id": nc["id"],
                     "axis": nc["axis"],
-                    "p_value": nc.get("p_value", 1.0),
-                    "effect_size": nc.get("effect_size", 0.0),
-                    "n_episodes": nc.get("n_episodes", n_episodes),
+                    "p_value": nc["p_value"],
+                    "effect_size": nc["effect_size"],
+                    "n_episodes": nc["n_episodes"],
                     "description": nc["description"],
                 }
             )

@@ -438,7 +438,7 @@ def main() -> None:
         qasm, expected = spec["builder"]()
         sim_probs = simulate_qasm_verbatim(qasm)
         max_err = max(
-            abs(sim_probs.get(k, 0.0) - expected.get(k, 0.0))
+            abs((sim_probs[k] if k in sim_probs else 0.0) - (expected[k] if k in expected else 0.0))
             for k in set(sim_probs) | set(expected)
         )
         assert max_err < 1e-11, f"{spec['filename']} failed exact simulation: {sim_probs} vs {expected}"

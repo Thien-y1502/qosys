@@ -82,14 +82,17 @@ class ExecutionRequest:
             request_id.encode("utf-8", errors="strict")
         except UnicodeEncodeError as error:
             raise ContractError("request_id must contain valid Unicode scalar values") from error
-        qubits = integer(value.get("qubits", 0), "qubits")
-        shots = integer(value.get("shots", 0), "shots")
-        seed = integer(value.get("seed", 0), "seed")
+        for req_field in ("qubits", "shots", "seed"):
+            if req_field not in value:
+                raise ContractError(f"{req_field} is required")
+        qubits = integer(value["qubits"], "qubits")
+        shots = integer(value["shots"], "shots")
+        seed = integer(value["seed"], "seed")
         if not 0 <= seed <= (1 << 64) - 1:
             raise ContractError("seed must be an unsigned 64-bit integer")
         requirements = value.get("requirements", {})
         fields(requirements, {"physical_qpu"}, "requirements")
-        require_physical_qpu = requirements.get("physical_qpu", False)
+        require_physical_qpu = requirements["physical_qpu"] if "physical_qpu" in requirements else False
         if type(require_physical_qpu) is not bool:
             raise ContractError("physical_qpu must be a boolean")
         program = value.get("program", [])

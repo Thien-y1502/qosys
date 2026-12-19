@@ -71,8 +71,10 @@ def validate_experiment_contract(contract: dict[str, Any]) -> None:
         if budgets.get(flag) is not True:
             raise ValueError(f"Matched-budget requirement {flag!r} must be True")
 
-    n_frozen = int(contract.get("n_episodes_frozen", 0))
-    n_quick = int(contract.get("n_episodes_quick", 0))
+    if "n_episodes_frozen" not in contract or "n_episodes_quick" not in contract:
+        raise ValueError("Contract must explicitly specify n_episodes_frozen and n_episodes_quick")
+    n_frozen = int(contract["n_episodes_frozen"])
+    n_quick = int(contract["n_episodes_quick"])
     if n_frozen < 30 or n_quick < 30:
         raise ValueError(f"Episode counts must be >= 30 (got frozen={n_frozen}, quick={n_quick})")
 

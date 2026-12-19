@@ -196,5 +196,5 @@ def sample_noisy_counts(
                 outcome = index
                 break
         bitstring = format(outcome, f"0{qubits}b")
-        counts[bitstring] = counts.get(bitstring, 0) + 1
+        counts[bitstring] = (counts[bitstring] if bitstring in counts else 0) + 1
     return dict(sorted(counts.items()))

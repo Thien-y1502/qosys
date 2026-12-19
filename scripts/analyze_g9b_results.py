@@ -24,11 +24,15 @@ def wilson_ci(k: int, n: int, z: float = 1.959963984540054) -> tuple[float, floa
     return (max(0.0, center - half), min(1.0, center + half))
 
 
+def _count_for(counts: dict[str, int], bitstr: str) -> int:
+    return int(counts[bitstr]) if bitstr in counts else 0
+
+
 def hellinger_fidelity(counts: dict[str, int], ideal: dict[str, float]) -> float:
     n = sum(counts.values())
     s = 0.0
     for bitstr, p_id in ideal.items():
-        p_emp = counts.get(bitstr, 0) / n
+        p_emp = _count_for(counts, bitstr) / n
         s += math.sqrt(p_emp * p_id)
     return s * s
 
@@ -36,14 +40,17 @@ def hellinger_fidelity(counts: dict[str, int], ideal: dict[str, float]) -> float
 def tvd(counts: dict[str, int], ideal: dict[str, float]) -> float:
     n = sum(counts.values())
     keys = set(counts) | set(ideal)
-    return 0.5 * sum(abs(counts.get(k, 0) / n - ideal.get(k, 0.0)) for k in keys)
+    return 0.5 * sum(
+        abs(_count_for(counts, k) / n - (float(ideal[k]) if k in ideal else 0.0))
+        for k in keys
+    )
 
 
 def marginal_counts(counts: dict[str, int], indices: tuple[int, ...]) -> dict[str, int]:
     out: dict[str, int] = {}
     for bitstr, c in counts.items():
         key = "".join(bitstr[i] for i in indices)
-        out[key] = out.get(key, 0) + c
+        out[key] = (out[key] if key in out else 0) + c
     return out
 
 
@@ -113,14 +120,14 @@ def main() -> None:
             ).hexdigest(),
         }
         if "Bell" in j["name"]:
-            k_succ = counts.get("00", 0) + counts.get("11", 0)
+            k_succ = _count_for(counts, "00") + _count_for(counts, "11")
             ci = wilson_ci(k_succ, n)
             rec["bell_parity_prob"] = k_succ / n
             rec["bell_parity_ci95"] = list(ci)
             rec["hellinger_fidelity"] = hellinger_fidelity(counts, ideal_bell)
             rec["tvd"] = tvd(counts, ideal_bell)
         elif "GHZ4" in j["name"]:
-            k_succ = counts.get("0000", 0) + counts.get("1111", 0)
+            k_succ = _count_for(counts, "0000") + _count_for(counts, "1111")
             ci = wilson_ci(k_succ, n)
             rec["ghz4_parity_prob"] = k_succ / n
             rec["ghz4_parity_ci95"] = list(ci)
@@ -128,15 +135,15 @@ def main() -> None:
             rec["tvd"] = tvd(counts, ideal_ghz4)
         elif "MT" in j["name"]:
             k_joint = (
-                counts.get("0000", 0)
-                + counts.get("0011", 0)
-                + counts.get("1100", 0)
-                + counts.get("1111", 0)
+                _count_for(counts, "0000")
+                + _count_for(counts, "0011")
+                + _count_for(counts, "1100")
+                + _count_for(counts, "1111")
             )
             ma = marginal_counts(counts, (0, 1))
             mb = marginal_counts(counts, (2, 3))
-            ka = ma.get("00", 0) + ma.get("11", 0)
-            kb = mb.get("00", 0) + mb.get("11", 0)
+            ka = _count_for(ma, "00") + _count_for(ma, "11")
+            kb = _count_for(mb, "00") + _count_for(mb, "11")
             rec["joint_parity_prob"] = k_joint / n
             rec["joint_parity_ci95"] = list(wilson_ci(k_joint, n))
             rec["joint_hellinger_fidelity"] = hellinger_fidelity(counts, ideal_mt4)
@@ -188,16 +195,16 @@ def main() -> None:
     if "QOSys-G9b-Emerald-01-BestBell" in comp and "QOSys-G9b-Emerald-02-DegradedBell" in comp:
         e1 = comp["QOSys-G9b-Emerald-01-BestBell"]
         e2 = comp["QOSys-G9b-Emerald-02-DegradedBell"]
-        k1 = e1["counts"].get("00", 0) + e1["counts"].get("11", 0)
-        k2 = e2["counts"].get("00", 0) + e2["counts"].get("11", 0)
+        k1 = _count_for(e1["counts"], "00") + _count_for(e1["counts"], "11")
+        k2 = _count_for(e2["counts"], "00") + _count_for(e2["counts"], "11")
         summary["hypothesis_tests"]["emerald_cal_aware_vs_naive_bell"] = two_prop_z(
             k1, e1["shots"], k2, e2["shots"]
         )
     if "QOSys-G9b-Emerald-04-MTIsolated" in comp and "QOSys-G9b-Emerald-03-MTAdjacent" in comp:
         eiso = comp["QOSys-G9b-Emerald-04-MTIsolated"]
         eadj = comp["QOSys-G9b-Emerald-03-MTAdjacent"]
-        ka_iso = eiso["tenant_a_counts"].get("00", 0) + eiso["tenant_a_counts"].get("11", 0)
-        ka_adj = eadj["tenant_a_counts"].get("00", 0) + eadj["tenant_a_counts"].get("11", 0)
+        ka_iso = _count_for(eiso["tenant_a_counts"], "00") + _count_for(eiso["tenant_a_counts"], "11")
+        ka_adj = _count_for(eadj["tenant_a_counts"], "00") + _count_for(eadj["tenant_a_counts"], "11")
         kj_iso = round(eiso["joint_parity_prob"] * eiso["shots"])
         kj_adj = round(eadj["joint_parity_prob"] * eadj["shots"])
         summary["hypothesis_tests"]["emerald_mt_isolated_vs_adjacent_tenant_a"] = two_prop_z(
@@ -211,8 +218,8 @@ def main() -> None:
     if "QOSys-G9b-IonQ-01-PortableGHZ4" in comp and "QOSys-G9b-Rigetti-05-BestGHZ4" in comp:
         iq = comp["QOSys-G9b-IonQ-01-PortableGHZ4"]
         rg = comp["QOSys-G9b-Rigetti-05-BestGHZ4"]
-        ki = iq["counts"].get("0000", 0) + iq["counts"].get("1111", 0)
-        kr = rg["counts"].get("0000", 0) + rg["counts"].get("1111", 0)
+        ki = _count_for(iq["counts"], "0000") + _count_for(iq["counts"], "1111")
+        kr = _count_for(rg["counts"], "0000") + _count_for(rg["counts"], "1111")
         summary["hypothesis_tests"]["ionq_vs_rigetti_portable_ghz4"] = two_prop_z(
             ki, iq["shots"], kr, rg["shots"]
         )

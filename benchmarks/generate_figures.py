@@ -739,7 +739,7 @@ def generate_fig2_multiregime_fidelity() -> dict[str, str]:
         if r["regime"] == "R2_calibration_drift":
             ep_r2.setdefault((r["device"], r["method"]), []).append(float(r["mean_tenant_fidelity"]))
 
-    fig = plt.figure(figsize=(5.86, 7.00), layout="constrained")
+    fig = plt.figure(figsize=(5.50, 6.57), layout="constrained")
     gs = GridSpec(3, 1, figure=fig, height_ratios=[1.16, 1.00, 1.12], hspace=0.14)
     ax_a = fig.add_subplot(gs[0])
     ax_b = fig.add_subplot(gs[1])
@@ -860,7 +860,7 @@ def generate_fig2_multiregime_fidelity() -> dict[str, str]:
         zorder=6,
     )
 
-    ax_b.text(0.125, 0.0085, "B1 Serial\n(0.125, 0.000)", ha="center", va="bottom", fontsize=8.7, color=GRAY, zorder=6)
+    ax_b.text(0.165, -0.0052, "B1 Serial (0.125, 0)", ha="center", va="top", fontsize=8.5, color=GRAY, zorder=6)
     ax_b.text(0.445, 0.0085, "QOSys 54q\n(0.50, 0.000)", ha="center", va="bottom", fontsize=8.8, fontweight="bold", color=BLUE, zorder=6)
     ax_b.text(1.065, -0.0052, "QOSys 108q", ha="right", va="top", fontsize=8.7, fontweight="bold", color=BLUE, zorder=6)
 
@@ -943,7 +943,7 @@ def generate_fig3_ablations_qec_distributed() -> dict[str, str]:
     qec_rows = _read_csv_rows(EXP_DIR / "axis3_g12_qec_deadlines.csv")
     dist_rows = _read_csv_rows(EXP_DIR / "axis4_g13_distributed_lemma4.csv")
 
-    fig, axes = plt.subplots(3, 1, figsize=(5.86, 6.98), layout="constrained", gridspec_kw={"height_ratios": [1.08, 1.12, 1.00], "hspace": 0.14})
+    fig, axes = plt.subplots(3, 1, figsize=(5.50, 6.55), layout="constrained", gridspec_kw={"height_ratios": [1.08, 1.12, 1.00], "hspace": 0.14})
 
     ax = axes[0]
     abl_order = ["A1_no_verify", "A4_no_cap_scoping", "A3_no_cal_refresh", "A2_no_buffer"]
@@ -1259,7 +1259,7 @@ def generate_fig4_qemu_overhead_and_apps(*, from_frozen_apps_csv: bool = False) 
     mono_row = next(r for r in axis5_rows if r["component"] == "B3_monolithic_python")
     g9b_map = {r["job_name"]: r for r in g9b_rows}
 
-    fig, axes = plt.subplots(3, 1, figsize=(5.86, 7.06), layout="constrained", gridspec_kw={"height_ratios": [1.08, 1.16, 1.00], "hspace": 0.14})
+    fig, axes = plt.subplots(3, 1, figsize=(5.50, 6.62), layout="constrained", gridspec_kw={"height_ratios": [1.08, 1.16, 1.00], "hspace": 0.14})
 
     ax = axes[0]
     metrics_a = [

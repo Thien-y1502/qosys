@@ -292,7 +292,10 @@ def verify_python_bell_oracle(request_json_text: str) -> dict:
     meta = res["metadata"]
     if meta["shots"] != 16 or meta["physical_qpu_executed"] is not False:
         raise SystemExit("Python reference oracle Bell check failed")
-    if counts.get("00", 0) + counts.get("11", 0) != 16 or counts.get("01", 0) != 0 or counts.get("10", 0) != 0:
+    bell_ok = (counts["00"] if "00" in counts else 0) + (counts["11"] if "11" in counts else 0)
+    err_01 = counts["01"] if "01" in counts else 0
+    err_10 = counts["10"] if "10" in counts else 0
+    if bell_ok != 16 or err_01 != 0 or err_10 != 0:
         raise SystemExit(f"Unexpected Bell distribution from reference oracle: {counts}")
     return {
         "shots": meta["shots"],
